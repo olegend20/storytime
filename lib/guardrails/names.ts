@@ -102,14 +102,75 @@ export function isMakeBelieveKind(name: string): boolean {
   return rest.length > 0 && MAKE_BELIEVE_KINDS.has(rest.join(''))
 }
 
+/** The singular of a kind's word, where the real names below are keyed by it. */
+const KIND_SINGULAR: Record<string, string> = {
+  dragons: 'dragon',
+  giants: 'giant',
+  fairies: 'fairy',
+  elves: 'elf',
+  unicorns: 'unicorn',
+  mermaids: 'mermaid',
+  yetis: 'yeti',
+}
+
+/**
+ * Real animals and things whose names hold a creature's word (issue #130, from the review of
+ * PR #131): a Komodo dragon is a lizard, a giant squid a squid. The word just before or just
+ * after the creature's word decides it, as whole words. These are real subjects with real
+ * facts, so the writer must not be told that they are make-believe.
+ */
+const REAL_BEFORE: Record<string, ReadonlySet<string>> = {
+  dragon: new Set(['komodo', 'bearded', 'sea', 'leafy', 'weedy', 'water', 'flying', 'blue']),
+}
+const REAL_AFTER: Record<string, ReadonlySet<string>> = {
+  dragon: new Set(['fruit', 'fruits', 'fly', 'flies', 'boat', 'boats']),
+  giant: new Set([
+    'squid', 'squids', 'panda', 'pandas', 'tortoise', 'tortoises', 'sequoia', 'sequoias',
+    'redwood', 'redwoods', 'octopus', 'octopuses', 'clam', 'clams', 'anteater', 'anteaters',
+    'otter', 'otters', 'isopod', 'isopods', 'wave', 'waves', 'star', 'stars', 'planet',
+    'planets', 'moth', 'moths', 'salamander', 'salamanders', 'pacific', 'manta', 'mantas',
+    'oarfish', 'kelp', 'causeway', 'crab', 'crabs', 'spider', 'spiders', 'jellyfish',
+    'weta', 'wetas', 'tube', 'worm', 'worms', 'eland', 'elands', 'armadillo', 'armadillos',
+    'pumpkin', 'pumpkins', 'snail', 'snails', 'catfish', 'grouper', 'groupers',
+  ]),
+  fairy: new Set([
+    'tern', 'terns', 'shrimp', 'shrimps', 'penguin', 'penguins', 'wren', 'wrens', 'armadillo',
+    'armadillos', 'fly', 'flies', 'tale', 'tales', 'ring', 'rings', 'lights',
+  ]),
+  elf: new Set(['owl', 'owls']),
+  unicorn: new Set(['fish']),
+  mermaid: new Set(['purse', 'purses']),
+  yeti: new Set(['crab', 'crabs']),
+}
+
+/** Whether the creature's word at `i` is part of a real thing's name ("Komodo dragons"). */
+function namesRealThing(w: string[], i: number): boolean {
+  const kind = KIND_SINGULAR[w[i]!] ?? w[i]!
+  const before = w[i - 1]
+  // "a mermaid's purse" is split into mermaid, s, purse.
+  const after = w[i + 1] === 's' ? w[i + 2] : w[i + 1]
+  return (
+    (before !== undefined && (REAL_BEFORE[kind]?.has(before) ?? false)) ||
+    (after !== undefined && (REAL_AFTER[kind]?.has(after) ?? false))
+  )
+}
+
 /**
  * Whether a piece of text has a kind of make-believe creature in it, as whole words
- * ("mermaids", "the tooth fairy"). Loose on purpose: "a giant squid" matches too, so this is
- * only ever used next to the classifier's own judgement, never instead of it.
+ * ("mermaids", "the tooth fairy"). A real thing named after one does not count ("Komodo
+ * dragons", "a giant squid", "fairy terns"), but a creature beside it still does ("a dragon
+ * comes along to meet the Komodo dragons"). Only ever used next to the classifier's own
+ * judgement, never instead of it.
  */
 export function mentionsMakeBelieveKind(text: string): boolean {
   const w = words(text)
-  return w.some((word, i) => MAKE_BELIEVE_KINDS.has(word) || MAKE_BELIEVE_KINDS.has(word + (w[i + 1] ?? '')))
+  return w.some(
+    (word, i) =>
+      (MAKE_BELIEVE_KINDS.has(word) && !namesRealThing(w, i)) ||
+      // Two words as one kind ("tooth fairy"), but never a possessive's "s": "mermaid's" is
+      // the word "mermaid", decided above.
+      (w[i + 1] !== 's' && MAKE_BELIEVE_KINDS.has(word + (w[i + 1] ?? ''))),
+  )
 }
 
 const MAX_NAME_WORDS = 4

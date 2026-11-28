@@ -47,6 +47,14 @@ never runs in the app. Not done here: nothing sets `OWNER_WRITING_MODEL` in prod
 owner's switch), and scoring runs when the command is run, not by itself. No live call was made.
 **Gates:** see the PR.
 
+### 2026-11-28 — real animals keep their facts; the creature rules get their own file (DECISIONS #242)
+
+- The writer's make-believe rules moved out of the care notes into `prompts/make-believe-rules.v1.md`,
+  sent after the request block when the care notes name a creature.
+- "Komodo dragons", "a giant squid", "fairy terns" and the like no longer count as a creature,
+  so their facts are not held back from the True Facts.
+- F13 eval re-run for the writer's prompt change: see the PR for the before and after.
+
 ### 2026-11-27 — make-believe creatures allowed (issue #130, DECISIONS #234)
 
 - Input classifier v3 (`prompts/guardrail.input-classifier.v3.md`): mermaids, unicorns,

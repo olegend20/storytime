@@ -4,6 +4,7 @@ import { masterPromptIdFor } from '@/lib/ai/pricing'
 import { estimateTokens, loadPrompt } from '@/lib/prompts'
 import { dataBlock, escapeForDataBlock, field } from '@/lib/datablock'
 import { serializeBible } from '@/lib/bible/limits'
+import { mentionsMakeBelieveKind } from '@/lib/guardrails/names'
 import {
   countWords,
   STORY_MAX_CHAPTERS,
@@ -177,13 +178,30 @@ export function factPackNote(youngestAge: number): string {
   return loadPrompt('fact-pack-note').body.trim().replaceAll('%AGE%', String(youngestAge))
 }
 
+/**
+ * Our rules for a make-believe creature (prompts/make-believe-rules, issue #130), or null when
+ * the care notes name none. Code adds them, not the classifier, because the classifier's own
+ * notes once asked for mermaids to be called make-believe in the True Facts (DECISIONS #236).
+ * They go after the request block, as our text: inside it, master §7 makes everything content
+ * rather than instruction, and inside the care notes they had to share the notes' 800
+ * characters. A real animal named after a creature ("Komodo dragons") does not count, so its
+ * facts are never held back (DECISIONS #242).
+ */
+export function makeBelieveRules(request: GenerationRequest): string | null {
+  return request.care_notes && mentionsMakeBelieveKind(request.care_notes)
+    ? loadPrompt('make-believe-rules').body
+    : null
+}
+
 /** The bible, the pack and the request: everything in the user message before the ask. */
 function storyContext(input: BuildPromptInput): string[] {
   const youngestAge = Math.min(...input.request.children.map((c) => c.age))
+  const creatureRules = makeBelieveRules(input.request)
   return [
     dataBlock('story_bible', serializeBible(input.bible)),
     dataBlock('fact_pack', JSON.stringify(factPackForWriter(input.factPack, youngestAge))),
     requestBlock(input.request),
+    ...(creatureRules ? [creatureRules] : []),
     ...(input.factPack ? [factPackNote(youngestAge)] : []),
   ]
 }
