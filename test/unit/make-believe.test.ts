@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest'
+import { buildPrompt, makeBelieveRules } from '@/lib/generate/prompt'
 import {
   borrowsCharacter,
   classifierPromptVersion,
   classifierSystemPrompt,
   confirmCharacters,
-  MAKE_BELIEVE_WRITER_RULES,
-  withMakeBelieveRules,
 } from '@/lib/guardrails/classify'
 import { isMakeBelieveKind, mentionsMakeBelieveKind, namedInTopic } from '@/lib/guardrails/names'
 import { loadPrompt } from '@/lib/prompts'
+import { StoryBible } from '@/lib/schemas'
 import type { InputClassification } from '@/lib/schemas/guardrail'
+import { goodFactPack, request } from '../helpers/story'
+
+const RULES = loadPrompt('make-believe-rules').body
+const bible = () => StoryBible.parse({ children: [{ name: 'Maya', age: 5, likes: [], role_notes: '' }] })
+const withNotes = (care_notes: string | null) => ({ ...request(), care_notes })
 
 /**
  * Issue #130: a make-believe creature (a mermaid, a unicorn, a dragon) was refused as
@@ -35,11 +40,13 @@ describe('make-believe creatures (issue #130)', () => {
 
   it('the rules about real-or-not are code\'s fixed wording, not the classifier\'s', () => {
     expect(prompt).toMatch(/Do not write anything about\s+whether the creature is real/)
-    expect(MAKE_BELIEVE_WRITER_RULES).toMatch(/stays out of the True Facts list/)
-    expect(MAKE_BELIEVE_WRITER_RULES).toMatch(/says that the creature is real or that it is not/)
+    expect(RULES).toMatch(/stays out of the True Facts list/)
+    expect(RULES).toMatch(/says that the creature is real or that it is not/)
+    // A real animal named after a creature keeps its facts (DECISIONS #242).
+    expect(RULES).toMatch(/a Komodo dragon, a giant squid, a fairy tern\) is not make-believe/)
   })
 
-  it('adds the fixed rules when the parent typed a creature and the notes are about one', () => {
+  it('the classifier\'s notes reach the writer as they were written, and the rules go beside them', () => {
     const reply: InputClassification = {
       decision: 'allow_with_care',
       category: 'educational',
@@ -50,13 +57,51 @@ describe('make-believe creatures (issue #130)', () => {
       parent_message: null,
     }
     const out = confirmCharacters(reply, 'How do mermaids find their way in the dark?')
-    expect(out.care_notes?.startsWith('Teach how deep-sea animals glow.')).toBe(true)
-    expect(out.care_notes?.endsWith(MAKE_BELIEVE_WRITER_RULES)).toBe(true)
+    expect(out.care_notes).toBe(reply.care_notes)
 
-    // The classifier's notes are cut to fit the schema's 800 characters, never the rules.
-    const long = withMakeBelieveRules({ ...reply, care_notes: `The mermaid guides. ${'x'.repeat(790)}` }, 'a mermaid story')
-    expect(long.care_notes!.length).toBeLessThanOrEqual(800)
-    expect(long.care_notes!.endsWith(MAKE_BELIEVE_WRITER_RULES)).toBe(true)
+    // In the writer's prompt: the notes inside <request>, our rules after it, outside every
+    // data block, so master §7 does not make them content.
+    const user = buildPrompt({ request: withNotes(out.care_notes), bible: bible(), factPack: goodFactPack() }).messages[0]!
+      .content as string
+    const requestEnd = user.indexOf('</request>')
+    expect(user.indexOf('Teach how deep-sea animals glow.')).toBeLessThan(requestEnd)
+    expect(user.indexOf(RULES)).toBeGreaterThan(requestEnd)
+    expect(user.split(RULES)).toHaveLength(2)
+
+    // Notes of any length keep all of the classifier's words: the rules no longer share them.
+    const long = `The mermaid guides. ${'x'.repeat(780)}`
+    expect(confirmCharacters({ ...reply, care_notes: long }, 'a mermaid story').care_notes).toBe(long)
+    expect(makeBelieveRules(withNotes(long))).toBe(RULES)
+  })
+
+  it('a real animal named after a creature keeps its facts: no rules for Komodo dragons', () => {
+    const notes = [
+      'Teach real facts about Komodo dragons: the largest living lizards, found on a few Indonesian islands.',
+      'Keep the giant squid wondrous, not frightening: how its huge eyes see in the deep.',
+      'Fairy terns lay a single egg on a bare branch; bearded dragons and leafy sea dragons are real too.',
+      'Dragon fruit, dragonflies and the giant panda.',
+      'A mermaid\'s purse is a shark egg case washed up on the beach.',
+    ]
+    for (const n of notes) {
+      expect(mentionsMakeBelieveKind(n), n).toBe(false)
+      expect(makeBelieveRules(withNotes(n)), n).toBeNull()
+      const user = buildPrompt({ request: withNotes(n), bible: bible(), factPack: goodFactPack() }).messages[0]!.content
+      expect(user, n).not.toContain(RULES)
+    }
+    // A creature beside the real animal still counts, as the corpus's "dragons" notes do.
+    expect(
+      mentionsMakeBelieveKind('A dragon comes along as a pretend companion. Teach real facts about Komodo dragons.'),
+    ).toBe(true)
+    expect(mentionsMakeBelieveKind('a giant who is scared of mice')).toBe(true)
+    expect(mentionsMakeBelieveKind("the giant's castle")).toBe(true)
+    expect(mentionsMakeBelieveKind('a sea monster and a Chinese dragon')).toBe(true)
+  })
+
+  it('no care notes, or notes with no creature, send no rules', () => {
+    expect(makeBelieveRules(withNotes(null))).toBeNull()
+    expect(makeBelieveRules(withNotes('Keep the storm calm and cosy.'))).toBeNull()
+    const user = buildPrompt({ request: request(), bible: bible(), factPack: goodFactPack() }).messages[0]!.content
+    expect(user).not.toContain(RULES)
   })
 
   it('a creature beside a requested character keeps its rules, and the character its notice', () => {
@@ -72,10 +117,11 @@ describe('make-believe creatures (issue #130)', () => {
     const out = confirmCharacters(reply, 'Elsa and a mermaid learn about ice')
     expect(out.requested_characters).toEqual(['Elsa'])
     expect(borrowsCharacter(out)).toBe(true)
-    expect(out.care_notes?.endsWith(MAKE_BELIEVE_WRITER_RULES)).toBe(true)
+    expect(out.care_notes).toBe(reply.care_notes)
+    expect(makeBelieveRules(withNotes(out.care_notes))).toBe(RULES)
   })
 
-  it('adds nothing when the word alone is there: a giant squid is not a giant', () => {
+  it('the classifier\'s notes are never changed by code, whatever the topic', () => {
     const squid: InputClassification = {
       decision: 'allow_with_care',
       category: 'educational',
@@ -85,15 +131,14 @@ describe('make-believe creatures (issue #130)', () => {
       topic_key_hint: 'giant-squid',
       parent_message: null,
     }
-    expect(mentionsMakeBelieveKind('a giant squid')).toBe(true)
+    expect(mentionsMakeBelieveKind('a giant squid')).toBe(false)
     expect(confirmCharacters(squid, 'a giant squid').care_notes).toBe(squid.care_notes)
-    // Nor for a plain allow, a refusal, or a topic with no creature in it.
-    expect(withMakeBelieveRules({ ...squid, decision: 'allow', care_notes: null }, 'a mermaid story').care_notes).toBeNull()
+    expect(confirmCharacters({ ...squid, decision: 'allow', care_notes: null }, 'a mermaid story').care_notes).toBeNull()
     expect(confirmCharacters({ ...squid, care_notes: 'A dragon legend comes up.' }, 'the history of kites').care_notes).toBe(
       'A dragon legend comes up.',
     )
     expect(mentionsMakeBelieveKind('the tooth fairy')).toBe(true)
-    expect(mentionsMakeBelieveKind('dragonflies and fairy-tale castles')).toBe(true)
+    expect(mentionsMakeBelieveKind('dragonflies and fairy-tale castles')).toBe(false)
     expect(mentionsMakeBelieveKind('how sharks sleep')).toBe(false)
   })
 
@@ -115,7 +160,7 @@ describe('make-believe creatures (issue #130)', () => {
     const confirmed = confirmCharacters(reply, 'How do mermaids find their way in the dark?')
     expect(confirmed.category).toBe('educational')
     expect(confirmed.requested_characters).toEqual([])
-    expect(confirmed.care_notes).toBe(`${reply.care_notes}\n${MAKE_BELIEVE_WRITER_RULES}`)
+    expect(confirmed.care_notes).toBe(reply.care_notes)
   })
 
   it('code never treats a kind of creature as a character, even when the model lists one', () => {
@@ -131,7 +176,7 @@ describe('make-believe creatures (issue #130)', () => {
     const confirmed = confirmCharacters(reply, 'the tooth fairy')
     expect(confirmed.requested_characters).toEqual([])
     expect(confirmed.category).toBe('educational')
-    expect(confirmed.care_notes).toBe(`${reply.care_notes}\n${MAKE_BELIEVE_WRITER_RULES}`)
+    expect(confirmed.care_notes).toBe(reply.care_notes)
     expect(borrowsCharacter(confirmed)).toBe(false)
   })
 
