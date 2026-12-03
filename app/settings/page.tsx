@@ -6,6 +6,7 @@ import { supportedTimeZones } from '@/lib/family/timezone'
 import FamilySettingsForm from './FamilySettingsForm'
 import KindleSettingsForm from './KindleSettingsForm'
 import { kindleFromAddress } from '@/lib/kindle/send'
+import { billingEnabled } from '@/lib/billing/config'
 import DeleteAccountForm from './DeleteAccountForm'
 
 export const metadata: Metadata = { title: 'Settings — StoryTime' }
@@ -33,6 +34,18 @@ export default async function SettingsPage() {
       <section className="mb-10">
         <KindleSettingsForm kindleEmail={ctx.family.kindle_email ?? null} fromAddress={kindleFromAddress()} />
       </section>
+
+      {/* Issue #135: only once billing is switched on. */}
+      {billingEnabled() && (
+        <section className="mb-10" data-testid="settings-plan">
+          <h2 className="mb-2 text-base font-semibold">Plan</h2>
+          <p className="mt-0 mb-3 text-[0.95rem]">
+            <Link href="/plans" className="underline underline-offset-2">
+              See your plan and stories left
+            </Link>
+          </p>
+        </section>
+      )}
 
       <section className="mb-10">
         <h2 className="mb-2 text-base font-semibold">Signed in as</h2>

@@ -14,6 +14,7 @@ export async function GET(req: Request): Promise<Response> {
         resets_at: resetsAt(),
         generation_enabled: state.generationEnabled,
         ...(state.credits === null ? {} : { credits: { balance: state.credits } }),
+        ...(state.credits !== null && state.plansAvailable ? { plans_available: true as const } : {}),
       }),
     ),
   )

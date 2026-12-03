@@ -31,6 +31,8 @@ export interface MockState {
    * every session starts; a test turns them on through the debug route.
    */
   credits: number | null
+  /** Issue #135: plans are on sale (BILLING_ENABLED). Off unless a test turns it on. */
+  plansAvailable: boolean
   /**
    * Stand-in for `generation_logs`: how many writing-model calls this session has caused.
    * F9's AC is "opening a saved story makes zero model calls", and an AC that is asserted is
@@ -92,6 +94,7 @@ function freshState(): MockState {
     stories,
     quotaUsed: 1,
     credits: null,
+    plansAvailable: false,
     modelCalls: 0,
     generationEnabled: true,
     generated: 0,

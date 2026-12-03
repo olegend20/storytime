@@ -52,7 +52,7 @@ import { PrivacyNote } from '@/components/PrivacyCopy'
 import { GenerationError } from './GenerationError'
 import { HeroesCard } from './HeroesCard'
 import { LengthPicker, TonePicker } from './Pickers'
-import { outOfStories, OUT_OF_STORIES_NOTE, QuotaIndicator, resetTimeLabel } from './QuotaIndicator'
+import { outOfStories, OUT_OF_STORIES_NOTE, OUT_OF_STORIES_PLANS_NOTE, QuotaIndicator, resetTimeLabel } from './QuotaIndicator'
 import { TopicField } from './TopicField'
 import { Waiting } from './Waiting'
 
@@ -383,7 +383,17 @@ export function NewStoryFlow({
     ? paused
       ? 'New stories are paused right now. Everything in your library is still there to read.'
       : noStoriesLeft
-        ? OUT_OF_STORIES_NOTE
+        ? quota?.plans_available
+          ? (
+              <>
+                {OUT_OF_STORIES_PLANS_NOTE}{' '}
+                {/* Issue #135: the way to more stories, only while plans are on sale. */}
+                <a href="/plans" data-testid="see-plans">
+                  See plans
+                </a>
+              </>
+            )
+          : OUT_OF_STORIES_NOTE
         : `That's all ${quota?.limit ?? 3} for today${resetLabel ? ` — your next story unlocks at ${resetLabel}` : ''}.`
     : blocker === 'no_children'
       ? 'Pick who the story is about.'

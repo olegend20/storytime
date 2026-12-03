@@ -81,6 +81,15 @@ const ServerEnv = z.object({
   /** The public site, e.g. https://lastten.org: where the invite email links. Unset = the owner's request origin. */
   SITE_URL: blankIsUnset(z.string().url()),
 
+  /**
+   * Issue #135: monthly plans through Stripe. Off unless `true`, and only with
+   * STORY_CREDITS_ENABLED too (lib/billing/config.ts reads both on every request). The keys
+   * are read when billing is used, so a deployment with billing off needs neither.
+   */
+  BILLING_ENABLED: blankIsUnset(Booleanish),
+  STRIPE_SECRET_KEY: blankIsUnset(z.string().regex(/^(sk|rk)_(test|live)_/, 'STRIPE_SECRET_KEY must be an sk_ or rk_ key')),
+  STRIPE_WEBHOOK_SECRET: blankIsUnset(z.string().startsWith('whsec_')),
+
   /** F12: /admin is gated to this user id; everyone else gets a 404. */
   OWNER_USER_ID: z.string().uuid().optional(),
   /**

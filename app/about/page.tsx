@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { Landing } from '@/components/landing/Landing'
+import { billingEnabled } from '@/lib/billing/config'
 import { canSendToKindle } from '@/lib/kindle/send'
 import { waitlistEnabled } from '@/lib/waitlist/mode'
 import '../landing.css'
@@ -20,5 +21,5 @@ export const metadata: Metadata = {
  */
 export default function AboutPage() {
   if (!waitlistEnabled()) redirect('/')
-  return <Landing justDeleted={false} kindle={canSendToKindle()} waitlist />
+  return <Landing justDeleted={false} kindle={canSendToKindle()} waitlist paid={billingEnabled()} />
 }

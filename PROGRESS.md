@@ -34,6 +34,19 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-02 — families can subscribe (issue #135, DECISIONS #242-246)
+
+Monthly plans through Stripe, behind `BILLING_ENABLED` (and `STORY_CREDITS_ENABLED`), off in
+production until go-live (#137). `/plans` shows the balance and the two plans (12 stories for
+$5, 30 for $10, `config/billing.json`); choosing one opens Stripe Checkout; Settings links to
+it; the zero-balance message says to choose a plan. `POST /api/stripe/webhook` grants a month's
+stories on `invoice.paid` (once per invoice, rolling over one month), keeps `billing_accounts`
+in step with Stripe, and takes back unused stories on a full refund or dispute. Tests: VT-B1-B14
+(`test/int/billing-webhook.test.ts`, `test/int/billing-routes.test.ts`,
+`test/unit/plans-config.test.ts`, `test/e2e/new-story.spec.ts`) against a fake Stripe that uses the
+SDK's real signature check. Migration `20261202000001_billing_accounts` is not yet applied in
+production. Next: the top-up pack and founder prices (#136), then tax and go-live (#137).
+
 ### 2026-11-28 — the owner's family tries GLM 5.3 Flash as the writer (issue #132, DECISIONS #237-240)
 
 Owner's instruction: switch the owner's family to GLM for a trial, and score every book it

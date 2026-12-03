@@ -16,6 +16,8 @@ export interface MockState {
   quota_limit: number
   /** Issue #128: the balance of stories; null when balances are off (the default). */
   credits: number | null
+  /** Issue #135: plans are on sale. Write-only through patchMock; off by default. */
+  plans_available?: boolean
   generation_enabled: boolean
   story_ids: string[]
 }

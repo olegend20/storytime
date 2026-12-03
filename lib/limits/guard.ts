@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { ErrorBody, HTTP_STATUS_FOR_ERROR } from '@/lib/schemas/api'
 import { budgetStatus, type BudgetStatus } from '@/lib/costs/budget'
-import { LIMIT_MESSAGES } from './messages'
+import { billingEnabled } from '@/lib/billing/config'
+import { LIMIT_MESSAGES, OUT_OF_STORIES_WITH_PLANS } from './messages'
 import { creditBalance, creditsApplyTo } from './credits'
 import { quotaStatus, type QuotaSnapshot } from './quota'
 import { generationEnabled } from './switches'
@@ -62,7 +63,7 @@ function blocked(
     status: HTTP_STATUS_FOR_ERROR[code] ?? 503,
     body: {
       code,
-      message: LIMIT_MESSAGES[code],
+      message: code === 'out_of_stories' && billingEnabled() ? OUT_OF_STORIES_WITH_PLANS : LIMIT_MESSAGES[code],
       /** Always false here: nothing was generated, so nothing was charged to the family. */
       quota_consumed: false,
       resets_at: opts.resetsAt ?? null,

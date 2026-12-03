@@ -1,0 +1,123 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type Stripe from 'stripe'
+import { createHash } from 'node:crypto'
+import { supabaseService } from '@/lib/supabase/service'
+import { planByLookupKey, type PlanKey } from './config'
+import { idOf, stripe } from './stripe'
+
+/**
+ * Issue #135: a family's Stripe customer and subscription (`billing_accounts`).
+ *
+ * Written only with the service role. What a subscription IS comes from Stripe on every
+ * change (`syncSubscription` reads it fresh), never from the event that announced the change,
+ * so two events delivered out of order cannot leave the older state behind.
+ */
+
+export interface BillingAccount {
+  family_id: string
+  stripe_customer_id: string
+  subscription_id: string | null
+  subscription_status: string | null
+  plan: PlanKey | null
+  current_period_end: string | null
+  cancel_at_period_end: boolean
+}
+
+const COLUMNS =
+  'family_id, stripe_customer_id, subscription_id, subscription_status, plan, current_period_end, cancel_at_period_end'
+
+function db(client?: SupabaseClient): SupabaseClient {
+  return client ?? supabaseService()
+}
+
+/**
+ * The statuses in which a family already has a plan. A family in any of these is sent to the
+ * portal, never into a second subscription. `past_due` counts: Stripe is still retrying the
+ * card, and a second plan would charge twice once it succeeds.
+ */
+const LIVE_STATUSES = new Set(['active', 'trialing', 'past_due', 'unpaid', 'paused', 'incomplete'])
+
+export function hasLivePlan(account: Pick<BillingAccount, 'subscription_status'> | null): boolean {
+  return !!account?.subscription_status && LIVE_STATUSES.has(account.subscription_status)
+}
+
+export async function billingAccountFor(familyId: string, client?: SupabaseClient): Promise<BillingAccount | null> {
+  const { data, error } = await db(client).from('billing_accounts').select(COLUMNS).eq('family_id', familyId).maybeSingle()
+  if (error) throw new Error(`[billing] read billing account failed: ${error.message}`)
+  return (data as BillingAccount | null) ?? null
+}
+
+export async function billingAccountByCustomer(customerId: string, client?: SupabaseClient): Promise<BillingAccount | null> {
+  const { data, error } = await db(client)
+    .from('billing_accounts')
+    .select(COLUMNS)
+    .eq('stripe_customer_id', customerId)
+    .maybeSingle()
+  if (error) throw new Error(`[billing] read billing account failed: ${error.message}`)
+  return (data as BillingAccount | null) ?? null
+}
+
+/**
+ * The family's Stripe customer, created the first time it is needed. Stripe is told the
+ * parent's email and the family id, nothing about a child (rule 7).
+ *
+ * The idempotency key makes two clicks at once create one customer at Stripe; the unique
+ * family_id makes them store one row here.
+ */
+export async function ensureCustomer(args: { familyId: string; email: string | null | undefined }): Promise<string> {
+  const existing = await billingAccountFor(args.familyId)
+  if (existing) return existing.stripe_customer_id
+
+  const customer = await stripe().customers.create(
+    { ...(args.email ? { email: args.email } : {}), metadata: { family_id: args.familyId } },
+    // Covers the email too: Stripe refuses a key reused with different parameters.
+    { idempotencyKey: `customer:${args.familyId}:${createHash('sha256').update(args.email ?? '').digest('hex').slice(0, 16)}` },
+  )
+  const { error } = await db()
+    .from('billing_accounts')
+    .upsert({ family_id: args.familyId, stripe_customer_id: customer.id }, { onConflict: 'family_id', ignoreDuplicates: true })
+  if (error) throw new Error(`[billing] store customer failed: ${error.message}`)
+  const stored = await billingAccountFor(args.familyId)
+  if (!stored) throw new Error('[billing] customer row missing after insert')
+  return stored.stripe_customer_id
+}
+
+/** The plan a subscription is on, from its price's lookup key. Null for a price we do not sell. */
+export function planOfSubscription(sub: Stripe.Subscription): PlanKey | null {
+  const item = sub.items.data[0]
+  return planByLookupKey(item?.price?.lookup_key)?.key ?? null
+}
+
+/**
+ * Copy a subscription's current state onto its family's row. Reads the subscription fresh from
+ * Stripe. Returns false when the customer is not one of ours (acknowledged and ignored).
+ */
+export async function syncSubscription(subscriptionId: string): Promise<boolean> {
+  const sub = await stripe().subscriptions.retrieve(subscriptionId)
+  const customerId = idOf(sub.customer)
+  if (!customerId) return false
+  const account = await billingAccountByCustomer(customerId)
+  if (!account) return false
+
+  // A family has one plan. An older subscription's events (a cancelled one, say) must not
+  // overwrite a newer live one.
+  if (account.subscription_id && account.subscription_id !== sub.id && hasLivePlan(account)) {
+    const other = await stripe().subscriptions.retrieve(account.subscription_id)
+    if (hasLivePlan({ subscription_status: other.status })) return true
+  }
+
+  const periodEnd = sub.items.data[0]?.current_period_end
+  const { error } = await db()
+    .from('billing_accounts')
+    .update({
+      subscription_id: sub.id,
+      subscription_status: sub.status,
+      plan: planOfSubscription(sub),
+      current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
+      cancel_at_period_end: sub.cancel_at_period_end === true,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('family_id', account.family_id)
+  if (error) throw new Error(`[billing] store subscription failed: ${error.message}`)
+  return true
+}

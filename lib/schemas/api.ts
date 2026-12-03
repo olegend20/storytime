@@ -172,6 +172,11 @@ export const QuotaResponse = z.object({
    * (STORY_CREDITS_ENABLED). Absent when they are off, and for the owner's own family.
    */
   credits: z.object({ balance: z.number().int().nonnegative() }).optional(),
+  /**
+   * Issue #135: true when plans are on sale (BILLING_ENABLED), so an empty balance can point to
+   * /plans. Absent otherwise.
+   */
+  plans_available: z.literal(true).optional(),
 })
 export type QuotaResponse = z.infer<typeof QuotaResponse>
 

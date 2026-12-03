@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { ComingSoon } from '@/components/landing/ComingSoon'
 import { Landing } from '@/components/landing/Landing'
+import { billingEnabled } from '@/lib/billing/config'
 import { NewStoryFlow } from '@/components/newstory/NewStoryFlow'
 import { AppFooter, AppHeader } from '@/components/SiteHeader'
 import { currentFamily } from '@/lib/auth/session'
@@ -49,5 +50,5 @@ export default async function HomePage({
   }
   const justDeleted = params.deleted === '1'
   if (waitlistEnabled()) return <ComingSoon justDeleted={justDeleted} />
-  return <Landing justDeleted={justDeleted} kindle={canSendToKindle()} />
+  return <Landing justDeleted={justDeleted} kindle={canSendToKindle()} paid={billingEnabled()} />
 }
