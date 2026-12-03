@@ -300,22 +300,24 @@ const PLAN_PRICES = Object.values(billing.plans)
 const FROM_USD = PLAN_PRICES[0]?.usd ?? 0
 // Issue #152: the free tier, a number of new stories every month.
 const FREE_WORD = (['Zero', 'One', 'Two', 'Three', 'Four', 'Five'] as const)[billing.free.stories_per_month] ?? String(billing.free.stories_per_month)
+/** "Three free stories", or "One free story". */
+const FREE_STORIES = `${FREE_WORD} free ${billing.free.stories_per_month === 1 ? 'story' : 'stories'}`
 
 export const PAID = {
-  note: `${FREE_WORD} free stories every month · Fairy tales free · No adverts`,
+  note: `${FREE_STORIES} every month · Fairy tales free · No adverts`,
   promise: {
-    title: `${FREE_WORD} free stories every month`,
+    title: `${FREE_STORIES} every month`,
     body: `Plus the fairy tales, free any time. More from $${FROM_USD} a month. Rereading is always free.`,
   },
   question: {
     q: 'What does it cost?',
     a:
-      `Every family gets ${FREE_WORD.toLowerCase()} new stories free each month, and the fairy tales are free to read any time. ` +
+      `Every family gets ${FREE_WORD.toLowerCase()} new ${billing.free.stories_per_month === 1 ? 'story' : 'stories'} free each month, and the fairy tales are free to read any time. ` +
       'For more, a plan is ' +
       PLAN_PRICES.map((p) => `$${p.usd} a month for ${p.stories} stories`).join(' or ') +
       '. Rereading the stories in your library is always free.',
   },
-  chips: `${FREE_WORD} free stories a month · No password · No adverts`,
+  chips: `${FREE_STORIES} a month · No password · No adverts`,
   /** Issue #152: "nothing to buy" stops being true once plans are on sale. */
   textOnly: { title: 'Words, not screens', body: 'Text only. No videos, no adverts.' },
 } as const

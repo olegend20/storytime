@@ -159,6 +159,21 @@ describe.runIf(reachable)('issue #128: a balance of stories', () => {
     expect(await ensureFreeMonthly({ familyId: family.familyId, timezone: 'UTC' })).toBe(true)
   })
 
+  it('VT-FT3b (#152): a plan whose payments have stopped gets no paid stories, so the family is back on Free', async () => {
+    for (const status of ['past_due', 'unpaid', 'paused', 'incomplete']) {
+      const family = await world.createFamily({ label: `ft3b-${status}` })
+      const { error } = await service().from('billing_accounts').insert({
+        family_id: family.familyId,
+        stripe_customer_id: `cus_test_${world.tag}_ft3b_${status}`,
+        subscription_status: status,
+        plan: 'monthly_15',
+      })
+      expect(error).toBeNull()
+      expect(await ensureFreeMonthly({ familyId: family.familyId, timezone: 'UTC' }), status).toBe(true)
+      expect(await creditBalance(family.familyId)).toBe(3)
+    }
+  })
+
   it('VT-CR2: a saved story lowers the balance by one; a failed or refused story leaves it unchanged', async () => {
     const family = await world.createFamily({ label: 'cr2' })
 
@@ -320,8 +335,11 @@ describe.runIf(reachable)('issue #128: a balance of stories', () => {
     if (pre.ok) return
     expect(pre.status).toBe(402)
     expect(pre.error.code).toBe('out_of_stories')
-    expect(pre.error.message).toBe("You've used your free stories. More are coming soon.")
+    expect(pre.error.message).toBe("You've used this month's free stories. New ones arrive on the 1st, and the fairy tales are free any time.")
     // Reading the balance again this month does not hand out the free stories a second time.
+    await preflight({ familyId: family.familyId })
+    expect(await creditBalance(family.familyId)).toBe(0)
+    expect((await grantsOf(family.familyId)).filter((g) => g.reason === 'free_monthly')).toHaveLength(1)
 
     // And the page is told the balance, so it can disable the button without asking to start.
     const shown = await quotaResponseFor({ id: family.familyId, timezone: family.timezone })

@@ -10,7 +10,7 @@
 export const LIMIT_MESSAGES = {
   quota_exceeded:
     "That's all three stories for today. New ones unlock at midnight — see you tomorrow night.",
-  out_of_stories: "You've used your free stories. More are coming soon.",
+  out_of_stories: "You've used this month's free stories. New ones arrive on the 1st, and the fairy tales are free any time.",
   service_paused: 'Story time is paused just now. Please try again a little later.',
   budget_exceeded: 'Story time is paused for today. New stories will be ready tomorrow.',
 } as const

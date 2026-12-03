@@ -22,7 +22,7 @@ export function isUnlimited(quota: QuotaResponse): boolean {
  * words as `out_of_stories` in config/guardrails/messages.json, which is where the copy
  * lives; that file is not imported into the browser, so a unit test holds the two equal.
  */
-export const OUT_OF_STORIES_NOTE = "You've used your free stories. More are coming soon."
+export const OUT_OF_STORIES_NOTE = "You've used this month's free stories. New ones arrive on the 1st, and the fairy tales are free any time."
 
 /** Issue #135: the same, once plans are on sale. Equal to OUT_OF_STORIES_WITH_PLANS (lib/limits/messages.ts). */
 export const OUT_OF_STORIES_PLANS_NOTE =

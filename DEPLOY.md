@@ -180,7 +180,7 @@ Do them in order; nothing is on sale until step 8.
    `OWNER_USER_ID` in your shell: `pnpm billing:switch-on --dry-run`, then `pnpm billing:switch-on`.
    Every family but yours gets 10 thank-you stories; the oldest 50 become founders. Safe to rerun.
 8. **On sale.** Set `STORY_CREDITS_ENABLED=true` and `BILLING_ENABLED=true` together; redeploy.
-   The landing page and invite email switch to "Three stories free to try, then from $5 a month".
+   The landing page and invite email switch to "Three free stories every month" and "More from $5 a month".
 9. **Check with a real card** (your own family is never a founder and is unlimited, so use a
    second account): subscribe to 15 a month, see 15 stories land on `/plans`, open Manage plan,
    cancel, refund the payment in the Dashboard, and see the unused stories go. Then buy the pack.

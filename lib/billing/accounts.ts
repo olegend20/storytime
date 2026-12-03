@@ -42,6 +42,18 @@ export function hasLivePlan(account: Pick<BillingAccount, 'subscription_status'>
   return !!account?.subscription_status && LIVE_STATUSES.has(account.subscription_status)
 }
 
+/**
+ * Issue #152: the statuses in which a family is being granted paid stories, so it does not
+ * also get the free ones. Narrower than `hasLivePlan`: a family whose card is failing
+ * (`past_due`, `unpaid`), whose plan is `paused`, or whose first payment never went through
+ * (`incomplete`) gets no paid stories, so it stays on Free until a payment lands.
+ */
+const PAYING_STATUSES = new Set(['active', 'trialing'])
+
+export function isPayingNow(account: Pick<BillingAccount, 'subscription_status'> | null): boolean {
+  return !!account?.subscription_status && PAYING_STATUSES.has(account.subscription_status)
+}
+
 export async function billingAccountFor(familyId: string, client?: SupabaseClient): Promise<BillingAccount | null> {
   const { data, error } = await db(client).from('billing_accounts').select(COLUMNS).eq('family_id', familyId).maybeSingle()
   if (error) throw new Error(`[billing] read billing account failed: ${error.message}`)

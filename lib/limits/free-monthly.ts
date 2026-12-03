@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { billingAccountFor, hasLivePlan } from '@/lib/billing/accounts'
+import { billingAccountFor, isPayingNow } from '@/lib/billing/accounts'
+import { supabaseService } from '@/lib/supabase/service'
 import { FREE } from '@/lib/billing/config'
 import { creditBalance, grantCredits } from './credits'
 import { safeTimeZone, zonedParts, zonedTimeToUtc } from './timezone'
@@ -39,18 +40,30 @@ export interface FreeMonthlyArgs {
 }
 
 /**
- * Grant this month's free stories to a family with no live paid plan. Returns whether a grant
- * was made now (false: already granted this month, or the family has a plan).
+ * Grant this month's free stories to a family that is not paying now (`isPayingNow`: a lapsed,
+ * failing or paused plan grants nothing, so such a family stays on Free). Returns whether a
+ * grant was made now (false: already granted this month, or the family is paying).
+ *
+ * Checks for this month's grant first, so the usual read (already granted) is one small
+ * select, not a billing lookup and an insert.
  */
 export async function ensureFreeMonthly(args: FreeMonthlyArgs): Promise<boolean> {
-  const account = await billingAccountFor(args.familyId, args.client)
-  if (hasLivePlan(account)) return false
   const at = args.at ?? new Date()
+  const sourceRef = `free:${args.familyId}:${freeMonthKey(args.timezone, at)}`
+  const seen = await (args.client ?? supabaseService())
+    .from('story_credit_grants')
+    .select('id')
+    .eq('source_ref', sourceRef)
+    .maybeSingle()
+  if (seen.error) throw new Error(`[credits] read free grant failed: ${seen.error.message}`)
+  if (seen.data) return false
+  const account = await billingAccountFor(args.familyId, args.client)
+  if (isPayingNow(account)) return false
   const { granted } = await grantCredits({
     familyId: args.familyId,
     amount: FREE.storiesPerMonth,
     reason: 'free_monthly',
-    sourceRef: `free:${args.familyId}:${freeMonthKey(args.timezone, at)}`,
+    sourceRef,
     expiresAt: nextMonthStart(args.timezone, at),
     ...(args.client ? { client: args.client } : {}),
   })
