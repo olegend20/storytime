@@ -87,6 +87,13 @@ export interface DecideInput {
   /** CHANGES_REQUESTED reviews the bot has already left on this PR. */
   priorChangeRounds: number
   labels: readonly string[]
+  /**
+   * Issue #141: on a run started by hand (`dispatch`), whether the PR's `owner-approved` label
+   * was last added by the owner AFTER the newest commit, read from the PR's timeline. Lets the
+   * owner's approval (given by the owner, or by the owner-approver skill on the owner's account)
+   * release a PR when the `labeled` event itself never reached this workflow.
+   */
+  ownerApprovalStanding?: boolean
 }
 
 export interface Decision {
@@ -131,6 +138,19 @@ export function decide(input: DecideInput): Decision {
       addLabels: [],
       removeLabels: has(NEEDS_OWNER) ? [NEEDS_OWNER] : [],
       reason: 'owner approved',
+    }
+  }
+
+  // Issue #141: a run started by hand honours an owner approval that still stands: the label
+  // is on, the owner added it, and no commit came after. Same outcome as the `labeled` path.
+  if (input.action === 'dispatch' && has(OWNER_APPROVED) && input.ownerApprovalStanding === true) {
+    return {
+      pass: true,
+      review: { event: 'APPROVE', body: `Owner approved (\`${OWNER_APPROVED}\` by @${input.repoOwner}, after the latest commit). Auto-merge enabled; merges when CI is green.` },
+      autoMerge: true,
+      addLabels: [],
+      removeLabels: has(NEEDS_OWNER) ? [NEEDS_OWNER] : [],
+      reason: 'owner approved (label stands)',
     }
   }
 
@@ -241,9 +261,17 @@ function main(): void {
     '-q', `.[] | select(.user.login == "${BOT_LOGIN}" and .state == "CHANGES_REQUESTED") | .id`,
   ]).split('\n').filter(Boolean).length
   const labels = gh(['pr', 'view', pr, '--repo', repo, '--json', 'labels', '-q', '.labels[].name']).split('\n').filter(Boolean)
+  const action = env.EVENT_ACTION ?? 'dispatch'
+  const ownerApprovalStanding =
+    action === 'dispatch' && labels.includes(OWNER_APPROVED)
+      ? approvalStands(
+          JSON.parse(gh(['api', `repos/${repo}/issues/${pr}/timeline`, '--paginate', '--slurp']) || '[]') as TimelineEvent[][],
+          env.REPO_OWNER!,
+        )
+      : false
 
   const decision = decide({
-    action: env.EVENT_ACTION ?? 'dispatch',
+    action,
     label: env.LABEL_NAME ? { name: env.LABEL_NAME, addedBy: env.LABEL_SENDER ?? '' } : undefined,
     repoOwner: env.REPO_OWNER!,
     author: env.PR_AUTHOR || undefined,
@@ -252,6 +280,7 @@ function main(): void {
     changedFiles,
     priorChangeRounds,
     labels,
+    ownerApprovalStanding,
   })
 
   for (const label of decision.addLabels) {
@@ -273,6 +302,32 @@ function main(): void {
   console.log(line)
   if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `${line}\n`)
   process.exitCode = decision.pass ? 0 : 1
+}
+
+export interface TimelineEvent {
+  event?: string
+  created_at?: string
+  /** `committed` events carry the commit time here instead. */
+  committer?: { date?: string }
+  actor?: { login?: string } | null
+  label?: { name?: string }
+}
+
+/**
+ * Issue #141: the newest `owner-approved` label event on the PR was the owner adding it, and no
+ * commit is newer than it. A label someone else added, or one the owner removed again, or any
+ * commit pushed after it, means the approval does not stand.
+ */
+export function approvalStands(pages: readonly (readonly TimelineEvent[])[], repoOwner: string): boolean {
+  const events = pages.flat()
+  const at = (e: TimelineEvent) => Date.parse(e.created_at ?? e.committer?.date ?? '') || 0
+  const labelEvents = events.filter(
+    (e) => (e.event === 'labeled' || e.event === 'unlabeled') && e.label?.name === OWNER_APPROVED,
+  )
+  const last = labelEvents.reduce<TimelineEvent | null>((a, e) => (!a || at(e) >= at(a) ? e : a), null)
+  if (!last || last.event !== 'labeled' || last.actor?.login !== repoOwner) return false
+  const newestCommit = Math.max(0, ...events.filter((e) => e.event === 'committed').map(at))
+  return at(last) > newestCommit
 }
 
 if (process.argv[1]?.endsWith('pr-decide.ts')) main()

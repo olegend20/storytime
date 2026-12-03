@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  approvalStands,
   decide,
   isOwnerOnlyChange,
   isOwnerOnlyPath,
@@ -113,6 +114,45 @@ describe('decide', () => {
     const d = decide({ ...base, action: 'synchronize', labels: [NEEDS_OWNER] })
     expect(d.pass).toBe(true)
     expect(d.removeLabels).toEqual([NEEDS_OWNER])
+  })
+})
+
+describe('issue #141: a run started by hand honours an owner approval that still stands', () => {
+  const owner = 'olegend20'
+  const commit = (t: string) => ({ event: 'committed', committer: { date: t } })
+  const label = (event: 'labeled' | 'unlabeled', t: string, by: string, name = OWNER_APPROVED) => ({
+    event,
+    created_at: t,
+    actor: { login: by },
+    label: { name },
+  })
+
+  it('passes and enables auto-merge when the label stands', () => {
+    const d = decide({ ...base, action: 'dispatch', reviewer: { verdict: 'needs_human', summary: 'owner paths' }, labels: [NEEDS_OWNER, OWNER_APPROVED], changedFiles: [{ filename: 'lib/schemas/api.ts' }], ownerApprovalStanding: true })
+    expect(d.pass).toBe(true)
+    expect(d.autoMerge).toBe(true)
+    expect(d.review?.event).toBe('APPROVE')
+    expect(d.removeLabels).toEqual([NEEDS_OWNER])
+  })
+
+  it('does nothing special without the label, or when it does not stand, or on any other event', () => {
+    const owned = { ...base, reviewer: { verdict: 'needs_human' as const, summary: 'x' }, changedFiles: [{ filename: 'lib/schemas/api.ts' }] }
+    expect(decide({ ...owned, action: 'dispatch', labels: [], ownerApprovalStanding: true }).pass).toBe(false)
+    expect(decide({ ...owned, action: 'dispatch', labels: [OWNER_APPROVED], ownerApprovalStanding: false }).pass).toBe(false)
+    expect(decide({ ...owned, action: 'synchronize', labels: [OWNER_APPROVED], ownerApprovalStanding: true }).pass).toBe(false)
+  })
+
+  it('stands only when the owner added it last and no commit is newer', () => {
+    expect(approvalStands([[commit('2026-12-03T01:00:00Z'), label('labeled', '2026-12-03T02:00:00Z', owner)]], owner)).toBe(true)
+    // A commit after the label: stale.
+    expect(approvalStands([[label('labeled', '2026-12-03T02:00:00Z', owner), commit('2026-12-03T03:00:00Z')]], owner)).toBe(false)
+    // Someone else added it.
+    expect(approvalStands([[commit('2026-12-03T01:00:00Z'), label('labeled', '2026-12-03T02:00:00Z', 'someone-else')]], owner)).toBe(false)
+    // Added, then removed.
+    expect(approvalStands([[label('labeled', '2026-12-03T02:00:00Z', owner), label('unlabeled', '2026-12-03T02:30:00Z', owner)]], owner)).toBe(false)
+    // Another label does not count; across pages it still finds the newest.
+    expect(approvalStands([[label('labeled', '2026-12-03T02:00:00Z', owner)], [label('labeled', '2026-12-03T04:00:00Z', 'x', 'needs-owner'), commit('2026-12-03T01:00:00Z')]], owner)).toBe(true)
+    expect(approvalStands([], owner)).toBe(false)
   })
 })
 
