@@ -61,8 +61,12 @@ branch in its own worktree, all gates green locally, the PR template filled with
 `/code-review` run, then the PR is reviewed by the reviewer agent (`.github/workflows/pr-review.yml`,
 standard in `.github/pr-review-standard.md`) and merges itself when approved and CI is
 green. A PR touching an owner-only path (`scripts/pr-decide.ts`, `OWNER_ONLY_PATHS`) or one
-the reviewer escalates waits for the owner's `owner-approved` label — tell the owner, don't
-work around it. Never commit to `main`; never mark a feature done before its tests pass in CI.
+the reviewer escalates waits for the `owner-approved` label. **The owner is not a developer and
+has delegated that review (2026-12-02, issue #141): run `/approve-prs`**, which has the
+independent owner-approver agent (`.claude/agents/owner-approver.md`) decide and add the label on
+the owner's behalf, and asks the owner only plain yes/no questions. Never add the label any other
+way, and never approve changes to how approval works without the owner's yes. Never commit to
+`main`; never mark a feature done before its tests pass in CI.
 
 ## Conventions
 

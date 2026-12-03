@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  approvalStands,
   decide,
   isOwnerOnlyChange,
   isOwnerOnlyPath,
@@ -113,6 +114,47 @@ describe('decide', () => {
     const d = decide({ ...base, action: 'synchronize', labels: [NEEDS_OWNER] })
     expect(d.pass).toBe(true)
     expect(d.removeLabels).toEqual([NEEDS_OWNER])
+  })
+})
+
+describe('issue #141: a run started by hand honours an owner approval that still stands', () => {
+  const owner = 'olegend20'
+
+  it('passes and enables auto-merge when the label stands', () => {
+    const d = decide({ ...base, action: 'dispatch', reviewer: { verdict: 'needs_human', summary: 'owner paths' }, labels: [NEEDS_OWNER, OWNER_APPROVED], changedFiles: [{ filename: 'lib/schemas/api.ts' }], ownerApprovalStanding: true })
+    expect(d.pass).toBe(true)
+    expect(d.autoMerge).toBe(true)
+    expect(d.review?.event).toBe('APPROVE')
+    expect(d.removeLabels).toEqual([NEEDS_OWNER])
+  })
+
+  it('does nothing special without the label, or when it does not stand, or on any other event', () => {
+    const owned = { ...base, reviewer: { verdict: 'needs_human' as const, summary: 'x' }, changedFiles: [{ filename: 'lib/schemas/api.ts' }] }
+    expect(decide({ ...owned, action: 'dispatch', labels: [], ownerApprovalStanding: true }).pass).toBe(false)
+    expect(decide({ ...owned, action: 'dispatch', labels: [OWNER_APPROVED], ownerApprovalStanding: false }).pass).toBe(false)
+    expect(decide({ ...owned, action: 'synchronize', labels: [OWNER_APPROVED], ownerApprovalStanding: true }).pass).toBe(false)
+  })
+
+  it('stands only for the exact head commit the owner\'s account recorded, never by dates', () => {
+    const head = 'a'.repeat(40)
+    const older = 'b'.repeat(40)
+    const note = (sha: string, by: string, at: string) => ({
+      author: { login: by },
+      createdAt: at,
+      body: `Approved on the owner's behalf.\n<!-- owner-approved-sha: ${sha} -->`,
+    })
+    expect(approvalStands([note(head, owner, '2026-12-03T02:00:00Z')], head, owner)).toBe(true)
+    // A commit pushed after the approval (whatever date it claims) changes the head.
+    expect(approvalStands([note(older, owner, '2026-12-03T02:00:00Z')], head, owner)).toBe(false)
+    // Someone else's comment does not count.
+    expect(approvalStands([note(head, 'someone-else', '2026-12-03T02:00:00Z')], head, owner)).toBe(false)
+    // The newest of the owner's notes decides.
+    expect(approvalStands([note(head, owner, '2026-12-03T01:00:00Z'), note(older, owner, '2026-12-03T03:00:00Z')], head, owner)).toBe(false)
+    expect(approvalStands([note(older, owner, '2026-12-03T01:00:00Z'), note(head, owner, '2026-12-03T03:00:00Z')], head, owner)).toBe(true)
+    // No note, no owner, or a malformed head: never.
+    expect(approvalStands([], head, owner)).toBe(false)
+    expect(approvalStands([note(head, owner, '2026-12-03T02:00:00Z')], head, '')).toBe(false)
+    expect(approvalStands([note(head, owner, '2026-12-03T02:00:00Z')], 'not-a-sha', owner)).toBe(false)
   })
 })
 
