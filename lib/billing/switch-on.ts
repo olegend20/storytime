@@ -3,7 +3,7 @@ import { grantCredits } from '@/lib/limits/credits'
 import { ownerUserId } from '@/lib/owner'
 import { supabaseService } from '@/lib/supabase/service'
 import { FOUNDER } from './config'
-import { isFounder } from './founder'
+import { isFounder, seatStillHolds, type SeatRow } from './founder'
 
 /**
  * Issue #136: what happens to the families already here when billing is switched on.
@@ -31,10 +31,16 @@ export async function switchOnBilling(
     client?: SupabaseClient
     /** Tests only: limit the run to these families, so a shared database is left alone. */
     onlyFamilyIds?: readonly string[]
+    /** Run with no OWNER_USER_ID set. Without this, a missing owner stops the run. */
+    allowNoOwner?: boolean
   } = {},
 ): Promise<SwitchOnResult> {
   const db = opts.client ?? supabaseService()
   const owner = ownerUserId()
+  // Without the owner named, the owner's own family (usually the oldest) would take seat 1.
+  if (!owner && !opts.dryRun && !opts.allowNoOwner) {
+    throw new Error('[billing] OWNER_USER_ID is not set: the owner\'s family would be given a seat and the gift. Set it, or pass --no-owner.')
+  }
 
   const { data, error } = await db
     .from('families')
@@ -54,13 +60,25 @@ export async function switchOnBilling(
     skippedOwner: families.length !== scoped.length,
   }
 
+  // A dry run simulates the seats from what is held now: kept seats, forfeited ones, free ones.
+  const { data: seatRows, error: seatError } = await db.from('founder_seats').select('family_id, source, lapsed_at, forfeited_at')
+  if (seatError) throw new Error(`[billing] read founder seats failed: ${seatError.message}`)
+  const seats = new Map(((seatRows ?? []) as SeatRow[]).map((r) => [r.family_id, r]))
+  let held = [...seats.values()].filter((r) => !r.forfeited_at).length
+
   for (const family of families) {
     const id = family.id as string
     if (opts.dryRun) {
       const { count } = await db.from('story_credit_grants').select('id', { count: 'exact', head: true }).eq('source_ref', `thanks:${id}`)
       if (count) result.alreadyGifted += 1
       else result.gifted += 1
-      if (result.founders < FOUNDER.seats) result.founders += 1
+      const row = seats.get(id)
+      if (row) {
+        if (seatStillHolds(row)) result.founders += 1
+      } else if (held < FOUNDER.seats) {
+        held += 1
+        result.founders += 1
+      }
       continue
     }
 
@@ -75,15 +93,9 @@ export async function switchOnBilling(
     if (gift.granted) result.gifted += 1
     else result.alreadyGifted += 1
 
-    if (await isFounder(id, { claim: true, client: db })) {
-      result.founders += 1
-      const { error: markError } = await db
-        .from('founder_seats')
-        .update({ source: 'switch_on' })
-        .eq('family_id', id)
-        .is('forfeited_at', null)
-      if (markError) throw new Error(`[billing] mark seat failed: ${markError.message}`)
-    }
+    // A family that already holds a seat (from a checkout) keeps it as it is; a new seat is
+    // written as `switch_on` in the same step, so no crash can leave it releasable.
+    if (await isFounder(id, { claim: true, source: 'switch_on', client: db })) result.founders += 1
   }
   return result
 }

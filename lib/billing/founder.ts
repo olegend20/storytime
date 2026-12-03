@@ -19,30 +19,53 @@ function db(client?: SupabaseClient): SupabaseClient {
  * Whether the family pays the founder price. With `claim`, takes a free seat if it has none.
  * The count and the claim happen under one lock in the database (`founder_seat`).
  */
-export async function isFounder(familyId: string, opts: { claim?: boolean; client?: SupabaseClient } = {}): Promise<boolean> {
+export async function isFounder(
+  familyId: string,
+  opts: { claim?: boolean; source?: 'checkout' | 'switch_on'; client?: SupabaseClient } = {},
+): Promise<boolean> {
   const { data, error } = await db(opts.client).rpc('founder_seat', {
     p_family_id: familyId,
     p_claim: opts.claim === true,
     p_seats: FOUNDER.seats,
     p_return_days: FOUNDER.returnDays,
+    p_source: opts.source ?? 'checkout',
   })
   if (error) throw new Error(`[billing] founder_seat failed: ${error.message}`)
   return data === true
 }
 
+export interface SeatRow {
+  family_id: string
+  source: 'checkout' | 'switch_on'
+  lapsed_at: string | null
+  forfeited_at: string | null
+}
+
+/** A seat still gives the founder price: not forfeited, and not lapsed past the window. */
+export function seatStillHolds(row: Pick<SeatRow, 'lapsed_at' | 'forfeited_at'>, now = Date.now()): boolean {
+  if (row.forfeited_at) return false
+  if (!row.lapsed_at) return true
+  return new Date(row.lapsed_at).getTime() >= now - FOUNDER.returnDays * 86_400_000
+}
+
 /**
- * Whether a checkout by this family would get the founder price: it holds a seat, or one is
- * free for it to take. Read-only, for the plans page; the checkout itself claims the seat.
+ * Whether a checkout by this family would get the founder price: it holds a seat that still
+ * holds, or has none and one is free. A pure read, for the plans page; nothing is claimed or
+ * forfeited here (the checkout does that, under the lock).
  */
 export async function wouldGetFounderPrice(familyId: string, client?: SupabaseClient): Promise<boolean> {
-  if (await isFounder(familyId, { client })) return true
-  const { data: own } = await db(client).from('founder_seats').select('family_id').eq('family_id', familyId).maybeSingle()
-  if (own) return false // forfeited
-  const { count, error } = await db(client)
+  const { data: own, error } = await db(client)
+    .from('founder_seats')
+    .select('family_id, source, lapsed_at, forfeited_at')
+    .eq('family_id', familyId)
+    .maybeSingle()
+  if (error) throw new Error(`[billing] read founder seat failed: ${error.message}`)
+  if (own) return seatStillHolds(own as SeatRow)
+  const { count, error: countError } = await db(client)
     .from('founder_seats')
     .select('family_id', { count: 'exact', head: true })
     .is('forfeited_at', null)
-  if (error) throw new Error(`[billing] count founder seats failed: ${error.message}`)
+  if (countError) throw new Error(`[billing] count founder seats failed: ${countError.message}`)
   return (count ?? 0) < FOUNDER.seats
 }
 

@@ -176,9 +176,14 @@ describe.skipIf(!reachable)('issue #136: founder prices', () => {
 
   it('VT-F2: a founder’s checkout uses the founder price; with no seat, the standard price', async () => {
     const fam = await signIn('f2')
+    // A shared database may already hold every seat; the price must follow whichever is true.
+    const { count: held } = await service().from('founder_seats').select('family_id', { count: 'exact', head: true }).is('forfeited_at', null)
+    const free = (held ?? 0) < 50
     await checkout(post({ plan: 'monthly_30' }))
-    expect(fake.checkoutSessions[0]).toMatchObject({ line_items: [{ price: 'price_lastten_monthly_30_founder', quantity: 1 }] })
-    expect(await seat(fam.familyId)).toMatchObject({ source: 'checkout' })
+    expect(fake.checkoutSessions[0]).toMatchObject({
+      line_items: [{ price: free ? 'price_lastten_monthly_30_founder' : 'price_lastten_monthly_30', quantity: 1 }],
+    })
+    if (free) expect(await seat(fam.familyId)).toMatchObject({ source: 'checkout' })
 
     // A family whose seat was forfeited pays the standard price, and never takes a seat again.
     const other = await signIn('f2-std')
@@ -259,6 +264,85 @@ describe.skipIf(!reachable)('issue #136: founder prices', () => {
     await portal(post({}))
 
     expect(fake.portalSessions.map((p) => p.configuration)).toEqual(['bpc_founder', 'bpc_std'])
+  })
+})
+
+describe.skipIf(!reachable)('issue #136: from the /code-review of PR #139', () => {
+  it('a seat is kept while another subscription checkout is still open', async () => {
+    const f = await customerFamily('open2')
+    await service().from('founder_seats').insert({ family_id: f.familyId, source: 'checkout' })
+    fake.openSessions.push({ id: 'cs_still_open', customer: f.customer, mode: 'subscription' })
+    await webhook(fake.signedRequest(fake.event('checkout.session.expired', { id: 'cs_gone', object: 'checkout.session', mode: 'subscription', customer: f.customer })))
+    expect(await seat(f.familyId)).not.toBeNull()
+  })
+
+  it('a seat taken by a checkout that fails to start is given back; one held before is kept', async () => {
+    const fam = await signIn('nostart')
+    fake.noPrices = true
+    const res = await checkout(post({ plan: 'monthly_12' }))
+    expect(res.status).toBe(500)
+    expect(await seat(fam.familyId)).toBeNull()
+
+    const had = await signIn('nostart-had')
+    await service().from('founder_seats').insert({ family_id: had.familyId })
+    await checkout(post({ plan: 'monthly_12' }))
+    expect(await seat(had.familyId)).not.toBeNull()
+  })
+
+  it('an incomplete subscription does not restart a lapsed founder’s 60 days', async () => {
+    const f = await customerFamily('incomp')
+    const lapsedAt = new Date(Date.now() - 55 * 86_400_000).toISOString()
+    await service().from('founder_seats').insert({ family_id: f.familyId, lapsed_at: lapsedAt })
+    const sub = `sub_inc_${tag()}`
+    fake.subs.set(sub, { id: sub, customer: f.customer, status: 'incomplete', lookupKey: 'lastten_monthly_12_founder', periodEnd: 0 })
+    await webhook(fake.signedRequest(fake.event('customer.subscription.created', { id: sub, object: 'subscription' })))
+    fake.subs.set(sub, { ...fake.subs.get(sub)!, status: 'incomplete_expired' })
+    await webhook(fake.signedRequest(fake.event('customer.subscription.updated', { id: sub, object: 'subscription' })))
+    expect(new Date((await seat(f.familyId))!.lapsed_at!).toISOString()).toBe(lapsedAt)
+  })
+
+  it('the plans page only reads: a seat past its 60 days shows the standard price and is not written', async () => {
+    const { renderToStaticMarkup } = await import('react-dom/server')
+    const { default: PlansPage } = await import('@/app/plans/page')
+    const fam = await signIn('pure')
+    await service().from('founder_seats').insert({ family_id: fam.familyId, lapsed_at: new Date(Date.now() - 70 * 86_400_000).toISOString() })
+    const html = renderToStaticMarkup(await PlansPage({ searchParams: Promise.resolve({}) }))
+    expect(html).toContain('<strong>$5</strong> a month')
+    expect(html).not.toContain('founder-price')
+    expect((await seat(fam.familyId))?.forfeited_at).toBeNull()
+  })
+
+  it('the owner’s family is not offered the pack, and cannot buy it', async () => {
+    const { renderToStaticMarkup } = await import('react-dom/server')
+    const { default: PlansPage } = await import('@/app/plans/page')
+    const fam = await signIn('owner-pack')
+    process.env.OWNER_USER_ID = fam.userId
+    const html = renderToStaticMarkup(await PlansPage({ searchParams: Promise.resolve({}) }))
+    expect(html).not.toContain('plans-topup')
+    expect((await checkout(post({ item: 'top_up' }))).status).toBe(400)
+    expect(fake.checkoutSessions).toHaveLength(0)
+  })
+
+  it('switch-on stops when the owner is not named, unless told to go on without', async () => {
+    const f = await world.createFamily({ label: 'noowner' })
+    delete process.env.OWNER_USER_ID
+    await expect(switchOnBilling({ onlyFamilyIds: [f.familyId] })).rejects.toThrow(/OWNER_USER_ID/)
+    expect(await grantsOf(f.familyId)).toEqual([])
+    const r = await switchOnBilling({ onlyFamilyIds: [f.familyId], allowNoOwner: true })
+    expect(r.gifted).toBe(1)
+  })
+
+  it('switch-on’s dry run counts seats as they really are', async () => {
+    const kept = await world.createFamily({ label: 'dry-kept' })
+    const gone = await world.createFamily({ label: 'dry-gone' })
+    const owner = await world.createFamily({ label: 'dry-owner' })
+    process.env.OWNER_USER_ID = owner.userId
+    await service().from('founder_seats').insert([
+      { family_id: kept.familyId },
+      { family_id: gone.familyId, lapsed_at: '2020-01-01T00:00:00Z', forfeited_at: '2020-03-01T00:00:00Z' },
+    ])
+    const dry = await switchOnBilling({ dryRun: true, onlyFamilyIds: [kept.familyId, gone.familyId, owner.familyId] })
+    expect(dry.founders).toBe(1) // kept counts; the forfeited one does not; the owner is skipped
   })
 })
 

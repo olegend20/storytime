@@ -58,6 +58,10 @@ export class FakeStripe {
   readonly sessionByPi = new Map<string, string>()
   /** Portal configurations, as `billingPortal.configurations.list` returns them. */
   readonly portalConfigs: Array<{ id: string; metadata: Record<string, string> }> = []
+  /** Open Checkout Sessions by customer, as `checkout.sessions.list({ customer, status: 'open' })` sees them. */
+  readonly openSessions: Array<{ id: string; customer: string; mode: string }> = []
+  /** Make every price lookup come back empty (a catalog not set up yet). */
+  noPrices = false
 
   readonly webhooks = real.webhooks
 
@@ -78,6 +82,7 @@ export class FakeStripe {
       },
       prices: {
         async list(params: { lookup_keys?: string[] }) {
+          if (self.noPrices) return { data: [] }
           return { data: (params.lookup_keys ?? []).filter((k) => CENTS.has(k)).map((k) => self.price(k)) }
         },
         async retrieve(id: string) {
@@ -97,7 +102,8 @@ export class FakeStripe {
               data: (self.sessionLines.get(id) ?? []).map((l) => ({ quantity: l.quantity, price: self.price(l.lookupKey) })),
             }
           },
-          async list(params: { payment_intent?: string }) {
+          async list(params: { payment_intent?: string; customer?: string; status?: string }) {
+            if (params.customer) return { data: self.openSessions.filter((s) => s.customer === params.customer) }
             const id = params.payment_intent ? self.sessionByPi.get(params.payment_intent) : undefined
             return { data: id ? [{ id }] : [] }
           },

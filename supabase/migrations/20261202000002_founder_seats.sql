@@ -38,7 +38,8 @@ create or replace function founder_seat(
   p_family_id   uuid,
   p_claim       boolean,
   p_seats       int,
-  p_return_days int
+  p_return_days int,
+  p_source      text default 'checkout'
 )
 returns boolean
 language plpgsql
@@ -72,7 +73,7 @@ begin
     return false;
   end if;
 
-  insert into founder_seats (family_id) values (p_family_id);
+  insert into founder_seats (family_id, source) values (p_family_id, p_source);
   return true;
 end;
 $$;
@@ -80,6 +81,6 @@ $$;
 comment on function founder_seat is
   'Issue #136: whether a family pays the founder price, claiming a seat when asked and one is free. Service role only.';
 
-revoke all on function founder_seat(uuid, boolean, int, int) from public;
-revoke all on function founder_seat(uuid, boolean, int, int) from anon, authenticated;
-grant execute on function founder_seat(uuid, boolean, int, int) to service_role;
+revoke all on function founder_seat(uuid, boolean, int, int, text) from public;
+revoke all on function founder_seat(uuid, boolean, int, int, text) from anon, authenticated;
+grant execute on function founder_seat(uuid, boolean, int, int, text) to service_role;

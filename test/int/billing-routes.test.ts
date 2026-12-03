@@ -88,6 +88,8 @@ describe.skipIf(!reachable)('issue #135: checkout and portal', () => {
 
   it('VT-B8: one Stripe customer per family, and a subscription-mode Checkout URL', async () => {
     const fam = await signIn('b8')
+    // Issue #136: a founder, set here rather than depending on a free seat in a shared database.
+    await service().from('founder_seats').insert({ family_id: fam.familyId })
     const first = await checkout(post({ plan: 'monthly_12' }))
     expect(first.status).toBe(200)
     const body = (await first.json()) as { url: string; kind: string }
@@ -104,7 +106,6 @@ describe.skipIf(!reachable)('issue #135: checkout and portal', () => {
       mode: 'subscription',
       customer: fake.customers[0]!.id,
       client_reference_id: fam.familyId,
-      // Issue #136: seats are free in a fresh database, so this family is a founder.
       line_items: [{ price: 'price_lastten_monthly_12_founder', quantity: 1 }],
       success_url: 'https://lastten.example/plans?welcome=1',
       cancel_url: 'https://lastten.example/plans',
@@ -202,7 +203,8 @@ describe.skipIf(!reachable)('issue #135: the plans page', () => {
   }
 
   it('VT-B14: shows both plans with their prices and the balance', async () => {
-    await signIn('b14')
+    const fam = await signIn('b14')
+    await service().from('founder_seats').insert({ family_id: fam.familyId })
     const html = await render()
     expect(html).toContain('data-testid="plan-monthly_12"')
     expect(html).toContain('data-testid="plan-monthly_30"')

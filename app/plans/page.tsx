@@ -121,7 +121,8 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
         </section>
       )}
 
-      {/* Issue #136: the pack, for anyone, on a plan or not. */}
+      {/* Issue #136: the pack, for anyone on a plan or not; not the owner, who has no limit. */}
+      {!isOwner(ctx.user.id) && (
       <section className="mb-10" data-testid="plans-topup">
         <h2 className="mb-2 text-base font-semibold">Need a few more?</h2>
         <p className="mt-0 mb-3 text-[0.95rem]">
@@ -129,6 +130,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
         </p>
         <PlanActions mode="top_up" />
       </section>
+      )}
 
       {account && !live && (
         <p className="text-sm">

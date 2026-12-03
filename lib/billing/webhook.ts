@@ -64,6 +64,11 @@ async function onCheckoutExpired(session: Stripe.Checkout.Session): Promise<Webh
   const account = customerId ? await billingAccountByCustomer(customerId) : null
   if (!account) return { handled: false, why: 'unknown_customer' }
   if (account.subscription_id) return { handled: true, what: 'family has subscribed before: seat kept' }
+  // Another tab may still be open on a founder price: the seat stays until the last one goes.
+  const open = await stripe().checkout.sessions.list({ customer: customerId!, status: 'open', limit: 10 })
+  if (open.data.some((s) => s.mode === 'subscription' && s.id !== session.id)) {
+    return { handled: true, what: 'another checkout still open: seat kept' }
+  }
   await releaseUnusedSeat(account.family_id)
   return { handled: true, what: 'unused founder seat released' }
 }

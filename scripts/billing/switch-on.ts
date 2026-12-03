@@ -11,7 +11,7 @@ import { switchOnBilling } from '@/lib/billing/switch-on'
 
 async function main(): Promise<void> {
   const dryRun = process.argv.includes('--dry-run')
-  const r = await switchOnBilling({ dryRun })
+  const r = await switchOnBilling({ dryRun, allowNoOwner: process.argv.includes('--no-owner') })
   console.log(`${dryRun ? '[dry run] ' : ''}${r.families} families${r.skippedOwner ? ' (owner skipped)' : ''}`)
   console.log(`  thank-you gift: ${r.gifted} granted, ${r.alreadyGifted} already had it`)
   console.log(`  founders: ${r.founders}`)

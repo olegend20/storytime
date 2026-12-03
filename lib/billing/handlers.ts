@@ -4,7 +4,7 @@ import { apiError, apiOk } from '@/lib/http/responses'
 import { billingAccountFor, ensureCustomer, hasLivePlan } from './accounts'
 import { isOwner } from '@/lib/owner'
 import { billingEnabled, isPlanKey, planByKey, TOP_UP } from './config'
-import { isFounder } from './founder'
+import { isFounder, releaseUnusedSeat } from './founder'
 import { stripe } from './stripe'
 
 /**
@@ -51,8 +51,10 @@ export async function handleCheckout(request: Request): Promise<Response> {
   if (!parsed.success) return apiError('invalid_request', 'Choose a plan.', { field: 'plan' })
   const origin = siteOrigin(request)
 
-  // Issue #136: the pack. One payment, stories that never expire; anyone signed in may buy it.
+  // Issue #136: the pack. One payment, stories that never expire; anyone signed in may buy it,
+  // except the owner's family, which has no limit to top up.
   if ('item' in parsed.data) {
+    if (isOwner(ctx.user.id)) return apiError('invalid_request', 'Your account has no story limit.', { field: 'item' })
     try {
       const customer = await ensureCustomer({ familyId: ctx.family.id, email: ctx.user.email })
       const price = await priceFor(TOP_UP.lookupKey)
@@ -90,12 +92,24 @@ export async function handleCheckout(request: Request): Promise<Response> {
 
     const customer = await ensureCustomer({ familyId: ctx.family.id, email: ctx.user.email })
     // Issue #136: a founder pays the founder price; a family with no seat takes a free one.
-    // The owner's family is never given a seat.
-    const founder = await isFounder(ctx.family.id, { claim: !isOwner(ctx.user.id) })
-    const price = await priceFor(founder ? plan.founderLookupKey : plan.lookupKey)
-    if (!price) return apiError('server_error', 'That plan is not available just now. Please try again later.')
+    // The owner's family is never given a seat. A seat taken here is given back if the
+    // checkout then fails to start (no session means no `expired` event would ever free it).
+    const hadSeat = await isFounder(ctx.family.id)
+    const founder = hadSeat || (await isFounder(ctx.family.id, { claim: !isOwner(ctx.user.id) }))
+    const giveBack = async () => {
+      if (founder && !hadSeat) await releaseUnusedSeat(ctx.family.id).catch(() => undefined)
+    }
+    const price = await priceFor(founder ? plan.founderLookupKey : plan.lookupKey).catch(async (err) => {
+      await giveBack()
+      throw err
+    })
+    if (!price) {
+      await giveBack()
+      return apiError('server_error', 'That plan is not available just now. Please try again later.')
+    }
 
-    const session = await stripe().checkout.sessions.create({
+    const session = await stripe()
+      .checkout.sessions.create({
       mode: 'subscription',
       customer,
       client_reference_id: ctx.family.id,
@@ -103,7 +117,14 @@ export async function handleCheckout(request: Request): Promise<Response> {
       success_url: `${origin}/plans?welcome=1`,
       cancel_url: `${origin}/plans`,
     })
-    if (!session.url) return apiError('server_error', 'Could not start checkout. Please try again.')
+      .catch(async (err) => {
+        await giveBack()
+        throw err
+      })
+    if (!session.url) {
+      await giveBack()
+      return apiError('server_error', 'Could not start checkout. Please try again.')
+    }
     return apiOk({ url: session.url, kind: 'checkout' as const })
   } catch (err) {
     console.error('[billing] checkout failed:', err instanceof Error ? err.message : err)
@@ -117,21 +138,28 @@ export async function handleCheckout(request: Request): Promise<Response> {
  * two configurations are made by scripts/billing/setup-stripe.ts (#137) and found by their
  * `lastten_portal` metadata; without them Stripe's default portal is used.
  */
-let portalConfigs: { standard?: string; founder?: string } | null = null
+let portalConfigs: { standard?: string; founder?: string; at: number } | null = null
+/** Re-read now and then, so configurations made or replaced later are picked up. */
+const PORTAL_CACHE_MS = 10 * 60_000
 
 export function resetPortalConfigCacheForTests(): void {
   portalConfigs = null
 }
 
 async function portalConfigurationFor(familyId: string): Promise<{ configuration?: string }> {
-  if (!portalConfigs) {
-    const found: { standard?: string; founder?: string } = {}
+  if (!portalConfigs || Date.now() - portalConfigs.at > PORTAL_CACHE_MS) {
+    const found: { standard?: string; founder?: string; at: number } = { at: Date.now() }
     const list = await stripe().billingPortal.configurations.list({ active: true, limit: 100 })
     for (const c of list.data) {
       const kind = c.metadata?.lastten_portal
       if (kind === 'standard' || kind === 'founder') found[kind] = c.id
     }
-    portalConfigs = found
+    // Only a complete answer is kept: before the setup script has run, ask again next time.
+    portalConfigs = found.standard && found.founder ? found : null
+    if (!portalConfigs) {
+      const id = (await isFounder(familyId)) ? found.founder : found.standard
+      return id ? { configuration: id } : {}
+    }
   }
   const id = (await isFounder(familyId)) ? portalConfigs.founder : portalConfigs.standard
   return id ? { configuration: id } : {}
