@@ -1008,6 +1008,63 @@ describe.skipIf(!available)('F6 pipeline, streamed half (int, fixtures)', () => 
       if (result.bibleUpdate) await result.bibleUpdate
     })
 
+    it('VT-RN5 (#149): a child who likes water pistols gets "his pistol" renamed in place - no revision, no rewrite', async () => {
+      const run = await prepared()
+      run.request = {
+        ...run.request,
+        children: run.request.children.map((c, i) => (i === 0 ? { ...c, likes: ['water pistols'] } : c)),
+      }
+      const base = stubStory()
+      const withPistol: StoryOutput = {
+        ...base,
+        chapters: base.chapters.map((c, i) => (i === 2 ? { ...c, text: `${c.text} Milo aimed his pistol at the sky.` } : c)),
+      }
+      stubResponsesFor(run, { story: withPistol })
+      // What the gate and the bible update see once the word is renamed.
+      const renamed: StoryOutput = {
+        ...withPistol,
+        chapters: withPistol.chapters.map((c, i) => (i === 2 ? { ...c, text: c.text.replace('his pistol', 'his water squirter') } : c)),
+      }
+      stubFixture(
+        'quality',
+        callFixtureKey({
+          model: modelForRole('quality_reviewer'),
+          system: [{ text: loadPrompt('quality-review').body }],
+          messages: [{ role: 'user', content: buildQualityReviewMessage(renamed, run.request, FIXTURE_FACT_PACK, measuredForReview(renamed, run.request.age_band)) }],
+          maxTokens: QUALITY_REVIEW_THINKING_MAX_TOKENS,
+        }),
+        JSON.stringify(STUB_PASSING_REVIEW),
+        { input_tokens: 7_800, output_tokens: 120 },
+      )
+      stubFixture(
+        'bible_update',
+        callFixtureKey({
+          model: modelForRole('helper'),
+          system: [{ text: loadPrompt('bible-update').body }],
+          messages: [{ role: 'user', content: buildBibleUpdateMessage(BIBLE_AT_START, renamed, { topic: run.topicLabel, storyId: run.storyId, date: '2026-09-27', tones: run.request.tones }) }],
+          maxTokens: 4_000,
+        }),
+        JSON.stringify(stubBible(BIBLE_AT_START.children)),
+        { input_tokens: 4_600, output_tokens: 640 },
+      )
+      const safetyReviewer = { review: async (): Promise<OutputSafetyReview> => clean }
+      const events: RescueEvent[] = []
+      const sink = new MemoryLogSink()
+      const { result } = await collect(run, {
+        db: family.db, sink, quota: new RecordingQuota(), safetyReviewer, now: () => FIXED_NOW,
+        onRescue: (e) => events.push(e),
+      })
+
+      expect(result.status).toBe('ready')
+      expect(events.find((e) => e.step === 'rename')).toMatchObject({ step: 'rename', attempt: 1, words: ['pistol'], replacements: 1, fixed: true })
+      expect(events.some((e) => e.step === 'revise' || e.step === 'rewrite')).toBe(false)
+      expect(result.writeCalls).toBe(1)
+      expect(result.quality?.attempt).toBe(1)
+      expect(result.story?.chapters[2]!.text).toContain('Milo aimed his water squirter at the sky.')
+      expect(JSON.stringify(result.story)).not.toMatch(/\bpistol\b/i)
+      if (result.bibleUpdate) await result.bibleUpdate
+    })
+
     it('VT-SW1b (#149): a revision that still fails is reported with the reasons left, then the rewrite', async () => {
       const run = await prepared()
       stubResponsesFor(run, { rewriteReasons: reasons })

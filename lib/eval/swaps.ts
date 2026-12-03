@@ -66,6 +66,8 @@ export function rescueEnd(events: readonly RescueEvent[]): string {
   if (skipped?.step === 'revise_error') return 'revise_error'
   const mend = events.filter((e) => e.step === 'mend').at(-1)
   if (mend && mend.step === 'mend' && mend.fixed) return 'mend:fixed'
+  const rename = events.filter((e) => e.step === 'rename').at(-1)
+  if (rename && rename.step === 'rename' && rename.fixed) return 'rename:fixed'
   return 'none'
 }
 

@@ -43,6 +43,7 @@ import {
   TopicNormalizationError,
 } from '@/lib/topics'
 import { reviewPassed, runQualityGate } from '@/lib/quality'
+import { bannedWordsIn, renameLikedBannedWords } from '@/lib/quality/like-renames'
 import { charactersTakingPart } from '@/lib/guardrails/output'
 import { borrowsCharacter, requestedCharacters } from '@/lib/guardrails/classify'
 import { cutViolations, mendStory } from './mend'
@@ -893,6 +894,23 @@ export async function runGeneration(
       return true
     }
 
+    // Issue #149 (owner's decision, 2026-12-03): a banned word that comes from a child's like
+    // ("water pistols" -> "his pistol") is renamed everywhere in the story, never allowed, and
+    // the whole gate runs again. Free; what it leaves goes on down the ladder as before.
+    const renameLiked = async (attempt: 1 | 2, request: GenerationRequest): Promise<void> => {
+      const banned = bannedWordsIn(gate.result.failures)
+      if (banned.length === 0) return
+      const likes = request.children.flatMap((c) => c.likes)
+      const result = renameLikedBannedWords(story, banned, likes)
+      if (result.renamed.length === 0) return
+      story = result.story
+      gate = await regate(attempt, request)
+      const fixed = attempt === 1 ? !gate.needsRewrite : gate.result.outcome === 'pass'
+      report(deps.onRescue, { step: 'rename', attempt, words: result.renamed, replacements: result.replacements, fixed })
+      console.info(`[generate] renamed ${result.renamed.join(', ')} from a child's like (${result.replacements} place(s))`)
+    }
+    if (gate.needsRewrite) await renameLiked(1, request)
+
     // Rung 1 in place of the full rewrite: when the only thing wrong with attempt 1 is a
     // hard-rule breach, ten seconds of mending beats two minutes of rewriting. Regated as
     // attempt 1, so if the mend did not clear it the full rewrite still follows, briefed
@@ -1052,6 +1070,9 @@ export async function runGeneration(
         }
       }
     }
+
+    // Issue #149: the rewrite can bring the liked word back; it is renamed the same way.
+    if (gate.result.attempt === 2 && gate.result.outcome !== 'pass') await renameLiked(2, request)
 
     // Issue #32: before a discard, mend (rung 1) and then cut (rung 2). A cut counts only
     // when every hard violation was placed and removed, and what it leaves goes through

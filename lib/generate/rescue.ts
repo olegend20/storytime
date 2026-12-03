@@ -13,6 +13,7 @@ import type { RevisionRound } from './revise'
 export type RescueEvent =
   | { step: 'mend'; attempt: 1 | 2; rules: number[]; edits: number; fixed: boolean }
   | { step: 'mend_skipped'; attempt: 1 | 2; why: 'deadline' }
+  | { step: 'rename'; attempt: 1 | 2; words: string[]; replacements: number; fixed: boolean }
   | ({ step: 'revise' } & RevisionRound)
   | { step: 'revise_skipped'; why: 'shorter_retry' }
   | { step: 'revise_error'; message: string }

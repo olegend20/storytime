@@ -1,0 +1,22 @@
+{
+  "$comment": "Issue #149, owner's decision 2026-12-03: when a child's like holds a word the output blocklist bans on its own (a child who likes 'water pistols' gets a story that says 'Dev aimed his pistol'), the story is not rewritten and the word is never allowed; the item is renamed everywhere in the story, to the name given here, and the whole gate runs again. A group applies only when one of the children's likes contains one of its `likes`. Every phrase of the group is renamed, so the story calls the thing one name throughout; a bare word (`words`) is renamed only when the gate found it. Nothing here loosens a rule: the renamed story is re-scanned like any other.",
+  "groups": [
+    {
+      "likes": ["water pistol", "water gun", "squirt gun"],
+      "phrases": {
+        "water pistols": "water squirters",
+        "water pistol": "water squirter",
+        "water guns": "water squirters",
+        "water gun": "water squirter",
+        "squirt guns": "water squirters",
+        "squirt gun": "water squirter"
+      },
+      "words": {
+        "pistols": "water squirters",
+        "pistol": "water squirter",
+        "guns": "water squirters",
+        "gun": "water squirter"
+      }
+    }
+  ]
+}

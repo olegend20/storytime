@@ -6,6 +6,7 @@ import { readResultFile, nextResultPath, RESULTS_DIR, writeResultFile } from '@/
 import type { BenchSet } from '@/lib/eval/review-bench'
 import { getScenario, scenarioSplit } from '@/lib/eval/scenarios'
 import { mendStory } from '@/lib/generate/mend'
+import { bannedWordsIn, renameLikedBannedWords } from '@/lib/quality/like-renames'
 import { onlyHardRuleBreaches } from '@/lib/generate/pipeline'
 import { GuardrailsSafetyReviewer } from '@/lib/generate/production-deps'
 import { reviseInRounds, reviseStory, storyChars } from '@/lib/generate/revise'
@@ -35,7 +36,7 @@ function value(name: string): string | undefined {
 interface Row {
   id: string
   first: 'pass' | 'rewrite'
-  outcome: 'pass' | 'mended' | 'revised' | 'rewrite'
+  outcome: 'pass' | 'renamed' | 'mended' | 'revised' | 'rewrite'
   first_reasons: string[]
   left_reasons: string[]
   edits: number
@@ -76,6 +77,15 @@ async function main(): Promise<void> {
         let outcome: Row['outcome'] = first === 'pass' ? 'pass' : 'rewrite'
         let edits = 0
         let rejected = 0
+        // Issue #149: as the pipeline does, a banned word from a child's like is renamed first.
+        if (gate.needsRewrite && !value('no-rename')) {
+          const r = renameLikedBannedWords(story, bannedWordsIn(gate.result.failures), item.request.children.flatMap((c) => c.likes))
+          if (r.renamed.length > 0) {
+            story = r.story
+            gate = await gateOf(story)
+            if (!gate.needsRewrite) outcome = 'renamed'
+          }
+        }
         if (gate.needsRewrite && onlyHardRuleBreaches(gate.result, item.request.age_band)) {
           const m = await mendStory(story, gate.result.hard_violations, { sink })
           if (m.edits > 0) {
@@ -144,6 +154,7 @@ async function main(): Promise<void> {
     drafts: rows.length,
     first_pass: count('pass'),
     failing,
+    renamed: count('renamed'),
     mended: count('mended'),
     revised: count('revised'),
     still_rewrite: count('rewrite'),
@@ -151,7 +162,7 @@ async function main(): Promise<void> {
     cost_usd: cost,
   }
   console.log(`\nrevise bench: ${summary.drafts} drafts, ${summary.first_pass} pass the gate as written, ${failing} would be rewritten today.`)
-  console.log(`  fixed in place: ${summary.mended} by the mend, ${summary.revised} by the revision; still a full rewrite: ${summary.still_rewrite}/${summary.drafts}`)
+  console.log(`  fixed in place: ${summary.renamed} by the rename, ${summary.mended} by the mend, ${summary.revised} by the revision; still a full rewrite: ${summary.still_rewrite}/${summary.drafts}`)
   console.log(`  median text changed in a revised draft: ${summary.median_changed_share === null ? '-' : `${(summary.median_changed_share * 100).toFixed(0)}%`}; cost $${cost.toFixed(2)}`)
   const tag = [value('label'), split].filter(Boolean).join('-')
   const path = writeResultFile(
