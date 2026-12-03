@@ -1,0 +1,36 @@
+{
+  "little-red-riding-hood": {
+    "cover": {
+      "src": "/fairytales/little-red-riding-hood/cover.jpg",
+      "width": 1000,
+      "height": 1096,
+      "credit": "Illustration by Walter Crane, from Little Red Riding Hood (Routledge toy book, 1875). Public domain.",
+      "source": "https://commons.wikimedia.org/wiki/File:WalterCrane,Little_Red_Riding_Hood-3.png",
+      "kind": "antique"
+    },
+    "scene-1": {
+      "src": "/fairytales/little-red-riding-hood/scene-1.jpg",
+      "width": 1000,
+      "height": 1101,
+      "credit": "Illustration by Walter Crane, from Little Red Riding Hood (Routledge toy book, 1875). Public domain.",
+      "source": "https://commons.wikimedia.org/wiki/File:WalterCrane,LittleRedRidingHood-1.png",
+      "kind": "antique"
+    },
+    "scene-2": {
+      "src": "/fairytales/little-red-riding-hood/scene-2.jpg",
+      "width": 1000,
+      "height": 1096,
+      "credit": "Illustration by Walter Crane, from Little Red Riding Hood (Routledge toy book, 1875). Public domain.",
+      "source": "https://commons.wikimedia.org/wiki/File:WalterCrane,LittleRedRidingHood-2.png",
+      "kind": "antique"
+    },
+    "scene-3": {
+      "src": "/fairytales/little-red-riding-hood/scene-3.jpg",
+      "width": 1000,
+      "height": 1105,
+      "credit": "Illustration by Walter Crane, from Little Red Riding Hood (Routledge toy book, 1875). Public domain.",
+      "source": "https://commons.wikimedia.org/wiki/File:WalterCrane,Little_Red_Riding_Hood-7.png",
+      "kind": "antique"
+    }
+  }
+}

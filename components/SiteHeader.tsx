@@ -6,10 +6,11 @@ import { Person } from './Icons'
 import { ThemeToggle } from './ThemeToggle'
 import { BRAND } from '@/lib/brand'
 
-/** `short` is what a phone shows: both links must fit beside the name at 320px. */
+/** `short` is what a phone shows: every link must fit beside the name at 320px. */
 const LINKS = [
   { href: '/new', label: 'Tonight’s book', short: 'Tonight' },
   { href: '/library', label: 'Library', short: 'Library' },
+  { href: '/fairytales', label: 'Fairy tales', short: 'Tales' },
 ]
 
 /**
@@ -20,11 +21,12 @@ const LINKS = [
 const OWN_CHROME = new Set(['/', '/feedback', '/waitlist/confirm'])
 
 export function drawsOwnChrome(pathname: string | null): boolean {
-  return OWN_CHROME.has(pathname ?? '')
+  // An open fairy tale is a full-screen book with its own bar, like an e-reader.
+  return OWN_CHROME.has(pathname ?? '') || (pathname ?? '').startsWith('/fairytales/')
 }
 
 /**
- * The app's header (issue #17): the name, two places to go, and the account.
+ * The app's header (issue #17): the name, three places to go, and the account.
  *
  * `data-chrome` marks this as furniture: reading mode hides everything so marked, in CSS,
  * before first paint (see globals.css). Pages with their own landing header (`drawsOwnChrome`)
