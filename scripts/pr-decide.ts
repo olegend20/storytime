@@ -21,6 +21,8 @@ export interface ReviewerOutput {
 }
 
 export const OWNER_APPROVED = 'owner-approved'
+/** The required check this workflow's verdict job reports (branch protection names it). */
+export const VERDICT_CHECK = 'agent review / verdict'
 export const NEEDS_OWNER = 'needs-owner'
 
 /** The reviewer bot asks the author to fix things this many times, then the owner decides. */
@@ -87,6 +89,13 @@ export interface DecideInput {
   /** CHANGES_REQUESTED reviews the bot has already left on this PR. */
   priorChangeRounds: number
   labels: readonly string[]
+  /**
+   * Issue #141: on a run started by hand (`dispatch`), whether the PR's `owner-approved` label
+   * was last added by the owner AFTER the newest commit, read from the PR's timeline. Lets the
+   * owner's approval (given by the owner, or by the owner-approver skill on the owner's account)
+   * release a PR when the `labeled` event itself never reached this workflow.
+   */
+  ownerApprovalStanding?: boolean
 }
 
 export interface Decision {
@@ -131,6 +140,19 @@ export function decide(input: DecideInput): Decision {
       addLabels: [],
       removeLabels: has(NEEDS_OWNER) ? [NEEDS_OWNER] : [],
       reason: 'owner approved',
+    }
+  }
+
+  // Issue #141: a run started by hand honours an owner approval that still stands: the label
+  // is on, the owner added it, and no commit came after. Same outcome as the `labeled` path.
+  if (input.action === 'dispatch' && has(OWNER_APPROVED) && input.ownerApprovalStanding === true) {
+    return {
+      pass: true,
+      review: { event: 'APPROVE', body: `Owner approved (\`${OWNER_APPROVED}\` by @${input.repoOwner}, after the latest commit). Auto-merge enabled; merges when CI is green.` },
+      autoMerge: true,
+      addLabels: [],
+      removeLabels: has(NEEDS_OWNER) ? [NEEDS_OWNER] : [],
+      reason: 'owner approved (label stands)',
     }
   }
 
@@ -241,9 +263,20 @@ function main(): void {
     '-q', `.[] | select(.user.login == "${BOT_LOGIN}" and .state == "CHANGES_REQUESTED") | .id`,
   ]).split('\n').filter(Boolean).length
   const labels = gh(['pr', 'view', pr, '--repo', repo, '--json', 'labels', '-q', '.labels[].name']).split('\n').filter(Boolean)
+  const action = env.EVENT_ACTION ?? 'dispatch'
+  if (!env.REPO_OWNER) throw new Error('REPO_OWNER is not set: an owner approval cannot be checked')
+  const headSha = gh(['pr', 'view', pr, '--repo', repo, '--json', 'headRefOid', '-q', '.headRefOid']).trim()
+  const ownerApprovalStanding =
+    action === 'dispatch' && labels.includes(OWNER_APPROVED)
+      ? approvalStands(
+          JSON.parse(gh(['pr', 'view', pr, '--repo', repo, '--json', 'comments', '-q', '.comments']) || '[]') as PrComment[],
+          headSha,
+          env.REPO_OWNER,
+        )
+      : false
 
   const decision = decide({
-    action: env.EVENT_ACTION ?? 'dispatch',
+    action,
     label: env.LABEL_NAME ? { name: env.LABEL_NAME, addedBy: env.LABEL_SENDER ?? '' } : undefined,
     repoOwner: env.REPO_OWNER!,
     author: env.PR_AUTHOR || undefined,
@@ -252,6 +285,7 @@ function main(): void {
     changedFiles,
     priorChangeRounds,
     labels,
+    ownerApprovalStanding,
   })
 
   for (const label of decision.addLabels) {
@@ -269,10 +303,47 @@ function main(): void {
     try { gh(['pr', 'merge', pr, '--repo', repo, '--disable-auto']) } catch { /* not enabled */ }
   }
 
+  // Issue #141: a hand-started run's own check lands on the dispatched ref, not the PR, so the
+  // PR's required check is reported as a commit status on the PR's head commit, same name.
+  if (action === 'dispatch') {
+    gh([
+      'api', `repos/${repo}/statuses/${headSha}`, '-X', 'POST',
+      '-f', `state=${decision.pass ? 'success' : 'failure'}`,
+      '-f', `context=${VERDICT_CHECK}`,
+      '-f', `description=${decision.reason.slice(0, 120)}`,
+    ])
+  }
+
   const line = `${decision.pass ? '✅' : '⛔'} ${decision.reason}`
   console.log(line)
   if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `${line}\n`)
   process.exitCode = decision.pass ? 0 : 1
+}
+
+/** The marker /approve-prs writes in its PR comment: the exact commit that was approved. */
+export const APPROVED_SHA_MARKER = /<!--\s*owner-approved-sha:\s*([0-9a-f]{40})\s*-->/
+
+export interface PrComment {
+  author?: { login?: string } | null
+  body?: string
+  createdAt?: string
+}
+
+/**
+ * Issue #141: an owner approval stands on a hand-started run only when the owner's account
+ * recorded the exact commit it approved, and that commit is still the PR's head. A commit
+ * pushed afterwards (whatever date it claims) or a force-push changes the head, so the
+ * approval no longer stands. Dates are not used: a commit's date is whatever its author set.
+ */
+export function approvalStands(comments: readonly PrComment[], headSha: string, repoOwner: string): boolean {
+  if (!repoOwner || !/^[0-9a-f]{40}$/.test(headSha)) return false
+  const owned = comments.filter((c) => c.author?.login === repoOwner && APPROVED_SHA_MARKER.test(c.body ?? ''))
+  const latest = owned.reduce<PrComment | null>(
+    (a, c) => (!a || Date.parse(c.createdAt ?? '') >= Date.parse(a.createdAt ?? '') ? c : a),
+    null,
+  )
+  const sha = latest?.body?.match(APPROVED_SHA_MARKER)?.[1]
+  return sha === headSha
 }
 
 if (process.argv[1]?.endsWith('pr-decide.ts')) main()

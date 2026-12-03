@@ -93,6 +93,13 @@ describe('pr-review workflow', () => {
     expect(reviewJob).not.toContain('contents: write')
     expect(workflow).toContain('run: pnpm tsx scripts/pr-decide.ts')
   })
+
+  it('issue #141: only the verdict job may write a commit status (a hand-started run reports on the PR)', () => {
+    const reviewJob = workflow.slice(workflow.indexOf('\n  review:\n'), workflow.indexOf('\n  verdict:\n'))
+    const verdictJob = workflow.slice(workflow.indexOf('\n  verdict:\n'))
+    expect(verdictJob).toContain('statuses: write')
+    expect(reviewJob).not.toContain('statuses: write')
+  })
 })
 
 describe('owner-only paths cover CLAUDE.md\'s "stop and ask" list', () => {

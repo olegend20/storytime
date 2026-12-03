@@ -63,9 +63,10 @@ Then the reviewer agent takes over (`.github/workflows/pr-review.yml`): it revie
 - **Changes requested** → fix every blocking item, push; the review re-runs. After two
   rounds it escalates to the owner instead of looping.
 - **`needs-owner` label** → the PR touches an owner-only path (`OWNER_ONLY_PATHS` in
-  `scripts/pr-decide.ts`) or the reviewer wants a human. Tell the owner what to look at
-  and why; they release it with the `owner-approved` label. Never add that label yourself,
-  never split a change to dodge the list.
+  `scripts/pr-decide.ts`) or the reviewer wants a human. Run **`/approve-prs`** (issue #141):
+  the independent owner-approver agent reviews it on the owner's behalf and adds
+  `owner-approved` if it approves, or asks the owner a plain yes/no question. Never add the
+  label any other way, never split a change to dodge the list.
 
 After the merge, delete the worktree (`git worktree remove ../storybot-<slug>`) and pull
 `main`. Dependabot PRs get no agent review; the check reports `needs-owner` and the owner
@@ -74,7 +75,8 @@ releases them with the label.
 ## What never happens
 
 - Committing to `main`.
-- Adding the `owner-approved` label, or editing the reviewer's rules, yourself.
+- Adding the `owner-approved` label except through `/approve-prs`, or editing the reviewer's
+  rules without the owner's yes.
 - A live API call without the owner's explicit OK and a cost number.
 - A new column, field or prompt line about a child beyond the five allowed.
 - Marking something done without every one of its acceptance tests passing in CI.
