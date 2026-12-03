@@ -38,7 +38,8 @@ describe('config/billing.json', () => {
     for (const f of files) {
       const src = readFileSync(f, 'utf8')
       expect(src, f).not.toMatch(/price_[A-Za-z0-9]{8,}/)
-      expect(src, f).not.toMatch(/unit_amount\s*:/)
+      // A price comes from config (lib/billing/catalog.ts computes it); never a number written here.
+      expect(src, f).not.toMatch(/unit_amount\s*:\s*\d/)
       expect(src, f).not.toMatch(/lastten_monthly_/)
     }
   })

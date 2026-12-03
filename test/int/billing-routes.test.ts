@@ -118,6 +118,28 @@ describe.skipIf(!reachable)('issue #135: checkout and portal', () => {
     expect(data).toEqual([{ stripe_customer_id: fake.customers[0]!.id }])
   })
 
+  it('VT-X3 (issue #137): every Checkout asks Stripe Tax and collects the billing address', async () => {
+    await signIn('x3')
+    await checkout(post({ plan: 'monthly_12' }))
+    await checkout(post({ item: 'top_up' }))
+    expect(fake.checkoutSessions).toHaveLength(2)
+    for (const s of fake.checkoutSessions) {
+      expect(s).toMatchObject({
+        automatic_tax: { enabled: true },
+        billing_address_collection: 'auto',
+        customer_update: { address: 'auto', name: 'auto' },
+      })
+    }
+    // Off only when asked (a test account with no tax settings).
+    process.env.BILLING_AUTOMATIC_TAX = 'false'
+    try {
+      await checkout(post({ item: 'top_up' }))
+      expect(fake.checkoutSessions[2]).not.toHaveProperty('automatic_tax')
+    } finally {
+      delete process.env.BILLING_AUTOMATIC_TAX
+    }
+  })
+
   it('VT-B9: a family with a live plan is sent to the portal, never into a second subscription', async () => {
     const fam = await signIn('b9')
     await service().from('billing_accounts').insert({

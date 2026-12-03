@@ -28,6 +28,21 @@ function siteOrigin(request: Request): string {
 }
 
 /** A monthly plan by key, or the top-up pack (issue #136). */
+/**
+ * Issue #137: Stripe Tax on every Checkout. The address is asked for when tax needs it, and
+ * saved to the customer so renewals are taxed the same way. Stripe collects nothing until the
+ * account has a registration (DEPLOY.md). `BILLING_AUTOMATIC_TAX=false` turns it off, for a
+ * test account with no tax settings at all.
+ */
+export function taxParams() {
+  if (process.env.BILLING_AUTOMATIC_TAX?.trim().toLowerCase() === 'false') return {}
+  return {
+    automatic_tax: { enabled: true },
+    billing_address_collection: 'auto' as const,
+    customer_update: { address: 'auto' as const, name: 'auto' as const },
+  }
+}
+
 const CheckoutBody = z.union([z.object({ plan: z.string() }), z.object({ item: z.literal('top_up') })])
 
 /** The active Stripe price with this lookup key, or null. */
@@ -64,7 +79,8 @@ export async function handleCheckout(request: Request): Promise<Response> {
         customer,
         client_reference_id: ctx.family.id,
         line_items: [{ price: price.id, quantity: 1 }],
-        success_url: `${origin}/plans?welcome=1`,
+        ...taxParams(),
+      success_url: `${origin}/plans?welcome=1`,
         cancel_url: `${origin}/plans`,
       })
       if (!session.url) return apiError('server_error', 'Could not start checkout. Please try again.')
@@ -114,6 +130,7 @@ export async function handleCheckout(request: Request): Promise<Response> {
       customer,
       client_reference_id: ctx.family.id,
       line_items: [{ price: price.id, quantity: 1 }],
+      ...taxParams(),
       success_url: `${origin}/plans?welcome=1`,
       cancel_url: `${origin}/plans`,
     })

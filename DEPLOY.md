@@ -46,6 +46,10 @@ RUN_SCHEMA_TESTS=1 SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… SUPABASE_ANON_
 | `GENERATION_ENABLED` | The kill switch. `false` pauses new stories; saved ones still read |
 | `NEXT_PUBLIC_API_MOCK`, `UI_MOCK_API` | **Must be unset in production.** Test-only: the first is inlined at build time and points the whole UI at `/api/mock/*` |
 | `DAILY_BUDGET_USD` | Global daily spend cap (5) |
+| `BILLING_ENABLED` | Issues #135-#137. **Unset until go-live** (below). `true` (with `STORY_CREDITS_ENABLED=true`) puts the plans on sale: `/plans`, Checkout, the portal, and the paid wording on the landing page and invite email. With it on, start-up refuses to run without both Stripe keys |
+| `STRIPE_SECRET_KEY` | Server only. A **restricted** live key (`rk_live_…`) is preferred: write access to Customers, Checkout Sessions, Customer portal, Subscriptions (cancel), Refunds; read access to Prices, Products, Invoices, Invoice payments. `sk_test_…` locally |
+| `STRIPE_WEBHOOK_SECRET` | `whsec_…` of the live endpoint `https://lastten.org/api/stripe/webhook`. The webhook runs whenever this is set, even with `BILLING_ENABLED` off, so paid renewals are always granted |
+| `BILLING_AUTOMATIC_TAX` | Leave unset in production (Stripe Tax on every Checkout). `false` only for a test account with no tax settings: Stripe refuses automatic tax without a head office address |
 | `STORY_CREDITS_ENABLED` | Issue #128. **Leave unset in production until paying exists.** `true` = a family can start a story only while its balance of stories is above 0 (three free ones each, then nothing until plans ship); the 3-a-day limit still applies. Unset or anything else = balances are not read or counted |
 | `OWNER_USER_ID` | The owner's auth user id: unlocks `/admin` and the unlimited quota |
 | `ADMIN_USER_IDS` | Issue #110. Optional, comma-separated auth user ids that may also open `/admin` and approve the waitlist. Admin pages only: the unlimited quota stays with `OWNER_USER_ID`. Blank = nobody extra |
@@ -138,6 +142,48 @@ lastten.org opens a few families at a time. To run it:
 7. **Launch checklist** (`storytime-plan/IMPLEMENTATION_PLAN.md` §8): a live guardrail-corpus
    run within seven days, the writing model chosen from the bake-off, cost recorded for 20
    production stories, the reader tried on a real iPhone and Android phone.
+
+## Billing go-live (issues #135-#137)
+
+Plans: 12 stories a month for $5, 30 for $10; founders (first 50) $4 / $8; a pack of 10 for $5.
+Every step below is the owner's: it touches the live Stripe account, production data or money.
+Do them in order; nothing is on sale until step 8.
+
+1. **Stripe account.** Activate live mode (business details, bank account). Settings → Customer
+   emails: turn on receipts and failed-payment emails. Settings → Subscriptions → Smart Retries on.
+2. **Stripe Tax.** Dashboard → Tax: set the head office address (Manhattan Beach, CA). Add a
+   registration for each place you are registered to collect, likely California only to start.
+   **Stripe collects no tax anywhere without a registration**, and live Checkout refuses to start
+   without a head office. The product tax code is `txcd_10105001` (AI as a service, cloud, personal
+   use; `config/billing.json`): confirm it with your tax adviser. Prices are tax-exclusive.
+3. **Database.** Apply, in order, by hand in the Supabase SQL editor (production project):
+   `20261127000001_story_credits.sql` (not yet applied as of 2026-11-28),
+   `20261202000001_billing_accounts.sql`, `20261202000002_founder_seats.sql`.
+4. **Catalog.** With the live key in your shell (`STRIPE_SECRET_KEY=rk_live_… ` or `sk_live_…`):
+   `pnpm billing:setup-stripe --dry-run`, then `pnpm billing:setup-stripe`. It creates the three
+   products, five prices and the two portal configurations; running it again changes nothing.
+   It prints the Stripe Tax status at the end: it must say `active` with at least one registration.
+5. **Webhook.** Dashboard → Developers → Webhooks → add endpoint
+   `https://lastten.org/api/stripe/webhook`, API version `2026-11-18.endive`, events:
+   `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+   `checkout.session.async_payment_failed`, `checkout.session.expired`,
+   `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`,
+   `customer.subscription.paused`, `customer.subscription.resumed`, `invoice.paid`,
+   `invoice.payment_failed`, `charge.refunded`, `charge.dispute.created`. Copy its signing secret.
+6. **Vercel (Production).** Set `STRIPE_SECRET_KEY` (restricted live key), `STRIPE_WEBHOOK_SECRET`.
+   Leave `BILLING_ENABLED` and `STORY_CREDITS_ENABLED` unset for now. Redeploy.
+7. **Existing families.** With production `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and
+   `OWNER_USER_ID` in your shell: `pnpm billing:switch-on --dry-run`, then `pnpm billing:switch-on`.
+   Every family but yours gets 10 thank-you stories; the oldest 50 become founders. Safe to rerun.
+8. **On sale.** Set `STORY_CREDITS_ENABLED=true` and `BILLING_ENABLED=true` together; redeploy.
+   The landing page and invite email switch to "Three stories free to try, then from $5 a month".
+9. **Check with a real card** (your own family is never a founder and is unlimited, so use a
+   second account): subscribe to 12 a month, see 12 stories land on `/plans`, open Manage plan,
+   cancel, refund the payment in the Dashboard, and see the unused stories go. Then buy the pack.
+
+To stop selling: unset `BILLING_ENABLED` and redeploy. Existing subscriptions keep renewing and
+their stories are still granted (the webhook does not depend on the switch); cancel them in the
+Dashboard if billing is stopping for good.
 
 ## Checking a deployment
 

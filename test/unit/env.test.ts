@@ -78,3 +78,29 @@ describe('#110 ADMIN_USER_IDS env', () => {
     expect(result.success).toBe(true)
   })
 })
+
+describe('issue #137: billing keys', () => {
+  const base = {
+    ANTHROPIC_API_KEY: 'test-key',
+    SUPABASE_URL: 'http://127.0.0.1:54321',
+    SUPABASE_ANON_KEY: 'test-anon',
+    SUPABASE_SERVICE_ROLE_KEY: 'test-service',
+  }
+
+  it('VT-X4: with BILLING_ENABLED=true, missing Stripe keys fail fast and are named', () => {
+    const result = parseEnv({ ...base, BILLING_ENABLED: 'true' })
+    expect(result.success).toBe(false)
+    const paths = result.success ? [] : result.error.issues.map((i) => i.path.join('.'))
+    expect(paths).toEqual(expect.arrayContaining(['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET']))
+  })
+
+  it('VT-X4: with billing off neither key is needed', () => {
+    expect(parseEnv(base).success).toBe(true)
+    expect(parseEnv({ ...base, BILLING_ENABLED: 'false' }).success).toBe(true)
+  })
+
+  it('VT-X4: with billing on and both keys, it starts; a key of the wrong kind is refused', () => {
+    expect(parseEnv({ ...base, BILLING_ENABLED: 'true', STRIPE_SECRET_KEY: 'rk_live_abc', STRIPE_WEBHOOK_SECRET: 'whsec_abc' }).success).toBe(true)
+    expect(parseEnv({ ...base, BILLING_ENABLED: 'true', STRIPE_SECRET_KEY: 'pk_live_abc', STRIPE_WEBHOOK_SECRET: 'whsec_abc' }).success).toBe(false)
+  })
+})

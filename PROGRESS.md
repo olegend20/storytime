@@ -34,6 +34,16 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-02 — sales tax and go-live for billing (issue #137, DECISIONS #254-256)
+
+Stripe Tax on every Checkout (tax code `txcd_10105001`, tax-exclusive prices, address collected).
+`pnpm billing:setup-stripe` creates the catalog idempotently; it ran against the Stripe test
+account (3 products, 5 prices, 2 portals; reruns change nothing). Start-up fails with billing on
+and a Stripe key missing. `DEPLOY.md` "Billing go-live" lists the owner's steps: Stripe Tax head
+office and registration, the three migrations, the catalog, the webhook, the switch-on script,
+then the two switches. Tests: VT-X1-X4 (`test/unit/stripe-setup.test.ts`, `test/int/billing-routes.test.ts`,
+`test/unit/env.test.ts`). **Billing is built; nothing is on sale until the owner runs the go-live steps.**
+
 ### 2026-12-02 — the top-up pack and founder prices (issue #136, DECISIONS #248-252)
 
 `/plans` now offers **10 more stories for $5** (one-off, never expire) to every family, and shows
