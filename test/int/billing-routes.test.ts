@@ -88,6 +88,8 @@ describe.skipIf(!reachable)('issue #135: checkout and portal', () => {
 
   it('VT-B8: one Stripe customer per family, and a subscription-mode Checkout URL', async () => {
     const fam = await signIn('b8')
+    // Issue #136: a founder, set here rather than depending on a free seat in a shared database.
+    await service().from('founder_seats').insert({ family_id: fam.familyId })
     const first = await checkout(post({ plan: 'monthly_12' }))
     expect(first.status).toBe(200)
     const body = (await first.json()) as { url: string; kind: string }
@@ -104,11 +106,11 @@ describe.skipIf(!reachable)('issue #135: checkout and portal', () => {
       mode: 'subscription',
       customer: fake.customers[0]!.id,
       client_reference_id: fam.familyId,
-      line_items: [{ price: 'price_lastten_monthly_12', quantity: 1 }],
+      line_items: [{ price: 'price_lastten_monthly_12_founder', quantity: 1 }],
       success_url: 'https://lastten.example/plans?welcome=1',
       cancel_url: 'https://lastten.example/plans',
     })
-    expect(b).toMatchObject({ line_items: [{ price: 'price_lastten_monthly_30', quantity: 1 }] })
+    expect(b).toMatchObject({ line_items: [{ price: 'price_lastten_monthly_30_founder', quantity: 1 }] })
     // Stripe's guidance: payment methods are chosen dynamically, never listed.
     expect(a).not.toHaveProperty('payment_method_types')
 
@@ -201,13 +203,16 @@ describe.skipIf(!reachable)('issue #135: the plans page', () => {
   }
 
   it('VT-B14: shows both plans with their prices and the balance', async () => {
-    await signIn('b14')
+    const fam = await signIn('b14')
+    await service().from('founder_seats').insert({ family_id: fam.familyId })
     const html = await render()
     expect(html).toContain('data-testid="plan-monthly_12"')
     expect(html).toContain('data-testid="plan-monthly_30"')
     expect(html).toContain('12 stories a month')
-    expect(html).toContain('<strong>$5</strong> a month')
-    expect(html).toContain('<strong>$10</strong> a month')
+    // Issue #136: a family that would get a founder seat is shown the founder price.
+    expect(html).toContain('<strong>$4</strong> a month')
+    expect(html).toContain('usually $10')
+    expect(html).toContain('data-testid="plans-topup"')
     // The three free stories.
     expect(html).toMatch(/You have <strong>3<\/strong> stories left/)
   })

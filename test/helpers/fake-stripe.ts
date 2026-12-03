@@ -1,5 +1,11 @@
 import Stripe from 'stripe'
-import { PLANS } from '@/lib/billing/config'
+import { PLANS, TOP_UP } from '@/lib/billing/config'
+
+/** Every price we sell, by lookup key, in cents (issue #136 adds founder prices and the pack). */
+const CENTS = new Map<string, number>([
+  ...PLANS.flatMap((p) => [[p.lookupKey, p.usd * 100], [p.founderLookupKey, p.founderUsd * 100]] as [string, number][]),
+  [TOP_UP.lookupKey, TOP_UP.usd * 100],
+])
 
 /**
  * Issue #135: a Stripe stand-in for tests. Holds customers, prices, subscriptions and invoice
@@ -24,7 +30,7 @@ export interface FakeSub {
 export class FakeStripe {
   readonly customers: Array<{ id: string; email?: string; metadata: Record<string, string>; key?: string }> = []
   readonly checkoutSessions: Array<Record<string, unknown>> = []
-  readonly portalSessions: Array<{ customer: string; return_url: string }> = []
+  readonly portalSessions: Array<{ customer: string; return_url: string; configuration?: string }> = []
   readonly subs = new Map<string, FakeSub>()
   /** payment_intent id -> invoice id */
   readonly invoicePaymentsByPi = new Map<string, string>()
@@ -44,9 +50,18 @@ export class FakeStripe {
   }
 
   price(lookupKey: string) {
-    const plan = PLANS.find((p) => p.lookupKey === lookupKey)
-    return { id: this.priceId(lookupKey), object: 'price', lookup_key: lookupKey, unit_amount: (plan?.usd ?? 0) * 100 }
+    return { id: this.priceId(lookupKey), object: 'price', lookup_key: lookupKey, unit_amount: CENTS.get(lookupKey) ?? 0 }
   }
+
+  /** Checkout Session id -> its line items (lookup key, quantity) and PaymentIntent. */
+  readonly sessionLines = new Map<string, Array<{ lookupKey: string; quantity: number }>>()
+  readonly sessionByPi = new Map<string, string>()
+  /** Portal configurations, as `billingPortal.configurations.list` returns them. */
+  readonly portalConfigs: Array<{ id: string; metadata: Record<string, string> }> = []
+  /** Open Checkout Sessions by customer, as `checkout.sessions.list({ customer, status: 'open' })` sees them. */
+  readonly openSessions: Array<{ id: string; customer: string; mode: string }> = []
+  /** Make every price lookup come back empty (a catalog not set up yet). */
+  noPrices = false
 
   readonly webhooks = real.webhooks
 
@@ -67,7 +82,8 @@ export class FakeStripe {
       },
       prices: {
         async list(params: { lookup_keys?: string[] }) {
-          return { data: (params.lookup_keys ?? []).filter((k) => PLANS.some((p) => p.lookupKey === k)).map((k) => self.price(k)) }
+          if (self.noPrices) return { data: [] }
+          return { data: (params.lookup_keys ?? []).filter((k) => CENTS.has(k)).map((k) => self.price(k)) }
         },
         async retrieve(id: string) {
           const key = id.replace(/^price_/, '')
@@ -81,11 +97,26 @@ export class FakeStripe {
             self.checkoutSessions.push(s)
             return s
           },
+          async listLineItems(id: string) {
+            return {
+              data: (self.sessionLines.get(id) ?? []).map((l) => ({ quantity: l.quantity, price: self.price(l.lookupKey) })),
+            }
+          },
+          async list(params: { payment_intent?: string; customer?: string; status?: string }) {
+            if (params.customer) return { data: self.openSessions.filter((s) => s.customer === params.customer) }
+            const id = params.payment_intent ? self.sessionByPi.get(params.payment_intent) : undefined
+            return { data: id ? [{ id }] : [] }
+          },
         },
       },
       billingPortal: {
+        configurations: {
+          async list() {
+            return { data: self.portalConfigs }
+          },
+        },
         sessions: {
-          async create(params: { customer: string; return_url: string }) {
+          async create(params: { customer: string; return_url: string; configuration?: string }) {
             self.portalSessions.push(params)
             return { id: self.next('bps'), url: `https://billing.stripe.test/${params.customer}` }
           },

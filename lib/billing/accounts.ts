@@ -3,6 +3,7 @@ import type Stripe from 'stripe'
 import { createHash } from 'node:crypto'
 import { supabaseService } from '@/lib/supabase/service'
 import { planByLookupKey, type PlanKey } from './config'
+import { clearFounderLapse, markFounderLapsed } from './founder'
 import { idOf, stripe } from './stripe'
 
 /**
@@ -119,5 +120,13 @@ export async function syncSubscription(subscriptionId: string): Promise<boolean>
     })
     .eq('family_id', account.family_id)
   if (error) throw new Error(`[billing] store subscription failed: ${error.message}`)
+
+  // Issue #136: a founder's 60 days start when the plan ends, and stop if it is live again.
+  // Only a paid status clears it: `incomplete` then `incomplete_expired` must not restart the window.
+  if (PAID_STATUSES.has(sub.status)) await clearFounderLapse(account.family_id)
+  else if (ENDED_STATUSES.has(sub.status)) await markFounderLapsed(account.family_id)
   return true
 }
+
+const ENDED_STATUSES = new Set(['canceled', 'incomplete_expired'])
+const PAID_STATUSES = new Set(['active', 'trialing'])
