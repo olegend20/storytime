@@ -58,6 +58,21 @@ describe('first draft', () => {
     expect(firstDraftOf(shorter, 2, { story: first, request }, first)?.after_streaming).toBe('replaced')
   })
 
+  it('VT-RN6 (#149): a word renamed in a heading is edited; new headings are still replaced', () => {
+    const request = { age_band: 'B' } as unknown as GenerationRequest
+    const chapters = (h1: string, h2: string) => [{ heading: h1, text: 'a' }, { heading: h2, text: 'b' }]
+    const first = { title: 'Priya and the Raindrop', subtitle: null, chapters: chapters('Chapter 1: The Water Pistol That Glowed', 'Chapter 2: Sun Behind You'), ending_line: 'Night.', true_facts: [] } as unknown as StoryOutput
+    const renamed = { ...first, chapters: chapters('Chapter 1: The Water Squirter That Glowed', 'Chapter 2: Sun Behind You') } as StoryOutput
+    const sentBack = quality({ attempt: 1, first_attempt: { failures: [{ check: 'banned_word', detail: 'pistol' }], reasons: ['banned_word:pistol'] } } as Partial<QualityResult>)
+    expect(firstDraftOf(sentBack, 1, { story: first, request }, renamed)?.after_streaming).toBe('edited')
+    const newHeadings = { ...first, chapters: chapters('Chapter 1: A Rainbow at the Window', 'Chapter 2: Sun Behind You') } as StoryOutput
+    expect(firstDraftOf(sentBack, 2, { story: first, request }, newHeadings)?.after_streaming).toBe('replaced')
+    const fewerChapters = { ...first, chapters: first.chapters.slice(0, 1) } as StoryOutput
+    expect(firstDraftOf(sentBack, 1, { story: first, request }, fewerChapters)?.after_streaming).toBe('replaced')
+    const newTitle = { ...renamed, title: 'Dev and the Sunbeam' } as StoryOutput
+    expect(firstDraftOf(sentBack, 2, { story: first, request }, newTitle)?.after_streaming).toBe('replaced')
+  })
+
   it('VT-FR5 (#85): the summary counts stories unchanged, edited and replaced after streaming', () => {
     const record = (after: 'unchanged' | 'edited' | 'replaced' | undefined): EvalScenarioRecord =>
       ({ scenario_id: 'x', overall_final: 4, caps_applied: [], word_count_in_range: true, disqualified: false, judge_ok: true, first_draft: { passed: after === 'unchanged', failures: [], reasons: [], mended_rules: [], ...(after ? { after_streaming: after } : {}) }, latency_to_first_chapter_ms: null, first_chapter_streamed: false, latency_total_ms: null, latency_by_step: {} }) as unknown as EvalScenarioRecord
