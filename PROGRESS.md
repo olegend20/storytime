@@ -34,7 +34,7 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
-### 2026-12-03 — fairy tales: a bookshelf and an old-book reader (issue #143, DECISIONS #261-266)
+### 2026-12-03 — fairy tales: a bookshelf and an old-book reader (issue #143, DECISIONS #261-267)
 
 Owner's instruction: a third choice beside making a book and the library — read an old fairy
 tale. A **Fairy tales** tab opens a shelf of eight cloth-bound covers (Three Little Pigs,
@@ -42,7 +42,7 @@ Goldilocks, Jack and the Beanstalk, Gingerbread Man, Red Riding Hood, Hansel and
 Duckling, Billy Goats Gruff); a cover opens a full-screen book with a title page, drop capitals,
 colour plates and page turns — a spread on a laptop, one page on a phone — that remembers its
 place. Texts are gentle, fresh retellings; pictures are Walter Crane's 1875 plates for Red Riding
-Hood and antique-style pictures made with fal.ai for the rest (about $1.40). No model call, no
+Hood and antique-style pictures made with fal.ai for the rest (about $1.40–$1.55, owner-approved). No model call, no
 credit, nothing stored about a child. VTs: `test/e2e/fairytales.spec.ts`, the fairy-tale cases in
 `test/e2e/a11y.spec.ts`, `test/unit/fairytales.test.ts`.
 

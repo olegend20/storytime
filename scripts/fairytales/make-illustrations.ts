@@ -13,11 +13,9 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { TALES, type Illustration, type Slot } from '../../lib/fairytales'
+import imagesConfig from '../../config/images.json'
 
-const MODEL = 'openai/gpt-image-2.5/sunburst'
-/** fal's listed price for one 1024×1536 high-quality image (fetched 2026-12-03); edits add input tokens. */
-const EST_USD_PER_IMAGE = 0.05
-const SIZE = { width: 1024, height: 1536 }
+const { model: MODEL, quality: QUALITY, size: SIZE, usd_per_image: USD_PER_IMAGE } = imagesConfig.fairytale_illustrations
 const ROOT = process.cwd()
 const MANIFEST = path.join(ROOT, 'lib/fairytales/illustrations.json')
 
@@ -34,7 +32,7 @@ async function fal(endpoint: string, input: Record<string, unknown>): Promise<{ 
   const res = await fetch(`https://fal.run/${endpoint}`, {
     method: 'POST',
     headers: { Authorization: `Key ${process.env.FAL_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...input, image_size: SIZE, quality: 'high', output_format: 'jpeg', output_compression: 85, num_images: 1 }),
+    body: JSON.stringify({ ...input, image_size: SIZE, quality: QUALITY, output_format: 'jpeg', output_compression: 85, num_images: 1 }),
   })
   if (!res.ok) throw new Error(`${endpoint} ${res.status}: ${(await res.text()).slice(0, 300)}`)
   const body = (await res.json()) as { images?: { url: string; width: number | null; height: number | null }[] }
@@ -68,7 +66,7 @@ async function main() {
 
   const count = plan.reduce((n, p) => n + p.slots.length, 0)
   for (const p of plan) console.log(`${p.tale.slug}: ${p.slots.join(', ')}`)
-  console.log(`${count} images, about $${(count * EST_USD_PER_IMAGE).toFixed(2)} with ${MODEL}`)
+  console.log(`${count} images, about $${(count * USD_PER_IMAGE).toFixed(2)} at list price plus reference-image input for edits, with ${MODEL}`)
   if (!spend) return console.log('Dry run. Re-run with --yes to make them.')
 
   for (const { tale, slots } of plan) {

@@ -1,0 +1,19 @@
+{
+  "$comment": "Image models are config, never literals in source (CLAUDE.md rule 2). Used only by the offline scripts/fairytales/make-illustrations.ts; the app makes no image call. Re-fetch the source page before changing a price.",
+  "updated_at": "2026-12-03",
+  "sources": [
+    {
+      "page": "fal.ai GPT Image 2.5 Sunburst (text-to-image) pricing",
+      "url": "https://fal.ai/models/openai/gpt-image-2.5/sunburst/text-to-image",
+      "fetched": "2026-12-03"
+    }
+  ],
+  "fairytale_illustrations": {
+    "provider": "fal.ai",
+    "model": "openai/gpt-image-2.5/sunburst",
+    "quality": "high",
+    "size": { "width": 1024, "height": 1536 },
+    "usd_per_image": 0.04116,
+    "$usd_per_image": "fal's listed output price for one 1024×1536 high-quality image. Edits (cover and scenes 2-3, drawn from scene-1) also pay for the reference image's input tokens, which the page does not list."
+  }
+}
