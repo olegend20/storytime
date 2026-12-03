@@ -140,6 +140,19 @@ describe.skipIf(!reachable)('issue #135: checkout and portal', () => {
     }
   })
 
+  it('a Stripe price that does not match config/billing.json is never sold', async () => {
+    const fam = await signIn('drift')
+    await service().from('founder_seats').insert({ family_id: fam.familyId })
+    fake.wrongAmount.add('lastten_monthly_12_founder')
+    fake.wrongAmount.add('lastten_topup_10')
+    expect((await checkout(post({ plan: 'monthly_12' }))).status).toBe(500)
+    expect((await checkout(post({ item: 'top_up' }))).status).toBe(500)
+    expect(fake.checkoutSessions).toHaveLength(0)
+    // The founder seat this family already held is kept.
+    const { data } = await service().from('founder_seats').select('family_id').eq('family_id', fam.familyId)
+    expect(data).toHaveLength(1)
+  })
+
   it('VT-B9: a family with a live plan is sent to the portal, never into a second subscription', async () => {
     const fam = await signIn('b9')
     await service().from('billing_accounts').insert({

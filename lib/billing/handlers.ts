@@ -3,7 +3,10 @@ import { currentFamily } from '@/lib/auth/session'
 import { apiError, apiOk } from '@/lib/http/responses'
 import { billingAccountFor, ensureCustomer, hasLivePlan } from './accounts'
 import { isOwner } from '@/lib/owner'
+import billing from '@/config/billing.json'
 import { billingEnabled, isPlanKey, planByKey, TOP_UP } from './config'
+
+const BILLING_CURRENCY: string = billing.currency
 import { isFounder, releaseUnusedSeat } from './founder'
 import { stripe } from './stripe'
 
@@ -46,9 +49,26 @@ export function taxParams() {
 const CheckoutBody = z.union([z.object({ plan: z.string() }), z.object({ item: z.literal('top_up') })])
 
 /** The active Stripe price with this lookup key, or null. */
-async function priceFor(lookupKey: string) {
+async function priceFor(lookupKey: string, want: { usd: number; monthly: boolean }) {
   const prices = await stripe().prices.list({ lookup_keys: [lookupKey], active: true, limit: 1 })
-  return prices.data[0] ?? null
+  const price = prices.data[0] ?? null
+  if (!price) return null
+  // Issue #137 (owner-approver on #138): never charge a price that is not what config says. A
+  // price edited in the Dashboard, or left over from an old setup run, is refused, not sold.
+  const ok =
+    price.currency === BILLING_CURRENCY &&
+    price.unit_amount === Math.round(want.usd * 100) &&
+    (want.monthly
+      ? price.type === 'recurring' && price.recurring?.interval === 'month' && price.recurring.interval_count === 1
+      : price.type === 'one_time')
+  if (!ok) {
+    console.error(
+      `[billing] price ${lookupKey} (${price.id}) does not match config/billing.json: ` +
+        `${price.unit_amount} ${price.currency} ${price.type}; run pnpm billing:setup-stripe`,
+    )
+    return null
+  }
+  return price
 }
 
 export async function handleCheckout(request: Request): Promise<Response> {
@@ -72,7 +92,7 @@ export async function handleCheckout(request: Request): Promise<Response> {
     if (isOwner(ctx.user.id)) return apiError('invalid_request', 'Your account has no story limit.', { field: 'item' })
     try {
       const customer = await ensureCustomer({ familyId: ctx.family.id, email: ctx.user.email })
-      const price = await priceFor(TOP_UP.lookupKey)
+      const price = await priceFor(TOP_UP.lookupKey, { usd: TOP_UP.usd, monthly: false })
       if (!price) return apiError('server_error', 'The pack is not available just now. Please try again later.')
       const session = await stripe().checkout.sessions.create({
         mode: 'payment',
@@ -115,7 +135,10 @@ export async function handleCheckout(request: Request): Promise<Response> {
     const giveBack = async () => {
       if (founder && !hadSeat) await releaseUnusedSeat(ctx.family.id).catch(() => undefined)
     }
-    const price = await priceFor(founder ? plan.founderLookupKey : plan.lookupKey).catch(async (err) => {
+    const price = await priceFor(founder ? plan.founderLookupKey : plan.lookupKey, {
+      usd: founder ? plan.founderUsd : plan.usd,
+      monthly: true,
+    }).catch(async (err) => {
       await giveBack()
       throw err
     })
