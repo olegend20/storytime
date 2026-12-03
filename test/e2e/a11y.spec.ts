@@ -48,6 +48,30 @@ function report(name: string, violations: Awaited<ReturnType<typeof scan>>['viol
 }
 
 test.describe('accessibility', () => {
+  test('the fairy-tale shelf has no serious violations', async ({ page }) => {
+    await page.goto('/fairytales')
+    await expect(page.getByRole('list', { name: 'Fairy tale books' })).toBeVisible()
+    const results = await scan(page)
+    expect(report('fairy-tale shelf', results.violations)).toEqual([])
+  })
+
+  for (const theme of ['Light', 'Night'] as const) {
+    test(`an open fairy tale in ${theme} has no serious violations`, async ({ page }) => {
+      await page.goto('/fairytales/three-little-pigs')
+      await expect(page.locator('.ft-where-label')).toHaveText(/of \d+$/)
+      // The book's own theme button steps Auto → Light → Dark → Night.
+      const themeButton = page.getByRole('button', { name: /Change theme/ })
+      while (!((await themeButton.getAttribute('aria-label')) ?? '').startsWith(`Theme: ${theme}`)) {
+        await themeButton.click()
+      }
+      await page.getByRole('button', { name: 'Next page' }).click()
+      // Let the page turn and the theme's colour fades settle before scanning.
+      await page.waitForTimeout(500)
+      const results = await scan(page)
+      expect(report(`fairy-tale reader (${theme})`, results.violations)).toEqual([])
+    })
+  }
+
   test('the new-story form has no serious violations', async ({ page }) => {
     await page.goto('/new')
     await resetMock(page)
