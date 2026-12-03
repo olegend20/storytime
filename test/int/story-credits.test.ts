@@ -6,12 +6,13 @@ import { consumeCredit, creditBalance, grantCredits } from '@/lib/limits/credits
 import { preflight } from '@/lib/limits/guard'
 import { consumeQuota, quotaStatus } from '@/lib/limits/quota'
 import { quotaResponseFor } from '@/lib/limits/quota-response'
+import { ensureFreeMonthly, freeMonthKey, nextMonthStart } from '@/lib/limits/free-monthly'
 import { anon, applyTestSupabaseEnv, dbReachable, service, SKIP_REASON, TestWorld } from '../helpers/db'
 import { cleanupUser, createTestUser, type TestUser } from './support/lane1-db'
 
 /**
- * Issue #128: a family has a balance of stories, starting with three free ones. Against the
- * real `story_credit_grants` table and its two functions.
+ * Issue #128: a family has a balance of stories; issue #152: three of them free every month.
+ * Against the real `story_credit_grants` table and its functions.
  */
 
 applyTestSupabaseEnv()
@@ -63,13 +64,21 @@ async function grantsOf(familyId: string) {
   return data ?? []
 }
 
-/** Empty the three free stories, so a test can set up exactly the grants it is about. */
-async function emptyTrial(familyId: string) {
+/** This month's three free stories (issue #152), as the first balance read grants them. */
+async function startFree(familyId: string) {
+  await ensureFreeMonthly({ familyId, timezone: 'UTC' })
+}
+
+/**
+ * Grant this month's free stories and use them all up, so a test can set up exactly the
+ * grants it is about - and no later balance read can grant them again this month.
+ */
+async function spendFree(familyId: string) {
+  await startFree(familyId)
   const { error } = await service()
     .from('story_credit_grants')
     .update({ remaining: 0 })
     .eq('family_id', familyId)
-    .eq('reason', 'trial')
   if (error) throw new Error(error.message)
 }
 
@@ -81,19 +90,73 @@ const BODY = {
 }
 
 describe.runIf(reachable)('issue #128: a balance of stories', () => {
-  it('VT-CR1: a new family has one grant of 3, reason trial, with no expiry', async () => {
-    const family = await world.createFamily({ label: 'cr1' })
-    expect(await grantsOf(family.familyId)).toEqual([
-      { amount: 3, remaining: 3, reason: 'trial', expires_at: null, source_ref: `trial:${family.familyId}` },
-    ])
-    expect(await creditBalance(family.familyId)).toBe(3)
+  it('VT-FT4 (#152): a new family gets no one-time trial; its first balance read gives the month\'s 3 free stories', async () => {
+    const family = await world.createFamily({ label: 'ft4' })
+    expect(await grantsOf(family.familyId)).toEqual([])
 
-    // The same holds when the parent's own session creates the family, as sign-in does:
-    // that session cannot write a grant itself, so the database does it.
-    const user = await createTestUser('cr1-self')
+    // Signing in creates the family from the parent's own session: still no grant.
+    const user = await createTestUser('ft4-self')
     users.push(user)
     const own = await ensureFamily(user.client, user.userId)
-    expect(await creditBalance(own.id)).toBe(3)
+    expect(await grantsOf(own.id)).toEqual([])
+
+    const shown = await quotaResponseFor({ id: family.familyId, timezone: family.timezone })
+    expect(shown.credits).toEqual({ balance: 3 })
+    expect(await grantsOf(family.familyId)).toEqual([
+      {
+        amount: 3,
+        remaining: 3,
+        reason: 'free_monthly',
+        expires_at: expect.any(String),
+        source_ref: `free:${family.familyId}:${freeMonthKey(family.timezone)}`,
+      },
+    ])
+  })
+
+  it('VT-FT1 (#152): reading the balance again, or twice at once, grants nothing more this month', async () => {
+    const family = await world.createFamily({ label: 'ft1' })
+    await Promise.all([
+      preflight({ familyId: family.familyId }),
+      quotaResponseFor({ id: family.familyId, timezone: family.timezone }),
+      startFree(family.familyId),
+    ])
+    await preflight({ familyId: family.familyId })
+    expect(await creditBalance(family.familyId)).toBe(3)
+    expect(await grantsOf(family.familyId)).toHaveLength(1)
+  })
+
+  it('VT-FT2 (#152): the free stories expire when the month ends in the family\'s zone, and next month brings exactly 3 (no rollover)', async () => {
+    const family = await world.createFamily({ label: 'ft2' })
+    const tz = 'America/Los_Angeles'
+    // 31 January, 11pm in Los Angeles: already February in UTC, still January for this family.
+    const january = new Date('2027-02-01T07:00:00Z')
+    expect(freeMonthKey(tz, january)).toBe('2027-01')
+    expect(nextMonthStart(tz, january).toISOString()).toBe('2027-02-01T08:00:00.000Z')
+    expect(nextMonthStart('Pacific/Auckland', new Date('2027-12-15T00:00:00Z')).toISOString()).toBe('2027-12-31T11:00:00.000Z')
+
+    expect(await ensureFreeMonthly({ familyId: family.familyId, timezone: tz, at: january })).toBe(true)
+    expect(await ensureFreeMonthly({ familyId: family.familyId, timezone: tz, at: january })).toBe(false)
+    const february = new Date('2027-02-01T09:00:00Z')
+    expect(await ensureFreeMonthly({ familyId: family.familyId, timezone: tz, at: february })).toBe(true)
+    const grants = await grantsOf(family.familyId)
+    expect(grants.map((g) => [g.source_ref, g.amount, new Date(g.expires_at!).toISOString()])).toEqual([
+      [`free:${family.familyId}:2027-01`, 3, '2027-02-01T08:00:00.000Z'],
+      [`free:${family.familyId}:2027-02`, 3, '2027-03-01T08:00:00.000Z'],
+    ])
+  })
+
+  it('VT-FT3 (#152): a family with a live paid plan gets no free stories', async () => {
+    const family = await world.createFamily({ label: 'ft3' })
+    const { error } = await service()
+      .from('billing_accounts')
+      .insert({ family_id: family.familyId, stripe_customer_id: `cus_test_${world.tag}_ft3`, subscription_status: 'active', plan: 'monthly_15' })
+    expect(error).toBeNull()
+    expect(await ensureFreeMonthly({ familyId: family.familyId, timezone: 'UTC' })).toBe(false)
+    expect(await grantsOf(family.familyId)).toEqual([])
+
+    // Cancelled: back on Free.
+    await service().from('billing_accounts').update({ subscription_status: 'canceled' }).eq('family_id', family.familyId)
+    expect(await ensureFreeMonthly({ familyId: family.familyId, timezone: 'UTC' })).toBe(true)
   })
 
   it('VT-CR2: a saved story lowers the balance by one; a failed or refused story leaves it unchanged', async () => {
@@ -115,6 +178,7 @@ describe.runIf(reachable)('issue #128: a balance of stories', () => {
 
   it('VT-CR3: two stories saved at once against a balance of 1 leave it at 0, never below', async () => {
     const family = await world.createFamily({ label: 'cr3' })
+    await startFree(family.familyId)
     await consumeCredit(family.familyId)
     await consumeCredit(family.familyId)
     expect(await creditBalance(family.familyId)).toBe(1)
@@ -132,7 +196,7 @@ describe.runIf(reachable)('issue #128: a balance of stories', () => {
 
   it('VT-CR4: stories come from the grant that expires soonest; an expired grant counts for nothing', async () => {
     const family = await world.createFamily({ label: 'cr4' })
-    await emptyTrial(family.familyId)
+    await spendFree(family.familyId)
     const day = 24 * 60 * 60 * 1000
     const ref = (name: string) => `test:${world.tag}:cr4:${name}`
 
@@ -186,9 +250,9 @@ describe.runIf(reachable)('issue #128: a balance of stories', () => {
 
     const first = await grantCredits({ familyId: family.familyId, amount: 12, reason: 'subscription', sourceRef })
     const second = await grantCredits({ familyId: family.familyId, amount: 12, reason: 'subscription', sourceRef })
-    expect(first).toEqual({ granted: true, balance: 15 })
-    expect(second).toEqual({ granted: false, balance: 15 })
-    expect(await grantsOf(family.familyId)).toHaveLength(2)
+    expect(first).toEqual({ granted: true, balance: 12 })
+    expect(second).toEqual({ granted: false, balance: 12 })
+    expect(await grantsOf(family.familyId)).toHaveLength(1)
   })
 
   it('VT-CR6: a family reads its own grants and nobody else\'s, and cannot write any', async () => {
@@ -197,6 +261,8 @@ describe.runIf(reachable)('issue #128: a balance of stories', () => {
     users.push(mine, theirs)
     const myFamily = await ensureFamily(mine.client, mine.userId)
     const theirFamily = await ensureFamily(theirs.client, theirs.userId)
+    await startFree(myFamily.id)
+    await startFree(theirFamily.id)
 
     const seen = await mine.client.from('story_credit_grants').select('family_id, remaining')
     expect(seen.error).toBeNull()
@@ -236,7 +302,7 @@ describe.runIf(reachable)('issue #128: a balance of stories', () => {
 
   it('VT-CR7: at balance 0, preflight returns out_of_stories before any model call', async () => {
     const family = await world.createFamily({ label: 'cr7' })
-    await emptyTrial(family.familyId)
+    await spendFree(family.familyId)
 
     const gate = await preflight({ familyId: family.familyId })
     expect(gate.ok).toBe(false)
@@ -255,6 +321,7 @@ describe.runIf(reachable)('issue #128: a balance of stories', () => {
     expect(pre.status).toBe(402)
     expect(pre.error.code).toBe('out_of_stories')
     expect(pre.error.message).toBe("You've used your free stories. More are coming soon.")
+    // Reading the balance again this month does not hand out the free stories a second time.
 
     // And the page is told the balance, so it can disable the button without asking to start.
     const shown = await quotaResponseFor({ id: family.familyId, timezone: family.timezone })
@@ -276,7 +343,7 @@ describe.runIf(reachable)('issue #128: a balance of stories', () => {
     for (const off of [undefined, 'false', '0', '', 'yes please']) {
       restore('STORY_CREDITS_ENABLED', off)
       const family = await world.createFamily({ label: 'cr8' })
-      await emptyTrial(family.familyId)
+      await spendFree(family.familyId)
       await grantCredits({
         familyId: family.familyId,
         amount: 1,
@@ -313,7 +380,7 @@ describe.runIf(reachable)('issue #128: a balance of stories', () => {
 
   it('VT-CR9: the owner\'s family is still unlimited', async () => {
     const family = await world.createFamily({ label: 'cr9' })
-    await emptyTrial(family.familyId)
+    await spendFree(family.familyId)
     process.env.OWNER_USER_ID = family.userId
 
     const gate = await preflight({ familyId: family.familyId })
@@ -331,13 +398,14 @@ describe.runIf(reachable)('issue #128: a balance of stories', () => {
 
     // Somebody else, same moment: the balance applies.
     const parent = await world.createFamily({ label: 'cr9-parent' })
-    await emptyTrial(parent.familyId)
+    await spendFree(parent.familyId)
     const blocked = await preflight({ familyId: parent.familyId })
     expect(blocked.ok).toBe(false)
   })
 
   it('a saved story is still reported as saved when taking it from the balance fails', async () => {
     const family = await world.createFamily({ label: 'credit-fails' })
+    await startFree(family.familyId)
     const real = service()
     // The database answers everything except the one call that takes a story.
     const flaky = new Proxy(real, {
@@ -380,7 +448,7 @@ describe.runIf(reachable)('issue #128: a balance of stories', () => {
     })
     for (let i = 0; i < 3; i += 1) await consumeQuota({ familyId: family.familyId })
 
-    expect(await creditBalance(family.familyId)).toBe(10)
+    expect(await creditBalance(family.familyId)).toBe(7)
     const gate = await preflight({ familyId: family.familyId })
     expect(gate.ok).toBe(false)
     if (!gate.ok) {

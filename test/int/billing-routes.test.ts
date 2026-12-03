@@ -73,13 +73,13 @@ async function signIn(label: string) {
 
 describe.skipIf(!reachable)('issue #135: checkout and portal', () => {
   it('VT-B8: needs a session', async () => {
-    expect((await checkout(post({ plan: 'monthly_12' }))).status).toBe(401)
+    expect((await checkout(post({ plan: 'monthly_15' }))).status).toBe(401)
     expect((await portal(post({}))).status).toBe(401)
   })
 
   it('VT-B8: takes only a known plan', async () => {
     await signIn('b8-plan')
-    for (const body of [{}, { plan: 'monthly_999' }, { plan: 'lastten_monthly_12' }, { plan: 5 }]) {
+    for (const body of [{}, { plan: 'monthly_999' }, { plan: 'lastten_monthly_15' }, { plan: 5 }]) {
       const res = await checkout(post(body))
       expect(res.status).toBe(400)
     }
@@ -90,13 +90,13 @@ describe.skipIf(!reachable)('issue #135: checkout and portal', () => {
     const fam = await signIn('b8')
     // Issue #136: a founder, set here rather than depending on a free seat in a shared database.
     await service().from('founder_seats').insert({ family_id: fam.familyId })
-    const first = await checkout(post({ plan: 'monthly_12' }))
+    const first = await checkout(post({ plan: 'monthly_15' }))
     expect(first.status).toBe(200)
     const body = (await first.json()) as { url: string; kind: string }
     expect(body.kind).toBe('checkout')
     expect(body.url).toMatch(/^https:\/\/checkout\.stripe\.test\//)
 
-    const second = await checkout(post({ plan: 'monthly_30' }))
+    const second = await checkout(post({ plan: 'monthly_35' }))
     expect(second.status).toBe(200)
     expect(fake.customers).toHaveLength(1)
     expect(fake.customers[0]).toMatchObject({ email: fam.email, metadata: { family_id: fam.familyId } })
@@ -106,11 +106,11 @@ describe.skipIf(!reachable)('issue #135: checkout and portal', () => {
       mode: 'subscription',
       customer: fake.customers[0]!.id,
       client_reference_id: fam.familyId,
-      line_items: [{ price: 'price_lastten_monthly_12_founder', quantity: 1 }],
+      line_items: [{ price: 'price_lastten_monthly_15_founder', quantity: 1 }],
       success_url: 'https://lastten.example/plans?welcome=1',
       cancel_url: 'https://lastten.example/plans',
     })
-    expect(b).toMatchObject({ line_items: [{ price: 'price_lastten_monthly_30_founder', quantity: 1 }] })
+    expect(b).toMatchObject({ line_items: [{ price: 'price_lastten_monthly_35_founder', quantity: 1 }] })
     // Stripe's guidance: payment methods are chosen dynamically, never listed.
     expect(a).not.toHaveProperty('payment_method_types')
 
@@ -120,7 +120,7 @@ describe.skipIf(!reachable)('issue #135: checkout and portal', () => {
 
   it('VT-X3 (issue #137): every Checkout asks Stripe Tax and collects the billing address', async () => {
     await signIn('x3')
-    await checkout(post({ plan: 'monthly_12' }))
+    await checkout(post({ plan: 'monthly_15' }))
     await checkout(post({ item: 'top_up' }))
     expect(fake.checkoutSessions).toHaveLength(2)
     for (const s of fake.checkoutSessions) {
@@ -143,9 +143,9 @@ describe.skipIf(!reachable)('issue #135: checkout and portal', () => {
   it('a Stripe price that does not match config/billing.json is never sold', async () => {
     const fam = await signIn('drift')
     await service().from('founder_seats').insert({ family_id: fam.familyId })
-    fake.wrongAmount.add('lastten_monthly_12_founder')
+    fake.wrongAmount.add('lastten_monthly_15_founder')
     fake.wrongAmount.add('lastten_topup_10')
-    expect((await checkout(post({ plan: 'monthly_12' }))).status).toBe(500)
+    expect((await checkout(post({ plan: 'monthly_15' }))).status).toBe(500)
     expect((await checkout(post({ item: 'top_up' }))).status).toBe(500)
     expect(fake.checkoutSessions).toHaveLength(0)
     // The founder seat this family already held is kept.
@@ -160,9 +160,9 @@ describe.skipIf(!reachable)('issue #135: checkout and portal', () => {
       stripe_customer_id: 'cus_b9_' + Date.now().toString(36),
       subscription_id: 'sub_b9_' + Date.now().toString(36),
       subscription_status: 'past_due',
-      plan: 'monthly_12',
+      plan: 'monthly_15',
     })
-    const res = await checkout(post({ plan: 'monthly_30' }))
+    const res = await checkout(post({ plan: 'monthly_35' }))
     expect(res.status).toBe(200)
     expect(((await res.json()) as { kind: string }).kind).toBe('portal')
     expect(fake.checkoutSessions).toHaveLength(0)
@@ -187,13 +187,13 @@ describe.skipIf(!reachable)('issue #135: checkout and portal', () => {
     for (const v of ['false', '', undefined]) {
       if (v === undefined) delete process.env.BILLING_ENABLED
       else process.env.BILLING_ENABLED = v
-      expect((await checkout(post({ plan: 'monthly_12' }))).status).toBe(404)
+      expect((await checkout(post({ plan: 'monthly_15' }))).status).toBe(404)
       expect((await portal(post({}))).status).toBe(404)
     }
     // Billing on but balances off is still off: a plan would have nothing to grant to.
     process.env.BILLING_ENABLED = 'true'
     process.env.STORY_CREDITS_ENABLED = 'false'
-    expect((await checkout(post({ plan: 'monthly_12' }))).status).toBe(404)
+    expect((await checkout(post({ plan: 'monthly_15' }))).status).toBe(404)
     expect(fake.customers).toHaveLength(0)
   })
 })
@@ -241,15 +241,19 @@ describe.skipIf(!reachable)('issue #135: the plans page', () => {
     const fam = await signIn('b14')
     await service().from('founder_seats').insert({ family_id: fam.familyId })
     const html = await render()
-    expect(html).toContain('data-testid="plan-monthly_12"')
-    expect(html).toContain('data-testid="plan-monthly_30"')
-    expect(html).toContain('12 stories a month')
+    expect(html).toContain('data-testid="plan-monthly_15"')
+    expect(html).toContain('data-testid="plan-monthly_35"')
+    expect(html).toContain('15 stories a month')
     // Issue #136: a family that would get a founder seat is shown the founder price.
     expect(html).toContain('<strong>$4</strong> a month')
     expect(html).toContain('usually $10')
     expect(html).toContain('data-testid="plans-topup"')
     // The three free stories.
     expect(html).toMatch(/You have <strong>3<\/strong> stories left/)
+    // VT-FT6 (issue #152): Free is shown as the family's plan now, with the fairy tales.
+    expect(html).toContain('data-testid="plan-free"')
+    expect(html).toContain('3 new stories every month')
+    expect(html).toContain('href="/fairytales"')
   })
 
   it('VT-B14: a subscribed family sees its plan and Manage plan instead', async () => {
@@ -259,12 +263,12 @@ describe.skipIf(!reachable)('issue #135: the plans page', () => {
       stripe_customer_id: 'cus_b14_' + Date.now().toString(36),
       subscription_id: 'sub_b14_' + Date.now().toString(36),
       subscription_status: 'active',
-      plan: 'monthly_30',
+      plan: 'monthly_35',
       current_period_end: '2027-01-02T00:00:00Z',
     })
     const html = await render()
     expect(html).toContain('data-testid="plans-current"')
-    expect(html).toContain('30 stories a month')
+    expect(html).toContain('35 stories a month')
     expect(html).toContain('renews January 2, 2027')
     expect(html).toContain('Manage plan')
     expect(html).not.toContain('data-testid="plans-choose"')

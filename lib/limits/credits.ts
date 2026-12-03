@@ -5,8 +5,8 @@ import { supabaseService } from '@/lib/supabase/service'
  * Issue #128: a family's balance of stories.
  *
  * Sits beside the daily quota, not instead of it: the 3-a-day limit stays as the guard
- * against abuse, and the balance is what a family has been given (three free stories now;
- * a month's allowance or a pack once paying exists).
+ * against abuse, and the balance is what a family has been given (three free stories each
+ * month, `free-monthly.ts`; a paid month's allowance; a pack).
  *
  * The same two rules as `quota.ts`:
  *   1. **Read is not consume.** `creditBalance()` never moves anything. `consumeCredit()` is
@@ -17,7 +17,7 @@ import { supabaseService } from '@/lib/supabase/service'
  * it off no caller reads or writes a grant.
  */
 
-export type CreditReason = 'trial' | 'subscription' | 'top_up' | 'adjustment'
+export type CreditReason = 'trial' | 'subscription' | 'top_up' | 'adjustment' | 'free_monthly'
 
 /**
  * The switch. Read from `process.env` on every call, like the kill switch, so it takes

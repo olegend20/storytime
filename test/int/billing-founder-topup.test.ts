@@ -185,24 +185,24 @@ describe.skipIf(!reachable)('issue #136: founder prices', () => {
     // A shared database may already hold every seat; the price must follow whichever is true.
     const { count: held } = await service().from('founder_seats').select('family_id', { count: 'exact', head: true }).is('forfeited_at', null)
     const free = (held ?? 0) < 50
-    await checkout(post({ plan: 'monthly_30' }))
+    await checkout(post({ plan: 'monthly_35' }))
     expect(fake.checkoutSessions[0]).toMatchObject({
-      line_items: [{ price: free ? 'price_lastten_monthly_30_founder' : 'price_lastten_monthly_30', quantity: 1 }],
+      line_items: [{ price: free ? 'price_lastten_monthly_35_founder' : 'price_lastten_monthly_35', quantity: 1 }],
     })
     if (free) expect(await seat(fam.familyId)).toMatchObject({ source: 'checkout' })
 
     // A family whose seat was forfeited pays the standard price, and never takes a seat again.
     const other = await signIn('f2-std')
     await service().from('founder_seats').insert({ family_id: other.familyId, lapsed_at: '2020-01-01T00:00:00Z', forfeited_at: '2020-03-01T00:00:00Z' })
-    await checkout(post({ plan: 'monthly_30' }))
-    expect(fake.checkoutSessions[1]).toMatchObject({ line_items: [{ price: 'price_lastten_monthly_30', quantity: 1 }] })
+    await checkout(post({ plan: 'monthly_35' }))
+    expect(fake.checkoutSessions[1]).toMatchObject({ line_items: [{ price: 'price_lastten_monthly_35', quantity: 1 }] })
   })
 
   it('VT-F2: the owner’s family is never given a seat', async () => {
     const fam = await signIn('f2-owner')
     process.env.OWNER_USER_ID = fam.userId
-    await checkout(post({ plan: 'monthly_12' }))
-    expect(fake.checkoutSessions[0]).toMatchObject({ line_items: [{ price: 'price_lastten_monthly_12', quantity: 1 }] })
+    await checkout(post({ plan: 'monthly_15' }))
+    expect(fake.checkoutSessions[0]).toMatchObject({ line_items: [{ price: 'price_lastten_monthly_15', quantity: 1 }] })
     expect(await seat(fam.familyId)).toBeNull()
   })
 
@@ -210,7 +210,7 @@ describe.skipIf(!reachable)('issue #136: founder prices', () => {
     const f = await customerFamily('f3')
     const sub = `sub_f3_${tag()}`
     await service().from('founder_seats').insert({ family_id: f.familyId })
-    fake.subs.set(sub, { id: sub, customer: f.customer, status: 'canceled', lookupKey: 'lastten_monthly_12_founder', periodEnd: 0 })
+    fake.subs.set(sub, { id: sub, customer: f.customer, status: 'canceled', lookupKey: 'lastten_monthly_15_founder', periodEnd: 0 })
     await webhook(fake.signedRequest(fake.event('customer.subscription.deleted', { id: sub, object: 'subscription' })))
     const lapsed = await seat(f.familyId)
     expect(lapsed?.lapsed_at).not.toBeNull()
@@ -230,7 +230,7 @@ describe.skipIf(!reachable)('issue #136: founder prices', () => {
     const f = await customerFamily('f3b')
     const sub = `sub_f3b_${tag()}`
     await service().from('founder_seats').insert({ family_id: f.familyId, lapsed_at: new Date(Date.now() - 10 * 86_400_000).toISOString() })
-    fake.subs.set(sub, { id: sub, customer: f.customer, status: 'active', lookupKey: 'lastten_monthly_12_founder', periodEnd: 2_000_000_000 })
+    fake.subs.set(sub, { id: sub, customer: f.customer, status: 'active', lookupKey: 'lastten_monthly_15_founder', periodEnd: 2_000_000_000 })
     await webhook(fake.signedRequest(fake.event('customer.subscription.created', { id: sub, object: 'subscription' })))
     expect((await seat(f.familyId))?.lapsed_at).toBeNull()
   })
@@ -250,12 +250,12 @@ describe.skipIf(!reachable)('issue #136: founder prices', () => {
   it('a founder price on an invoice grants that plan’s stories', async () => {
     const f = await customerFamily('fgrant')
     const sub = `sub_fg_${tag()}`
-    fake.subs.set(sub, { id: sub, customer: f.customer, status: 'active', lookupKey: 'lastten_monthly_30_founder', periodEnd: 2_000_000_000 })
-    const inv = fake.invoice({ customer: f.customer, subscription: sub, lookupKey: 'lastten_monthly_30_founder', periodStart: 1_900_000_000, periodEnd: 2_000_000_000 })
+    fake.subs.set(sub, { id: sub, customer: f.customer, status: 'active', lookupKey: 'lastten_monthly_35_founder', periodEnd: 2_000_000_000 })
+    const inv = fake.invoice({ customer: f.customer, subscription: sub, lookupKey: 'lastten_monthly_35_founder', periodStart: 1_900_000_000, periodEnd: 2_000_000_000 })
     await webhook(fake.signedRequest(fake.event('invoice.paid', inv)))
-    expect((await grantsOf(f.familyId)).map((g) => g.amount)).toEqual([30])
+    expect((await grantsOf(f.familyId)).map((g) => g.amount)).toEqual([35])
     const { data } = await service().from('billing_accounts').select('plan').eq('family_id', f.familyId).single()
-    expect(data?.plan).toBe('monthly_30')
+    expect(data?.plan).toBe('monthly_35')
   })
 
   it('VT-F5: a founder’s portal offers founder prices; everyone else’s, standard ones', async () => {
@@ -285,13 +285,13 @@ describe.skipIf(!reachable)('issue #136: from the /code-review of PR #139', () =
   it('a seat taken by a checkout that fails to start is given back; one held before is kept', async () => {
     const fam = await signIn('nostart')
     fake.noPrices = true
-    const res = await checkout(post({ plan: 'monthly_12' }))
+    const res = await checkout(post({ plan: 'monthly_15' }))
     expect(res.status).toBe(500)
     expect(await seat(fam.familyId)).toBeNull()
 
     const had = await signIn('nostart-had')
     await service().from('founder_seats').insert({ family_id: had.familyId })
-    await checkout(post({ plan: 'monthly_12' }))
+    await checkout(post({ plan: 'monthly_15' }))
     expect(await seat(had.familyId)).not.toBeNull()
   })
 
@@ -300,7 +300,7 @@ describe.skipIf(!reachable)('issue #136: from the /code-review of PR #139', () =
     const lapsedAt = new Date(Date.now() - 55 * 86_400_000).toISOString()
     await service().from('founder_seats').insert({ family_id: f.familyId, lapsed_at: lapsedAt })
     const sub = `sub_inc_${tag()}`
-    fake.subs.set(sub, { id: sub, customer: f.customer, status: 'incomplete', lookupKey: 'lastten_monthly_12_founder', periodEnd: 0 })
+    fake.subs.set(sub, { id: sub, customer: f.customer, status: 'incomplete', lookupKey: 'lastten_monthly_15_founder', periodEnd: 0 })
     await webhook(fake.signedRequest(fake.event('customer.subscription.created', { id: sub, object: 'subscription' })))
     fake.subs.set(sub, { ...fake.subs.get(sub)!, status: 'incomplete_expired' })
     await webhook(fake.signedRequest(fake.event('customer.subscription.updated', { id: sub, object: 'subscription' })))

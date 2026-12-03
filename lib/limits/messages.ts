@@ -21,4 +21,5 @@ export type LimitCode = keyof typeof LIMIT_MESSAGES
  * Issue #135: `out_of_stories` once plans are on sale (BILLING_ENABLED). Until then the
  * family is told more are coming, since there is nothing it could buy.
  */
-export const OUT_OF_STORIES_WITH_PLANS = "You've used all your stories. Choose a plan to keep the stories coming."
+export const OUT_OF_STORIES_WITH_PLANS =
+  "You've used this month's stories. Choose a plan to keep them coming, or read a fairy tale tonight."

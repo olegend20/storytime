@@ -210,8 +210,10 @@ test('a balance of stories counts down, and at zero the button is disabled with 
   await patchMock(page, { plans_available: true })
   await page.reload()
   await creatorReady(page)
-  await expect(page.getByText("You've used all your stories. Choose a plan to keep the stories coming.").first()).toBeVisible()
+  await expect(page.getByText("You've used this month's stories. Choose a plan to keep them coming, or read a fairy tale tonight.").first()).toBeVisible()
   await expect(page.getByTestId('see-plans')).toHaveAttribute('href', '/plans')
+  // Issue #152: the free fairy tales are offered too.
+  await expect(page.getByTestId('see-fairytales')).toHaveAttribute('href', '/fairytales')
   // Not a daily limit: no time is promised.
   await expect(page.getByText(/unlocks at/i)).toHaveCount(0)
   const before = await mockState(page)

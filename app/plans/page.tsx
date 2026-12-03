@@ -3,17 +3,19 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { currentFamily } from '@/lib/auth/session'
 import { BRAND } from '@/lib/brand'
-import { billingEnabled, PLANS, TOP_UP } from '@/lib/billing/config'
+import { billingEnabled, FREE, PLANS, TOP_UP } from '@/lib/billing/config'
 import { wouldGetFounderPrice } from '@/lib/billing/founder'
 import { isOwner } from '@/lib/owner'
 import type { BillingAccount } from '@/lib/billing/accounts'
 import { hasLivePlan } from '@/lib/billing/accounts'
 import { creditBalance } from '@/lib/limits/credits'
+import { balanceWithFreeMonthly } from '@/lib/limits/free-monthly'
 import PlanActions from './PlanActions'
 
 /**
- * Issue #135: the plans page. Which plan the family is on, what it has left, and the two
- * plans to choose from. Paying happens on Stripe's own page; this page only links there.
+ * Issue #135: the plans page. Which plan the family is on, what it has left, and the plans to
+ * choose from: Free (issue #152) and the two paid ones. Paying happens on Stripe's own page;
+ * this page only links there.
  *
  * Not there at all while billing is off.
  */
@@ -53,7 +55,11 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
   const account = (data as BillingAccount | null) ?? null
   const live = hasLivePlan(account)
   const current = live ? PLANS.find((p) => p.key === account?.plan) ?? null : null
-  const balance = await creditBalance(ctx.family.id)
+  // Issue #152: this month's free stories are there before the balance is shown. Not for the
+  // owner's family, which has no limit.
+  const balance = isOwner(ctx.user.id)
+    ? await creditBalance(ctx.family.id)
+    : await balanceWithFreeMonthly({ familyId: ctx.family.id, timezone: ctx.family.timezone })
   const renews = dateLabel(account?.current_period_end ?? null)
   // Issue #136: the price this family would pay. The owner's family is never a founder.
   const founder = !isOwner(ctx.user.id) && (await wouldGetFounderPrice(ctx.family.id))
@@ -92,6 +98,16 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
       ) : (
         <section className="mb-10" data-testid="plans-choose">
           <h2 className="mb-4 text-base font-semibold">Choose a plan</h2>
+          <div className="card mb-4 p-5" data-testid="plan-free">
+            <p className="mt-0 mb-1 text-lg font-semibold">Free <span className="text-sm font-normal" style={{ color: 'var(--fg-muted)' }}>· your plan now</span></p>
+            <p className="mt-0 mb-0">
+              {FREE.storiesPerMonth} new stories every month, and the{' '}
+              <Link href="/fairytales" className="underline underline-offset-2">fairy tales</Link> any time.
+              <span className="block text-sm" style={{ color: 'var(--fg-muted)' }}>
+                Free stories are for the month they arrive in and don&rsquo;t carry over.
+              </span>
+            </p>
+          </div>
           <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
             {PLANS.map((plan) => (
               <li key={plan.key} className="card p-5" data-testid={`plan-${plan.key}`}>

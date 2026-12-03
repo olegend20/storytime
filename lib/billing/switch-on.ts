@@ -9,7 +9,7 @@ import { isFounder, seatStillHolds, type SeatRow } from './founder'
  * Issue #136: what happens to the families already here when billing is switched on.
  *
  *   - every family gets a one-off thank-you of 10 stories that never expire
- *     (`source_ref` `thanks:<family>`), on top of its 3 trial stories;
+ *     (`source_ref` `thanks:<family>`), on top of the month's 3 free stories (issue #152);
  *   - the oldest families, up to 50, become founders (a seat marked `switch_on`, which an
  *     expired checkout never gives back).
  *
