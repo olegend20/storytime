@@ -118,6 +118,19 @@ export function clearScroll(storyId: string): void {
   removeRaw(scrollKey(storyId))
 }
 
+// ------------------------------------------------------------------ Fairy tales: place in the book
+/** How far through a tale, as a fraction of its pages: a phone and a laptop paginate differently. */
+export const TaleProgress = z.object({ at: z.number().min(0).max(1), savedAt: z.string() }).nullable()
+export type TaleProgress = z.infer<typeof TaleProgress>
+
+export function taleKey(slug: string): string {
+  return `${NS}:tale:${slug}`
+}
+
+export function saveTaleProgress(slug: string, at: number): void {
+  writeJson(taleKey(slug), { at: Math.min(Math.max(at, 0), 1), savedAt: new Date().toISOString() })
+}
+
 // ------------------------------------------------------------------ F9: facts checklist
 export const CheckedFacts = z.array(z.number().int().nonnegative())
 
