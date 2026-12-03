@@ -60,6 +60,21 @@ test('the book reaches The End, and the last page cannot turn further', async ({
   await expect(page.getByRole('button', { name: 'Next page' })).toBeDisabled()
 })
 
+test('Space on a focused control presses it without turning the page; the shelf link waits for the last page', async ({ page }) => {
+  await page.goto('/fairytales/the-ugly-duckling')
+  await expect(where(page)).toHaveText(/^Pages? 1(–2)? of \d+$/)
+  const shelfLink = page.getByRole('link', { name: 'Back to the shelf' })
+  await expect(shelfLink).toHaveAttribute('tabindex', '-1')
+
+  await page.getByRole('button', { name: 'Next page' }).focus()
+  await page.keyboard.press('Space')
+  // One turn from the button's own press, not two.
+  await expect(where(page)).toHaveText(/^Pages? (2|3–4) of/)
+
+  await page.keyboard.press('End')
+  await expect(shelfLink).not.toHaveAttribute('tabindex', '-1')
+})
+
 test('the book fits the screen, with no sideways scroll', async ({ page }) => {
   await page.goto('/fairytales/hansel-and-gretel')
   await expect(where(page)).toHaveText(/of \d+$/)
