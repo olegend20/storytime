@@ -51,6 +51,21 @@ describe('config/billing.json', () => {
   })
 })
 
+describe('issue #137: tests cannot reach Stripe', () => {
+  it('the test placeholder key refuses to build a real client', async () => {
+    const { stripe, setStripeForTests } = await import('@/lib/billing/stripe')
+    setStripeForTests(null)
+    const saved = process.env.STRIPE_SECRET_KEY
+    process.env.STRIPE_SECRET_KEY = 'sk_test_placeholder_never_used'
+    try {
+      expect(() => stripe()).toThrow(/placeholder/)
+    } finally {
+      if (saved === undefined) delete process.env.STRIPE_SECRET_KEY
+      else process.env.STRIPE_SECRET_KEY = saved
+    }
+  })
+})
+
 describe('issue #135: the empty-balance wording', () => {
   it('the page and the server say the same words once plans are on sale', async () => {
     const { OUT_OF_STORIES_PLANS_NOTE, OUT_OF_STORIES_NOTE } = await import('@/components/newstory/QuotaIndicator')

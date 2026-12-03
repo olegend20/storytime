@@ -159,7 +159,9 @@ Do them in order; nothing is on sale until step 8.
 3. **Database.** Apply, in order, by hand in the Supabase SQL editor (production project):
    `20261127000001_story_credits.sql` (not yet applied as of 2026-11-28),
    `20261202000001_billing_accounts.sql`, `20261202000002_founder_seats.sql`.
-4. **Catalog.** With the live key in your shell (`STRIPE_SECRET_KEY=rk_live_… ` or `sk_live_…`):
+4. **Catalog.** With a key that may write Products, Prices and Customer portal and read Tax in
+   your shell — the live secret key `sk_live_…`, or a second restricted key made for this; **not**
+   the app's restricted key from step 6, which cannot create products — as `STRIPE_SECRET_KEY`:
    `pnpm billing:setup-stripe --dry-run`, then `pnpm billing:setup-stripe`. It creates the three
    products, five prices and the two portal configurations; running it again changes nothing.
    It prints the Stripe Tax status at the end: it must say `active` with at least one registration.

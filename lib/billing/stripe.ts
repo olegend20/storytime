@@ -12,6 +12,11 @@ export function stripe(): Stripe {
   if (cached) return cached
   const key = process.env.STRIPE_SECRET_KEY?.trim()
   if (!key) throw new Error('[billing] STRIPE_SECRET_KEY is not set')
+  // test/setup.ts gives every test a placeholder so the env check passes; a test that forgot
+  // to install the fake Stripe must fail here, not call api.stripe.com.
+  if (key.includes('placeholder_never_used')) {
+    throw new Error('[billing] the test placeholder key cannot reach Stripe: install the fake (setStripeForTests)')
+  }
   cached = new Stripe(key, { appInfo: { name: 'Last Ten' }, maxNetworkRetries: 2 })
   return cached
 }

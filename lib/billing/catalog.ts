@@ -11,7 +11,8 @@ import { PLANS, TOP_UP } from './config'
  * Prices cannot be edited at Stripe. A price that must change is replaced: the new one takes
  * the lookup key over (`transfer_lookup_key`) and the old one is archived. Existing
  * subscriptions keep the price they were sold (that is what "founder price locked while
- * subscribed" rests on).
+ * subscribed" rests on), and the `lastten_*` metadata on that old price is how the webhook
+ * still knows which plan it is once the lookup key has moved.
  */
 
 export const TAX_CODE: string = billing.tax.code
@@ -28,6 +29,8 @@ export interface WantedPrice {
   cents: number
   monthly: boolean
   nickname: string
+  /** What the price is, kept on the price for good (config.ts `planOfPrice`). */
+  metadata: Record<string, string>
 }
 
 export function wantedCatalog(): { products: WantedProduct[]; prices: WantedPrice[] } {
@@ -37,16 +40,31 @@ export function wantedCatalog(): { products: WantedProduct[]; prices: WantedPric
   ]
   const prices: WantedPrice[] = [
     ...PLANS.flatMap((p) => [
-      { lookupKey: p.lookupKey, productKey: p.key, cents: p.usd * 100, monthly: true, nickname: `${p.name}, $${p.usd}` },
+      {
+        lookupKey: p.lookupKey,
+        productKey: p.key,
+        cents: p.usd * 100,
+        monthly: true,
+        nickname: `${p.name}, $${p.usd}`,
+        metadata: { lastten_plan: p.key, lastten_founder: 'false' },
+      },
       {
         lookupKey: p.founderLookupKey,
         productKey: p.key,
         cents: p.founderUsd * 100,
         monthly: true,
         nickname: `${p.name}, founder $${p.founderUsd}`,
+        metadata: { lastten_plan: p.key, lastten_founder: 'true' },
       },
     ]),
-    { lookupKey: TOP_UP.lookupKey, productKey: 'top_up', cents: TOP_UP.usd * 100, monthly: false, nickname: `${TOP_UP.name}, $${TOP_UP.usd}` },
+    {
+      lookupKey: TOP_UP.lookupKey,
+      productKey: 'top_up',
+      cents: TOP_UP.usd * 100,
+      monthly: false,
+      nickname: `${TOP_UP.name}, $${TOP_UP.usd}`,
+      metadata: { lastten_item: 'top_up' },
+    },
   ]
   return { products, prices }
 }
@@ -65,6 +83,7 @@ function priceMatches(price: Stripe.Price, want: WantedPrice, productId: string)
     price.currency === CURRENCY &&
     price.unit_amount === want.cents &&
     price.tax_behavior === TAX_BEHAVIOR &&
+    Object.entries(want.metadata).every(([k, v]) => price.metadata?.[k] === v) &&
     (want.monthly
       ? price.type === 'recurring' && price.recurring?.interval === 'month' && price.recurring.interval_count === 1
       : price.type === 'one_time')
@@ -120,6 +139,7 @@ export async function syncCatalog(stripe: Stripe, opts: { dryRun?: boolean } = {
       lookup_key: want.lookupKey,
       transfer_lookup_key: true,
       nickname: want.nickname,
+      metadata: want.metadata,
       ...(want.monthly ? { recurring: { interval: 'month', interval_count: 1 } } : {}),
     })
     report.priceIds[want.lookupKey] = made.id
@@ -137,10 +157,12 @@ export async function syncCatalog(stripe: Stripe, opts: { dryRun?: boolean } = {
 
 async function syncPortals(stripe: Stripe, report: SyncReport, dry: boolean): Promise<void> {
   // The products a portal offers come back only when expanded.
-  const list = await stripe.billingPortal.configurations.list({
+  const configs: Stripe.BillingPortal.Configuration[] = []
+  for await (const c of stripe.billingPortal.configurations.list({
     limit: 100,
     expand: ['data.features.subscription_update.products'],
-  })
+  }))
+    configs.push(c)
   for (const kind of ['standard', 'founder'] as const) {
     const params: Stripe.BillingPortal.ConfigurationCreateParams = {
       business_profile: { headline: 'Last Ten — your plan' },
@@ -163,7 +185,7 @@ async function syncPortals(stripe: Stripe, report: SyncReport, dry: boolean): Pr
         },
       },
     }
-    const found = list.data.find((c) => c.metadata?.lastten_portal === kind && c.active)
+    const found = configs.find((c) => c.metadata?.lastten_portal === kind && c.active)
     if (found && portalMatches(found, params)) continue
     report.changes.push(`${found ? 'update' : 'create'} ${kind} portal configuration`)
     if (dry) continue
@@ -178,11 +200,21 @@ function portalMatches(found: Stripe.BillingPortal.Configuration, want: Stripe.B
   const wanted = want.features.subscription_update!
   const norm = (ps: ReadonlyArray<{ product: string; prices: readonly string[] }>) =>
     JSON.stringify(ps.map((p) => ({ product: p.product, prices: [...p.prices].sort() })).sort((a, b) => a.product.localeCompare(b.product)))
+  const f = found.features
+  const allowed = [...(f.customer_update.allowed_updates ?? [])].sort().join()
   return (
     got.enabled &&
     got.proration_behavior === 'none' &&
+    [...(got.default_allowed_updates ?? [])].join() === 'price' &&
     norm(got.products ?? []) === norm((wanted.products as Array<{ product: string; prices: string[] }>) ?? []) &&
-    found.features.subscription_cancel.enabled &&
-    found.features.subscription_cancel.mode === 'at_period_end'
+    f.subscription_cancel.enabled &&
+    f.subscription_cancel.mode === 'at_period_end' &&
+    f.subscription_cancel.proration_behavior === 'none' &&
+    // The address is what tax is worked out from: a parent must be able to correct it.
+    f.customer_update.enabled &&
+    allowed === ['address', 'email'].sort().join() &&
+    f.invoice_history.enabled &&
+    f.payment_method_update.enabled &&
+    found.business_profile?.headline === want.business_profile?.headline
   )
 }

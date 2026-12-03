@@ -68,8 +68,8 @@ class MemoryStripe {
       },
       billingPortal: {
         configurations: {
-          async list() {
-            return { data: self.portals }
+          list() {
+            return list(self.portals)
           },
           async create(p: Record<string, unknown>) {
             self.writes.push('portal.create')
@@ -150,6 +150,46 @@ describe('issue #137: the Stripe catalog', () => {
     expect(offered('founder').sort()).toEqual(PLANS.map((p) => report.priceIds[p.founderLookupKey]).sort())
     expect(offered('standard').sort()).toEqual(PLANS.map((p) => report.priceIds[p.lookupKey]).sort())
     expect(wantedCatalog().products.map((p) => p.key)).toEqual([...PLANS.map((p) => p.key), 'top_up'])
+  })
+})
+
+describe('issue #137: from the /code-review of PR #140', () => {
+  it('every price carries what it is, so a replaced price still names its plan', async () => {
+    const { planOfPrice, isFounderPrice, isTopUpPrice } = await import('@/lib/billing/config')
+    const mem = new MemoryStripe()
+    await syncCatalog(mem.client())
+    for (const plan of PLANS) {
+      const std = mem.prices.find((p) => p.lookup_key === plan.lookupKey)!
+      const fdr = mem.prices.find((p) => p.lookup_key === plan.founderLookupKey)!
+      // As the old price looks after a replacement: no lookup key, only its own metadata.
+      for (const old of [std, fdr]) {
+        const retired = { lookup_key: null, metadata: old.metadata as Record<string, string> }
+        expect(planOfPrice(retired)?.key).toBe(plan.key)
+      }
+      expect(isFounderPrice({ lookup_key: null, metadata: fdr.metadata as Record<string, string> })).toBe(true)
+      expect(isFounderPrice({ lookup_key: null, metadata: std.metadata as Record<string, string> })).toBe(false)
+    }
+    const pack = mem.prices.find((p) => p.lookup_key === TOP_UP.lookupKey)!
+    expect(isTopUpPrice({ lookup_key: null, metadata: pack.metadata as Record<string, string> })).toBe(true)
+    expect(planOfPrice({ lookup_key: null, metadata: { lastten_plan: 'toString' } })).toBeNull()
+  })
+
+  it('a price with no metadata (made before #137) is replaced so that it gets it', async () => {
+    const mem = new MemoryStripe()
+    await syncCatalog(mem.client())
+    const p = mem.prices.find((r) => r.lookup_key === PLANS[0]!.lookupKey)!
+    p.metadata = {}
+    const r = await syncCatalog(mem.client())
+    expect(r.changes).toContain(`replace price ${PLANS[0]!.lookupKey} (${PLANS[0]!.usd} usd/month)`)
+  })
+
+  it('a portal that cannot update the address is corrected on the next run', async () => {
+    const mem = new MemoryStripe()
+    await syncCatalog(mem.client())
+    const c = mem.portals.find((p) => (p.metadata as Record<string, string>).lastten_portal === 'standard')!
+    ;(c.features as { customer_update: { enabled: boolean } }).customer_update = { enabled: false } as never
+    const r = await syncCatalog(mem.client())
+    expect(r.changes).toEqual(['update standard portal configuration'])
   })
 })
 

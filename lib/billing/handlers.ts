@@ -27,7 +27,6 @@ function siteOrigin(request: Request): string {
   return new URL(request.url).origin
 }
 
-/** A monthly plan by key, or the top-up pack (issue #136). */
 /**
  * Issue #137: Stripe Tax on every Checkout. The address is asked for when tax needs it, and
  * saved to the customer so renewals are taxed the same way. Stripe collects nothing until the
@@ -43,6 +42,7 @@ export function taxParams() {
   }
 }
 
+/** A monthly plan by key, or the top-up pack (issue #136). */
 const CheckoutBody = z.union([z.object({ plan: z.string() }), z.object({ item: z.literal('top_up') })])
 
 /** The active Stripe price with this lookup key, or null. */
@@ -80,7 +80,7 @@ export async function handleCheckout(request: Request): Promise<Response> {
         client_reference_id: ctx.family.id,
         line_items: [{ price: price.id, quantity: 1 }],
         ...taxParams(),
-      success_url: `${origin}/plans?welcome=1`,
+        success_url: `${origin}/plans?welcome=1`,
         cancel_url: `${origin}/plans`,
       })
       if (!session.url) return apiError('server_error', 'Could not start checkout. Please try again.')
