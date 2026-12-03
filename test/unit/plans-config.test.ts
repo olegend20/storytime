@@ -38,7 +38,8 @@ describe('config/billing.json', () => {
     for (const f of files) {
       const src = readFileSync(f, 'utf8')
       expect(src, f).not.toMatch(/price_[A-Za-z0-9]{8,}/)
-      expect(src, f).not.toMatch(/unit_amount\s*:/)
+      // A price comes from config (lib/billing/catalog.ts computes it); never a number written here.
+      expect(src, f).not.toMatch(/unit_amount\s*:\s*\d/)
       expect(src, f).not.toMatch(/lastten_monthly_/)
     }
   })
@@ -47,6 +48,21 @@ describe('config/billing.json', () => {
     expect(addMonths(new Date('2027-01-02T00:00:00Z'), 1).toISOString()).toBe('2027-02-02T00:00:00.000Z')
     expect(addMonths(new Date('2027-01-31T12:00:00Z'), 1).toISOString()).toBe('2027-02-28T12:00:00.000Z')
     expect(addMonths(new Date('2026-12-15T00:00:00Z'), 1).toISOString()).toBe('2027-01-15T00:00:00.000Z')
+  })
+})
+
+describe('issue #137: tests cannot reach Stripe', () => {
+  it('the test placeholder key refuses to build a real client', async () => {
+    const { stripe, setStripeForTests } = await import('@/lib/billing/stripe')
+    setStripeForTests(null)
+    const saved = process.env.STRIPE_SECRET_KEY
+    process.env.STRIPE_SECRET_KEY = 'sk_test_placeholder_never_used'
+    try {
+      expect(() => stripe()).toThrow(/placeholder/)
+    } finally {
+      if (saved === undefined) delete process.env.STRIPE_SECRET_KEY
+      else process.env.STRIPE_SECRET_KEY = saved
+    }
   })
 })
 

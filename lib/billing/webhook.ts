@@ -2,7 +2,7 @@ import type Stripe from 'stripe'
 import { grantCredits } from '@/lib/limits/credits'
 import { supabaseService } from '@/lib/supabase/service'
 import { billingAccountByCustomer, hasLivePlan, syncSubscription } from './accounts'
-import { addMonths, planByLookupKey, ROLLOVER_MONTHS, TOP_UP } from './config'
+import { addMonths, isTopUpPrice, planOfPrice, ROLLOVER_MONTHS, TOP_UP } from './config'
 import { releaseUnusedSeat } from './founder'
 import { idOf, stripe } from './stripe'
 
@@ -40,7 +40,7 @@ async function onPackPaid(session: Stripe.Checkout.Session): Promise<WebhookOutc
   // What was bought, from Stripe's own line items, not from metadata.
   const items = await stripe().checkout.sessions.listLineItems(session.id, { limit: 10 })
   const packs = items.data
-    .filter((i) => i.price?.lookup_key === TOP_UP.lookupKey)
+    .filter((i) => isTopUpPrice(i.price))
     .reduce((n, i) => n + (i.quantity ?? 1), 0)
   if (packs === 0) return { handled: false, why: 'not_ours' }
 
@@ -114,7 +114,7 @@ async function onInvoicePaid(invoice: Stripe.Invoice): Promise<WebhookOutcome> {
   const priceRef = line?.pricing?.price_details?.price
   if (!line || !priceRef) return { handled: true, what: 'invoice with no price line: no grant' }
   const price = typeof priceRef === 'string' ? await stripe().prices.retrieve(priceRef) : priceRef
-  const plan = planByLookupKey(price.lookup_key)
+  const plan = planOfPrice(price)
   if (!plan) return { handled: false, why: 'not_ours' }
 
   // A month's stories last that month and roll over one more (#128, decision 4).

@@ -118,6 +118,20 @@ describe.skipIf(!reachable)('issue #135: the Stripe webhook', () => {
     expect(g.map((x) => x.amount)).toEqual([12])
   })
 
+  it('a renewal on a price that was replaced (no lookup key any more) still grants its plan', async () => {
+    const f = await subscribedFamily('retired', 'lastten_monthly_30')
+    const inv = fake.invoice({ customer: f.customer, subscription: f.subscription, lookupKey: 'lastten_monthly_30', billingReason: 'subscription_cycle', periodStart: START, periodEnd: END })
+    // The line's price as Stripe would expand it once setup-stripe has moved the lookup key on.
+    ;(inv.lines.data[0]!.pricing as { price_details: { price: unknown } }).price_details.price = {
+      id: 'price_retired_30',
+      object: 'price',
+      lookup_key: null,
+      metadata: { lastten_plan: 'monthly_30', lastten_founder: 'false' },
+    }
+    expect((await send(fake.event('invoice.paid', inv))).status).toBe(200)
+    expect((await grants(f.familyId)).map((g) => g.amount)).toEqual([30])
+  })
+
   it('VT-B3: the same event delivered twice grants once', async () => {
     const f = await subscribedFamily('b3')
     const event = fake.event('invoice.paid', fake.invoice({ customer: f.customer, subscription: f.subscription, lookupKey: 'lastten_monthly_12', periodStart: START, periodEnd: END }))

@@ -41,7 +41,7 @@ const supabaseKey = (name: string, newPrefix: string) =>
 const blankIsUnset = <T extends z.ZodTypeAny>(schema: T) =>
   z.preprocess((v) => (v === '' ? undefined : v), schema.optional())
 
-const ServerEnv = z.object({
+const ServerEnvShape = z.object({
   ANTHROPIC_API_KEY: z.string().min(1, 'ANTHROPIC_API_KEY is required'),
   SUPABASE_URL: z.string().url('SUPABASE_URL must be a URL'),
   SUPABASE_ANON_KEY: supabaseKey('SUPABASE_ANON_KEY', 'sb_publishable_'),
@@ -119,6 +119,20 @@ const ServerEnv = z.object({
   RECORD_FIXTURES: Booleanish.default(false),
 
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+})
+
+/**
+ * Issue #137: with billing on, both Stripe keys are required at start-up, so a deployment
+ * that switches billing on without them fails loudly instead of at a parent's checkout.
+ */
+const ServerEnv = ServerEnvShape.superRefine((env, ctx) => {
+  if (env.BILLING_ENABLED !== true) return
+  if (!env.STRIPE_SECRET_KEY) {
+    ctx.addIssue({ code: 'custom', path: ['STRIPE_SECRET_KEY'], message: 'STRIPE_SECRET_KEY is required when BILLING_ENABLED=true' })
+  }
+  if (!env.STRIPE_WEBHOOK_SECRET) {
+    ctx.addIssue({ code: 'custom', path: ['STRIPE_WEBHOOK_SECRET'], message: 'STRIPE_WEBHOOK_SECRET is required when BILLING_ENABLED=true' })
+  }
 })
 
 export type ServerEnv = z.infer<typeof ServerEnv>

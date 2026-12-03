@@ -49,8 +49,20 @@ export class FakeStripe {
     return `price_${lookupKey}`
   }
 
+  /** Lookup keys whose Stripe price has drifted from config (as if edited in the Dashboard). */
+  readonly wrongAmount = new Set<string>()
+
   price(lookupKey: string) {
-    return { id: this.priceId(lookupKey), object: 'price', lookup_key: lookupKey, unit_amount: CENTS.get(lookupKey) ?? 0 }
+    const monthly = lookupKey !== TOP_UP.lookupKey
+    return {
+      id: this.priceId(lookupKey),
+      object: 'price',
+      lookup_key: lookupKey,
+      currency: 'usd',
+      unit_amount: (CENTS.get(lookupKey) ?? 0) + (this.wrongAmount.has(lookupKey) ? 100 : 0),
+      type: monthly ? 'recurring' : 'one_time',
+      ...(monthly ? { recurring: { interval: 'month', interval_count: 1 } } : {}),
+    }
   }
 
   /** Checkout Session id -> its line items (lookup key, quantity) and PaymentIntent. */
