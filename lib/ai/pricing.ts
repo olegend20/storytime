@@ -126,6 +126,16 @@ export function masterPromptIdFor(model: string = modelForRole('writer')): strin
   return typeof id === 'string' && id.length > 0 && !model.startsWith('$') ? id : DEFAULT_MASTER_PROMPT_ID
 }
 
+/**
+ * Whether `thinking: 'off'` changes anything for this model (issue #149): Haiku 5.5 is told
+ * `disabled`, GLM is sent the effort that switches its thinking off. For every other model
+ * "off" sends nothing, so asking again with it would be the same call.
+ */
+export function canTurnThinkingOff(model: string): boolean {
+  const caps = models.capabilities[model] ?? {}
+  return caps.thinking === 'adaptive_default_on' || typeof caps.thinking_off_with_effort === 'string'
+}
+
 /** Whether a model can be the writer: it must have capabilities and a price in config. */
 export function isConfiguredModel(model: string): boolean {
   return Object.hasOwn(models.capabilities, model) && Object.hasOwn(pricing.models, model)

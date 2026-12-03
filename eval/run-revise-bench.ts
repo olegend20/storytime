@@ -43,6 +43,8 @@ interface Row {
   changed_share: number
   cost_usd: number
   rounds?: number
+  /** Revise calls that ran out of tokens thinking and were asked again without (#149). */
+  thinking_off_retries?: number
   proposed?: number
   stop_reason?: string | null
   raw?: string
@@ -84,6 +86,7 @@ async function main(): Promise<void> {
         }
         let changed = 0
         let rounds = 0
+        let retries = 0
         let diag: Pick<Row, 'proposed' | 'stop_reason' | 'raw'> = {}
         if (gate.needsRewrite) {
           let last: Awaited<ReturnType<typeof reviseStory>> | null = null
@@ -96,6 +99,7 @@ async function main(): Promise<void> {
                 sink,
               })
               rejected += last.rejected
+              if (last.thinkingOffRetry) retries += 1
               return last
             },
             regate: gateOf,
@@ -120,6 +124,7 @@ async function main(): Promise<void> {
           changed_share: changed / storyChars(item.story),
           cost_usd: sink.totalCostUsd,
           rounds,
+          thinking_off_retries: retries,
           ...diag,
         }
         rows.push(row)

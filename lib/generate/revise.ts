@@ -1,4 +1,4 @@
-import { callModel, parseJsonLoose, type GenerationLogSink } from '@/lib/ai'
+import { callModel, canTurnThinkingOff, modelForRole, parseJsonLoose, type GenerationLogSink } from '@/lib/ai'
 import { renderBandRubric } from '@/lib/bands'
 import { dataBlock, escapeForDataBlock } from '@/lib/datablock'
 import { HARD_RULE_TEXT } from '@/lib/guardrails/prompt'
@@ -68,6 +68,8 @@ export interface ReviseResult {
   /** Characters of the story replaced, for the bench and the logs. */
   changedChars: number
   costUsd: number
+  /** The first call ran out of tokens thinking with no edit, and was asked again without thinking (#149). */
+  thinkingOffRetry?: boolean
   /** Edits the reply held before any were applied, and why it stopped - for the bench. */
   proposed: number
   stopReason: string | null
@@ -226,38 +228,62 @@ export async function reviseStory(
   pack: FactPack | null,
   opts: ReviseOptions = {},
 ): Promise<ReviseResult> {
-  const call = await callModel({
-    purpose: 'mend',
-    // Its own Understudy workload: a writer-model edit, not the helper's hard-rule mend.
-    variant: 'revise',
-    role: 'writer',
-    ...(opts.model ? { model: opts.model } : {}),
-    system: [{ text: loadPrompt('revise').body }],
-    messages: [{ role: 'user', content: reviseUserMessage(story, result, request, pack) }],
-    maxTokens: REVISE_MAX_TOKENS,
-    effort: opts.effort ?? REVISE_EFFORT,
-    ...(opts.thinking ? { thinking: opts.thinking } : {}),
-    timeoutMs: 180_000,
-    ...(opts.deadlineAt !== undefined ? { deadlineAt: opts.deadlineAt, minRetryMs: REVISE_MIN_CALL_MS } : {}),
-    familyId: opts.familyId ?? null,
-    storyId: opts.storyId ?? null,
-    ...(opts.sink ? { sink: opts.sink } : {}),
-    ...(opts.signal ? { signal: opts.signal } : {}),
-  })
-  let parsed: unknown = null
-  try {
-    parsed = parseJsonLoose(call.text)
-  } catch {
-    parsed = null
+  const ask = (thinking: 'off' | undefined) =>
+    callModel({
+      purpose: 'mend',
+      // Its own Understudy workload: a writer-model edit, not the helper's hard-rule mend.
+      variant: 'revise',
+      role: 'writer',
+      ...(opts.model ? { model: opts.model } : {}),
+      system: [{ text: loadPrompt('revise').body }],
+      messages: [{ role: 'user', content: reviseUserMessage(story, result, request, pack) }],
+      maxTokens: REVISE_MAX_TOKENS,
+      effort: opts.effort ?? REVISE_EFFORT,
+      ...(thinking ? { thinking } : {}),
+      timeoutMs: 180_000,
+      ...(opts.deadlineAt !== undefined ? { deadlineAt: opts.deadlineAt, minRetryMs: REVISE_MIN_CALL_MS } : {}),
+      familyId: opts.familyId ?? null,
+      storyId: opts.storyId ?? null,
+      ...(opts.sink ? { sink: opts.sink } : {}),
+      ...(opts.signal ? { signal: opts.signal } : {}),
+    })
+  const editsIn = (text: string): ReviseEdit[] => {
+    try {
+      return parseEdits(parseJsonLoose(text))
+    } catch {
+      return []
+    }
   }
-  const proposed = parseEdits(parsed)
+  let call = await ask(opts.thinking)
+  let costUsd = call.costUsd
+  let proposed = editsIn(call.text)
+  // Issue #149: GLM thinks without a limit, and about one revision in ten spent all of
+  // REVISE_MAX_TOKENS thinking and returned no edit - and the story went to a full rewrite
+  // for a one-word fix. Thinking off on every call fixed fewer drafts (16 against 21 of 44 on
+  // the frozen set), so only a call that ran out empty-handed is asked once more without it,
+  // and only while the deadline leaves a revise call its time.
+  let thinkingOffRetry = false
+  const model = opts.model ?? modelForRole('writer')
+  if (
+    proposed.length === 0 &&
+    call.stopReason === 'max_tokens' &&
+    opts.thinking !== 'off' &&
+    canTurnThinkingOff(model) &&
+    (opts.deadlineAt === undefined || opts.deadlineAt - Date.now() >= REVISE_MIN_CALL_MS)
+  ) {
+    thinkingOffRetry = true
+    call = await ask('off')
+    costUsd += call.costUsd
+    proposed = editsIn(call.text)
+  }
   const applied = applyRevisions(story, proposed)
   return {
     story: applied.story,
     edits: applied.applied,
     rejected: applied.rejected,
     changedChars: applied.changedChars,
-    costUsd: call.costUsd,
+    costUsd,
+    thinkingOffRetry,
     proposed: proposed.length,
     stopReason: call.stopReason ?? null,
     text: call.text,
@@ -302,13 +328,13 @@ export async function reviseInRounds<G extends RevisionGate>(
   let costUsd = 0
   while (current.gate.needsRewrite && rounds < maxRounds) {
     if (!(opts.canStart?.() ?? true)) {
-      opts.onRound?.({ round: rounds + 1, stop: 'deadline', edits: 0, rejected: 0, proposed: 0, changedShare: 0, leftReasons: current.gate.result.rewrite_reasons, modelStopReason: null })
+      opts.onRound?.({ round: rounds + 1, stop: 'deadline', edits: 0, rejected: 0, proposed: 0, changedShare: 0, leftReasons: current.gate.result.rewrite_reasons, modelStopReason: null, thinkingOffRetry: false })
       break
     }
     rounds++
     const revised = await opts.revise(current.story, current.gate.result)
     costUsd += revised.costUsd
-    const base = { round: rounds, edits: revised.edits, rejected: revised.rejected, proposed: revised.proposed, changedShare: total > 0 ? revised.changedChars / total : 0, modelStopReason: revised.stopReason }
+    const base = { round: rounds, edits: revised.edits, rejected: revised.rejected, proposed: revised.proposed, changedShare: total > 0 ? revised.changedChars / total : 0, modelStopReason: revised.stopReason, thinkingOffRetry: revised.thinkingOffRetry === true }
     if (revised.edits === 0 || changed + revised.changedChars > budget) {
       opts.onRound?.({ ...base, stop: revised.edits === 0 ? 'no_edits' : 'over_budget', leftReasons: current.gate.result.rewrite_reasons })
       break
@@ -334,4 +360,6 @@ export interface RevisionRound {
   /** The gate's reasons still standing after the round (before it, when the round changed nothing). */
   leftReasons: string[]
   modelStopReason: string | null
+  /** The round's first call ran out of tokens thinking and was asked again without thinking. */
+  thinkingOffRetry: boolean
 }
