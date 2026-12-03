@@ -37,11 +37,18 @@ async function onInvoicePaid(invoice: Stripe.Invoice): Promise<WebhookOutcome> {
   // one the family's row does not hold is cancelled and this payment refunded, not granted.
   const after = await billingAccountByCustomer(customerId!)
   if (after?.subscription_id && after.subscription_id !== subscriptionId && hasLivePlan(after)) {
-    await stripe().subscriptions.cancel(subscriptionId, { prorate: false, invoice_now: false })
+    // Safe to run again, step by step: the refund first (its idempotency key makes a repeat a
+    // no-op), then the cancel only if Stripe does not already show it cancelled. A failure
+    // anywhere throws, so Stripe delivers the event again and the rest is finished then.
     const payments = await stripe().invoicePayments.list({ invoice: invoice.id!, limit: 1 })
     const pi = idOf(payments.data[0]?.payment?.payment_intent as string | { id: string } | undefined)
-    if (pi) await stripe().refunds.create({ payment_intent: pi }, { idempotencyKey: `dup-refund:${invoice.id}` })
-    return { handled: true, what: 'second subscription: cancelled and refunded' }
+    if (!pi) throw new Error(`[billing] second subscription ${subscriptionId}: no payment found for ${invoice.id} to refund`)
+    await stripe().refunds.create({ payment_intent: pi }, { idempotencyKey: `dup-refund:${invoice.id}` })
+    const current = await stripe().subscriptions.retrieve(subscriptionId)
+    if (current.status !== 'canceled') {
+      await stripe().subscriptions.cancel(subscriptionId, { prorate: false, invoice_now: false })
+    }
+    return { handled: true, what: 'second subscription: refunded and cancelled' }
   }
 
   if (!invoice.billing_reason || !MONTH_REASONS.has(invoice.billing_reason)) {

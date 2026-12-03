@@ -30,6 +30,8 @@ export class FakeStripe {
   readonly invoicePaymentsByPi = new Map<string, string>()
   readonly cancelled: string[] = []
   readonly refunds: Array<{ payment_intent: string; key?: string }> = []
+  /** Make the next N refund calls fail, as a Stripe outage would. */
+  failRefunds = 0
   private n = 0
 
   private next(prefix: string) {
@@ -92,6 +94,8 @@ export class FakeStripe {
       subscriptions: {
         async cancel(id: string) {
           const s = self.subs.get(id)
+          // As Stripe does: a subscription already cancelled cannot be cancelled again.
+          if (s?.status === 'canceled') throw new Error(`fake stripe: ${id} is already canceled`)
           if (s) s.status = 'canceled'
           self.cancelled.push(id)
           return { id, status: 'canceled' }
@@ -121,6 +125,10 @@ export class FakeStripe {
       },
       refunds: {
         async create(params: { payment_intent: string }, opts?: { idempotencyKey?: string }) {
+          if (self.failRefunds > 0) {
+            self.failRefunds -= 1
+            throw new Error('fake stripe: refund failed (outage)')
+          }
           if (opts?.idempotencyKey && self.refunds.some((r) => r.key === opts.idempotencyKey)) return { id: 're_dup' }
           self.refunds.push({ payment_intent: params.payment_intent, key: opts?.idempotencyKey })
           return { id: self.next('re') }

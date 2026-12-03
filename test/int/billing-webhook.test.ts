@@ -246,6 +246,36 @@ describe.skipIf(!reachable)('issue #135: the Stripe webhook', () => {
     expect(await account(f.familyId)).toMatchObject({ subscription_id: f.subscription, plan: 'monthly_12' })
   })
 
+  it('a second subscription whose refund fails once is refunded exactly once when the event comes again', async () => {
+    const f = await subscribedFamily('dupretry')
+    await send(fake.event('invoice.paid', fake.invoice({ customer: f.customer, subscription: f.subscription, lookupKey: 'lastten_monthly_12', periodStart: START, periodEnd: END })))
+
+    const second = `sub_dupr_${Date.now().toString(36)}`
+    fake.subs.set(second, { id: second, customer: f.customer, status: 'active', lookupKey: 'lastten_monthly_12', periodEnd: END })
+    const inv = fake.invoice({ customer: f.customer, subscription: second, lookupKey: 'lastten_monthly_12', periodStart: START, periodEnd: END })
+    fake.invoicePaymentsByPi.set('pi_dupr', inv.id)
+    const event = fake.event('invoice.paid', inv)
+
+    fake.failRefunds = 1
+    expect((await send(event)).status).toBe(500) // Stripe will deliver it again
+    expect((await send(event)).status).toBe(200)
+    expect((await send(event)).status).toBe(200)
+
+    expect(fake.refunds.filter((r) => r.payment_intent === 'pi_dupr')).toHaveLength(1)
+    expect(fake.subs.get(second)?.status).toBe('canceled')
+    expect((await grants(f.familyId)).map((g) => g.amount)).toEqual([12])
+  })
+
+  it('a second subscription with no payment to refund fails loudly, so Stripe tries again', async () => {
+    const f = await subscribedFamily('dupnopay')
+    await send(fake.event('invoice.paid', fake.invoice({ customer: f.customer, subscription: f.subscription, lookupKey: 'lastten_monthly_12', periodStart: START, periodEnd: END })))
+    const second = `sub_dupn_${Date.now().toString(36)}`
+    fake.subs.set(second, { id: second, customer: f.customer, status: 'active', lookupKey: 'lastten_monthly_12', periodEnd: END })
+    const inv = fake.invoice({ customer: f.customer, subscription: second, lookupKey: 'lastten_monthly_12', periodStart: START, periodEnd: END })
+    expect((await send(fake.event('invoice.paid', inv))).status).toBe(500)
+    expect(fake.subs.get(second)?.status).toBe('active') // not cancelled without its refund
+  })
+
   it('a dispute that is only an inquiry takes nothing back', async () => {
     const f = await subscribedFamily('inq')
     const inv = fake.invoice({ customer: f.customer, subscription: f.subscription, lookupKey: 'lastten_monthly_12', periodStart: START, periodEnd: END })
