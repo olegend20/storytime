@@ -15,6 +15,9 @@ export interface Plan {
   stories: number
   usd: number
   lookupKey: string
+  /** Issue #136: what a founder pays for the same plan, and its Stripe price. */
+  founderUsd: number
+  founderLookupKey: string
 }
 
 export const PLANS: readonly Plan[] = (Object.keys(billing.plans) as PlanKey[]).map((key) => ({
@@ -23,7 +26,24 @@ export const PLANS: readonly Plan[] = (Object.keys(billing.plans) as PlanKey[]).
   stories: billing.plans[key].stories,
   usd: billing.plans[key].usd,
   lookupKey: billing.plans[key].lookup_key,
+  founderUsd: billing.plans[key].founder_usd,
+  founderLookupKey: billing.plans[key].founder_lookup_key,
 }))
+
+/** Issue #136: the top-up pack. One-off, never expires. */
+export const TOP_UP = {
+  name: billing.top_up.name,
+  stories: billing.top_up.stories,
+  usd: billing.top_up.usd,
+  lookupKey: billing.top_up.lookup_key,
+} as const
+
+/** Issue #136: the founder offer. */
+export const FOUNDER = {
+  seats: billing.founder.seats,
+  returnDays: billing.founder.return_days,
+  thankYouStories: billing.founder.thank_you_stories,
+} as const
 
 /** Monthly stories roll over this many months after the month they were for (#128, decision 4). */
 export const ROLLOVER_MONTHS: number = billing.monthly_rollover_months
@@ -38,9 +58,14 @@ export function planByKey(key: PlanKey): Plan {
   return plan
 }
 
+/** The plan a Stripe price belongs to, standard or founder (issue #136). */
 export function planByLookupKey(lookupKey: string | null | undefined): Plan | null {
   if (!lookupKey) return null
-  return PLANS.find((p) => p.lookupKey === lookupKey) ?? null
+  return PLANS.find((p) => p.lookupKey === lookupKey || p.founderLookupKey === lookupKey) ?? null
+}
+
+export function isFounderLookupKey(lookupKey: string | null | undefined): boolean {
+  return !!lookupKey && PLANS.some((p) => p.founderLookupKey === lookupKey)
 }
 
 /** The cheapest monthly plan, for "from $5 a month". */

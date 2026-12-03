@@ -2,7 +2,8 @@ import type Stripe from 'stripe'
 import { grantCredits } from '@/lib/limits/credits'
 import { supabaseService } from '@/lib/supabase/service'
 import { billingAccountByCustomer, hasLivePlan, syncSubscription } from './accounts'
-import { addMonths, planByLookupKey, ROLLOVER_MONTHS } from './config'
+import { addMonths, planByLookupKey, ROLLOVER_MONTHS, TOP_UP } from './config'
+import { releaseUnusedSeat } from './founder'
 import { idOf, stripe } from './stripe'
 
 /**
@@ -22,6 +23,50 @@ export type WebhookOutcome =
 const MONTH_REASONS = new Set(['subscription_create', 'subscription_cycle'])
 
 export const INVOICE_REF = (invoiceId: string) => `invoice:${invoiceId}`
+export const CHECKOUT_REF = (sessionId: string) => `checkout:${sessionId}`
+
+/**
+ * Issue #136: a paid top-up pack. Granted once per Checkout Session, never expiring. Called for
+ * `checkout.session.completed` (card: already paid) and `checkout.session.async_payment_succeeded`
+ * (a bank debit that cleared later); an unpaid session grants nothing.
+ */
+async function onPackPaid(session: Stripe.Checkout.Session): Promise<WebhookOutcome> {
+  if (session.mode !== 'payment') return { handled: true, what: 'not a one-off payment' }
+  if (session.payment_status !== 'paid') return { handled: true, what: 'not paid yet' }
+  const customerId = idOf(session.customer)
+  const account = customerId ? await billingAccountByCustomer(customerId) : null
+  if (!account) return { handled: false, why: 'unknown_customer' }
+
+  // What was bought, from Stripe's own line items, not from metadata.
+  const items = await stripe().checkout.sessions.listLineItems(session.id, { limit: 10 })
+  const packs = items.data
+    .filter((i) => i.price?.lookup_key === TOP_UP.lookupKey)
+    .reduce((n, i) => n + (i.quantity ?? 1), 0)
+  if (packs === 0) return { handled: false, why: 'not_ours' }
+
+  const result = await grantCredits({
+    familyId: account.family_id,
+    amount: TOP_UP.stories * packs,
+    reason: 'top_up',
+    sourceRef: CHECKOUT_REF(session.id),
+    expiresAt: null,
+  })
+  return { handled: true, what: result.granted ? `granted ${TOP_UP.stories * packs}` : 'already granted' }
+}
+
+/**
+ * Issue #136: a subscription checkout that expired unpaid gives back the founder seat it took,
+ * if the family has never subscribed.
+ */
+async function onCheckoutExpired(session: Stripe.Checkout.Session): Promise<WebhookOutcome> {
+  if (session.mode !== 'subscription') return { handled: true, what: 'expired one-off checkout' }
+  const customerId = idOf(session.customer)
+  const account = customerId ? await billingAccountByCustomer(customerId) : null
+  if (!account) return { handled: false, why: 'unknown_customer' }
+  if (account.subscription_id) return { handled: true, what: 'family has subscribed before: seat kept' }
+  await releaseUnusedSeat(account.family_id)
+  return { handled: true, what: 'unused founder seat released' }
+}
 
 async function onInvoicePaid(invoice: Stripe.Invoice): Promise<WebhookOutcome> {
   const subscriptionId = idOf(invoice.parent?.subscription_details?.subscription)
@@ -90,8 +135,15 @@ async function takeBack(paymentIntentId: string | null): Promise<WebhookOutcome>
     limit: 1,
   })
   const invoiceId = idOf(payments.data[0]?.invoice as string | { id: string } | undefined)
-  if (!invoiceId) return { handled: false, why: 'not_ours' }
-  const { data, error } = await supabaseService().rpc('revoke_story_credits', { p_source_ref: INVOICE_REF(invoiceId) })
+  let ref: string | null = invoiceId ? INVOICE_REF(invoiceId) : null
+  if (!ref) {
+    // Issue #136: not a month, so perhaps a pack, paid through a Checkout Session.
+    const sessions = await stripe().checkout.sessions.list({ payment_intent: paymentIntentId, limit: 1 })
+    const sessionId = sessions.data[0]?.id
+    if (sessionId) ref = CHECKOUT_REF(sessionId)
+  }
+  if (!ref) return { handled: false, why: 'not_ours' }
+  const { data, error } = await supabaseService().rpc('revoke_story_credits', { p_source_ref: ref })
   if (error) throw new Error(`[billing] revoke failed: ${error.message}`)
   return { handled: true, what: `took back ${Number(data ?? 0)}` }
 }
@@ -131,6 +183,16 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<WebhookOut
       if (dispute.status.startsWith('warning_')) return { handled: true, what: 'inquiry: nothing taken back' }
       return takeBack(idOf(dispute.payment_intent))
     }
+
+    case 'checkout.session.completed':
+    case 'checkout.session.async_payment_succeeded':
+      return onPackPaid(event.data.object)
+
+    case 'checkout.session.async_payment_failed':
+      return { handled: true, what: 'async payment failed: nothing granted' }
+
+    case 'checkout.session.expired':
+      return onCheckoutExpired(event.data.object)
 
     default:
       return { handled: false, why: 'ignored_event' }

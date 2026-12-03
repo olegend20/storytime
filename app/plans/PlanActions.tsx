@@ -8,7 +8,7 @@ import type { PlanKey } from '@/lib/billing/config'
  * the customer portal. Either way the server answers with a URL and the browser goes there.
  */
 export default function PlanActions(
-  props: { mode: 'subscribe'; plan: PlanKey } | { mode: 'manage'; label?: string },
+  props: { mode: 'subscribe'; plan: PlanKey } | { mode: 'top_up' } | { mode: 'manage'; label?: string },
 ) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -17,24 +17,27 @@ export default function PlanActions(
     setBusy(true)
     setError(null)
     try {
-      const response = await fetch(props.mode === 'subscribe' ? '/api/billing/checkout' : '/api/billing/portal', {
+      const body =
+        props.mode === 'subscribe' ? { plan: props.plan } : props.mode === 'top_up' ? { item: 'top_up' } : {}
+      const response = await fetch(props.mode === 'manage' ? '/api/billing/portal' : '/api/billing/checkout', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: props.mode === 'subscribe' ? JSON.stringify({ plan: props.plan }) : '{}',
+        body: JSON.stringify(body),
       })
-      const body = (await response.json().catch(() => null)) as { url?: string; message?: string } | null
-      if (response.ok && body?.url) {
-        window.location.assign(body.url)
+      const answer = (await response.json().catch(() => null)) as { url?: string; message?: string } | null
+      if (response.ok && answer?.url) {
+        window.location.assign(answer.url)
         return
       }
-      setError(body?.message ?? 'Something went wrong. Please try again.')
+      setError(answer?.message ?? 'Something went wrong. Please try again.')
     } catch {
       setError('We could not reach StoryTime. Check the connection and try again.')
     }
     setBusy(false)
   }
 
-  const label = props.mode === 'subscribe' ? 'Choose this plan' : (props.label ?? 'Manage plan')
+  const label =
+    props.mode === 'subscribe' ? 'Choose this plan' : props.mode === 'top_up' ? 'Buy 10 stories' : (props.label ?? 'Manage plan')
   return (
     <>
       <button

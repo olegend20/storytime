@@ -34,6 +34,15 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-02 — the top-up pack and founder prices (issue #136, DECISIONS #248-252)
+
+`/plans` now offers **10 more stories for $5** (one-off, never expire) to every family, and shows
+founders **$4 / $8** ("founder price, usually $5"). Seats (`founder_seats`, migration
+`20261202000002`) are capped at 50 under a lock; a founder who cancels keeps the price for 60
+days. `pnpm billing:switch-on` gives existing families the 10-story thank-you and seats, oldest
+first. Tests: VT-T1-T3, VT-F1-F5 (`test/int/billing-founder-topup.test.ts`), plus founder and pack
+checks in `test/unit/plans-config.test.ts`. Next: tax and go-live (#137).
+
 ### 2026-12-02 — families can subscribe (issue #135, DECISIONS #242-246)
 
 Monthly plans through Stripe, behind `BILLING_ENABLED` (and `STORY_CREDITS_ENABLED`), off in

@@ -60,3 +60,21 @@ describe('issue #135: the empty-balance wording', () => {
     expect(LIMIT_MESSAGES.out_of_stories).not.toMatch(/plan/i)
   })
 })
+
+describe('issue #136: founder prices and the pack', () => {
+  it('founders pay $4 and $8; the pack is 10 stories for $5; 50 seats, 60 days, a 10-story thank-you', async () => {
+    const { PLANS: plans, TOP_UP, FOUNDER, isFounderLookupKey, planByLookupKey: byKey } = await import('@/lib/billing/config')
+    expect(plans.map((p) => [p.key, p.founderUsd])).toEqual([
+      ['monthly_12', 4],
+      ['monthly_30', 8],
+    ])
+    for (const p of plans) {
+      expect(byKey(p.founderLookupKey)?.key).toBe(p.key)
+      expect(isFounderLookupKey(p.founderLookupKey)).toBe(true)
+      expect(isFounderLookupKey(p.lookupKey)).toBe(false)
+    }
+    expect(TOP_UP).toMatchObject({ stories: 10, usd: 5 })
+    expect(byKey(TOP_UP.lookupKey)).toBeNull() // a pack is not a plan
+    expect(FOUNDER).toEqual({ seats: 50, returnDays: 60, thankYouStories: 10 })
+  })
+})

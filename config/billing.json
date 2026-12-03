@@ -1,5 +1,5 @@
 {
-  "$comment": "Issue #135. What a family can buy. Prices live in Stripe; each plan names its Stripe Price by lookup_key, so test and live mode share this file. usd and stories are what the app SHOWS and GRANTS; scripts/billing/setup-stripe.ts (issue #137) creates the Stripe prices from them, so the two cannot drift. Owner's decisions of 2026-11-27.",
+  "$comment": "Issues #135, #136. What a family can buy. Prices live in Stripe; each plan names its Stripe Price by lookup_key, so test and live mode share this file. usd and stories are what the app SHOWS and GRANTS; scripts/billing/setup-stripe.ts (issue #137) creates the Stripe prices from them, so the two cannot drift. Owner's decisions of 2026-11-27.",
   "currency": "usd",
   "monthly_rollover_months": 1,
   "plans": {
@@ -7,13 +7,29 @@
       "name": "12 stories a month",
       "stories": 12,
       "usd": 5,
-      "lookup_key": "lastten_monthly_12"
+      "lookup_key": "lastten_monthly_12",
+      "founder_usd": 4,
+      "founder_lookup_key": "lastten_monthly_12_founder"
     },
     "monthly_30": {
       "name": "30 stories a month",
       "stories": 30,
       "usd": 10,
-      "lookup_key": "lastten_monthly_30"
+      "lookup_key": "lastten_monthly_30",
+      "founder_usd": 8,
+      "founder_lookup_key": "lastten_monthly_30_founder"
     }
+  },
+  "top_up": {
+    "name": "10 more stories",
+    "stories": 10,
+    "usd": 5,
+    "lookup_key": "lastten_topup_10"
+  },
+  "founder": {
+    "$comment": "The first 50 families keep the founder price while subscribed; a founder who cancels keeps it if back within return_days. Every family with an account at switch-on gets thank_you_stories once, never expiring.",
+    "seats": 50,
+    "return_days": 60,
+    "thank_you_stories": 10
   }
 }

@@ -3,7 +3,9 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { currentFamily } from '@/lib/auth/session'
 import { BRAND } from '@/lib/brand'
-import { billingEnabled, PLANS } from '@/lib/billing/config'
+import { billingEnabled, PLANS, TOP_UP } from '@/lib/billing/config'
+import { wouldGetFounderPrice } from '@/lib/billing/founder'
+import { isOwner } from '@/lib/owner'
 import type { BillingAccount } from '@/lib/billing/accounts'
 import { hasLivePlan } from '@/lib/billing/accounts'
 import { creditBalance } from '@/lib/limits/credits'
@@ -53,6 +55,8 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
   const current = live ? PLANS.find((p) => p.key === account?.plan) ?? null : null
   const balance = await creditBalance(ctx.family.id)
   const renews = dateLabel(account?.current_period_end ?? null)
+  // Issue #136: the price this family would pay. The owner's family is never a founder.
+  const founder = !isOwner(ctx.user.id) && (await wouldGetFounderPrice(ctx.family.id))
 
   return (
     <main id="main" className="mx-auto w-full max-w-2xl px-5 py-10">
@@ -93,7 +97,18 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
               <li key={plan.key} className="card p-5" data-testid={`plan-${plan.key}`}>
                 <p className="mt-0 mb-1 text-lg font-semibold">{plan.name}</p>
                 <p className="mt-0 mb-4">
-                  <strong>${plan.usd}</strong> a month
+                  {founder ? (
+                    <>
+                      <strong>${plan.founderUsd}</strong> a month{' '}
+                      <span className="text-sm" style={{ color: 'var(--fg-muted)' }} data-testid="founder-price">
+                        (founder price, usually ${plan.usd})
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <strong>${plan.usd}</strong> a month
+                    </>
+                  )}
                 </p>
                 <PlanActions mode="subscribe" plan={plan.key} />
               </li>
@@ -101,9 +116,19 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
           </ul>
           <p className="mt-4 mb-0 text-sm" style={{ color: 'var(--fg-muted)' }}>
             Cancel any time. Unused stories carry over to the next month. Payment is handled by Stripe.
+            {founder ? ' As one of our first families, you keep the founder price for as long as you stay subscribed.' : ''}
           </p>
         </section>
       )}
+
+      {/* Issue #136: the pack, for anyone, on a plan or not. */}
+      <section className="mb-10" data-testid="plans-topup">
+        <h2 className="mb-2 text-base font-semibold">Need a few more?</h2>
+        <p className="mt-0 mb-3 text-[0.95rem]">
+          {TOP_UP.name} for <strong>${TOP_UP.usd}</strong>, once. They never expire.
+        </p>
+        <PlanActions mode="top_up" />
+      </section>
 
       {account && !live && (
         <p className="text-sm">

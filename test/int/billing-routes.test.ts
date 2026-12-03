@@ -104,11 +104,12 @@ describe.skipIf(!reachable)('issue #135: checkout and portal', () => {
       mode: 'subscription',
       customer: fake.customers[0]!.id,
       client_reference_id: fam.familyId,
-      line_items: [{ price: 'price_lastten_monthly_12', quantity: 1 }],
+      // Issue #136: seats are free in a fresh database, so this family is a founder.
+      line_items: [{ price: 'price_lastten_monthly_12_founder', quantity: 1 }],
       success_url: 'https://lastten.example/plans?welcome=1',
       cancel_url: 'https://lastten.example/plans',
     })
-    expect(b).toMatchObject({ line_items: [{ price: 'price_lastten_monthly_30', quantity: 1 }] })
+    expect(b).toMatchObject({ line_items: [{ price: 'price_lastten_monthly_30_founder', quantity: 1 }] })
     // Stripe's guidance: payment methods are chosen dynamically, never listed.
     expect(a).not.toHaveProperty('payment_method_types')
 
@@ -206,8 +207,10 @@ describe.skipIf(!reachable)('issue #135: the plans page', () => {
     expect(html).toContain('data-testid="plan-monthly_12"')
     expect(html).toContain('data-testid="plan-monthly_30"')
     expect(html).toContain('12 stories a month')
-    expect(html).toContain('<strong>$5</strong> a month')
-    expect(html).toContain('<strong>$10</strong> a month')
+    // Issue #136: a family that would get a founder seat is shown the founder price.
+    expect(html).toContain('<strong>$4</strong> a month')
+    expect(html).toContain('usually $10')
+    expect(html).toContain('data-testid="plans-topup"')
     // The three free stories.
     expect(html).toMatch(/You have <strong>3<\/strong> stories left/)
   })
