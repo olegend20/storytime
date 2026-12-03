@@ -1,0 +1,19 @@
+{
+  "$comment": "Issue #135. What a family can buy. Prices live in Stripe; each plan names its Stripe Price by lookup_key, so test and live mode share this file. usd and stories are what the app SHOWS and GRANTS; scripts/billing/setup-stripe.ts (issue #137) creates the Stripe prices from them, so the two cannot drift. Owner's decisions of 2026-11-27.",
+  "currency": "usd",
+  "monthly_rollover_months": 1,
+  "plans": {
+    "monthly_12": {
+      "name": "12 stories a month",
+      "stories": 12,
+      "usd": 5,
+      "lookup_key": "lastten_monthly_12"
+    },
+    "monthly_30": {
+      "name": "30 stories a month",
+      "stories": 30,
+      "usd": 10,
+      "lookup_key": "lastten_monthly_30"
+    }
+  }
+}

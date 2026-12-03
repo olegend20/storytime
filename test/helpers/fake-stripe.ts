@@ -1,0 +1,155 @@
+import Stripe from 'stripe'
+import { PLANS } from '@/lib/billing/config'
+
+/**
+ * Issue #135: a Stripe stand-in for tests. Holds customers, prices, subscriptions and invoice
+ * payments in memory and answers the handful of calls lib/billing makes. Signature checking
+ * uses the real SDK (`webhooks`), so a webhook test exercises the real verification.
+ *
+ * No network: an unexpected call throws, so a test cannot quietly reach Stripe.
+ */
+
+export const TEST_WEBHOOK_SECRET = 'whsec_test_secret_for_vitest_only'
+const real = new Stripe('sk_test_fake_key_for_signatures_only')
+
+export interface FakeSub {
+  id: string
+  customer: string
+  status: string
+  lookupKey: string
+  periodEnd: number
+  cancelAtPeriodEnd?: boolean
+}
+
+export class FakeStripe {
+  readonly customers: Array<{ id: string; email?: string; metadata: Record<string, string>; key?: string }> = []
+  readonly checkoutSessions: Array<Record<string, unknown>> = []
+  readonly portalSessions: Array<{ customer: string; return_url: string }> = []
+  readonly subs = new Map<string, FakeSub>()
+  /** payment_intent id -> invoice id */
+  readonly invoicePaymentsByPi = new Map<string, string>()
+  private n = 0
+
+  private next(prefix: string) {
+    this.n += 1
+    return `${prefix}_${Date.now().toString(36)}${this.n}`
+  }
+
+  priceId(lookupKey: string) {
+    return `price_${lookupKey}`
+  }
+
+  price(lookupKey: string) {
+    const plan = PLANS.find((p) => p.lookupKey === lookupKey)
+    return { id: this.priceId(lookupKey), object: 'price', lookup_key: lookupKey, unit_amount: (plan?.usd ?? 0) * 100 }
+  }
+
+  readonly webhooks = real.webhooks
+
+  /** The same object `new Stripe()` would give, for what lib/billing calls. */
+  asStripe(): Stripe {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias -- the fake methods close over this store
+    const self = this
+    return {
+      webhooks: real.webhooks,
+      customers: {
+        async create(params: { email?: string; metadata?: Record<string, string> }, opts?: { idempotencyKey?: string }) {
+          const same = opts?.idempotencyKey && self.customers.find((c) => c.key === opts.idempotencyKey)
+          if (same) return same
+          const c = { id: self.next('cus'), email: params.email, metadata: params.metadata ?? {}, key: opts?.idempotencyKey }
+          self.customers.push(c)
+          return c
+        },
+      },
+      prices: {
+        async list(params: { lookup_keys?: string[] }) {
+          return { data: (params.lookup_keys ?? []).filter((k) => PLANS.some((p) => p.lookupKey === k)).map((k) => self.price(k)) }
+        },
+        async retrieve(id: string) {
+          const key = id.replace(/^price_/, '')
+          return self.price(key)
+        },
+      },
+      checkout: {
+        sessions: {
+          async create(params: Record<string, unknown>) {
+            const s = { ...params, id: self.next('cs'), url: `https://checkout.stripe.test/${self.n}` }
+            self.checkoutSessions.push(s)
+            return s
+          },
+        },
+      },
+      billingPortal: {
+        sessions: {
+          async create(params: { customer: string; return_url: string }) {
+            self.portalSessions.push(params)
+            return { id: self.next('bps'), url: `https://billing.stripe.test/${params.customer}` }
+          },
+        },
+      },
+      subscriptions: {
+        async retrieve(id: string) {
+          const s = self.subs.get(id)
+          if (!s) throw new Error(`fake stripe: no subscription ${id}`)
+          return {
+            id: s.id,
+            object: 'subscription',
+            customer: s.customer,
+            status: s.status,
+            cancel_at_period_end: s.cancelAtPeriodEnd ?? false,
+            items: { data: [{ price: self.price(s.lookupKey), current_period_end: s.periodEnd }] },
+          }
+        },
+      },
+      invoicePayments: {
+        async list(params: { payment?: { payment_intent?: string } }) {
+          const inv = params.payment?.payment_intent ? self.invoicePaymentsByPi.get(params.payment.payment_intent) : undefined
+          return { data: inv ? [{ invoice: inv }] : [] }
+        },
+      },
+    } as unknown as Stripe
+  }
+
+  /** A signed webhook request, as Stripe would send it. */
+  signedRequest(event: Record<string, unknown>, secret = TEST_WEBHOOK_SECRET): Request {
+    const payload = JSON.stringify(event)
+    const header = real.webhooks.generateTestHeaderString({ payload, secret })
+    return new Request('http://localhost/api/stripe/webhook', {
+      method: 'POST',
+      headers: { 'stripe-signature': header, 'content-type': 'application/json' },
+      body: payload,
+    })
+  }
+
+  event(type: string, object: Record<string, unknown>) {
+    return { id: this.next('evt'), object: 'event', type, api_version: '2026-11-18.endive', data: { object } }
+  }
+
+  /** An `invoice.paid` (or other invoice event) body for a subscription invoice. */
+  invoice(args: {
+    id?: string
+    customer: string
+    subscription: string
+    lookupKey: string
+    billingReason?: string
+    periodStart: number
+    periodEnd: number
+  }) {
+    return {
+      id: args.id ?? this.next('in'),
+      object: 'invoice',
+      customer: args.customer,
+      billing_reason: args.billingReason ?? 'subscription_create',
+      parent: { type: 'subscription_details', subscription_details: { subscription: args.subscription } },
+      lines: {
+        data: [
+          {
+            id: this.next('il'),
+            period: { start: args.periodStart, end: args.periodEnd },
+            pricing: { type: 'price_details', price_details: { price: this.priceId(args.lookupKey), product: 'prod_x' } },
+          },
+        ],
+      },
+    }
+  }
+}

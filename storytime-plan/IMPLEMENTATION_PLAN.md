@@ -12,7 +12,7 @@
 
 **What it is.** A free website where a parent registers, adds their children (first name, age, likes), and each night generates a personalized, read-aloud story on any topic the kids choose ("the history of LEGO", "sharks", "how volcanoes work"). The children are the stars of the story. Each story ends with a "True facts" section. Stories form an ongoing series per group of children: recurring characters, callbacks and running jokes carry over from night to night.
 
-**Who pays.** The owner (Dave) pays all inference costs. The product is free to parents. Therefore **cost per story is a first-class design constraint**, equal in priority to story quality.
+**Who pays.** The owner (Dave) pays all inference costs. Parents get 3 free stories, then a monthly plan (12 stories for $5 or 30 for $10, `config/billing.json`; issues #135-#137, decided 2026-11-27); until billing is switched on, the product is free to parents. Either way **cost per story is a first-class design constraint**, equal in priority to story quality.
 
 **Decisions already made**
 | Decision | Value |
@@ -28,7 +28,7 @@
 - No images, audio narration, or PDF export.
 - No sharing stories between families, no social features.
 - No mobile app (the site must be fully usable on a phone browser).
-- No payments.
+- No payment code beyond Stripe's hosted Checkout and customer portal (issue #135): no card data on our servers.
 
 ---
 

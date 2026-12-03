@@ -40,6 +40,13 @@ export function GenerationError({
       {/* Verbatim, from the server. */}
       <p className="mt-0 mb-0">{error.message}</p>
 
+      {error.code === 'out_of_stories' && (
+        <p className="mt-2 mb-0 text-sm">
+          {/* Issue #135: the way to more stories. */}
+          <a href="/plans">See plans</a>
+        </p>
+      )}
+
       {stillMaking && (
         <p className="mt-2 mb-0 text-sm">
           <a href="/library">Open your library</a>

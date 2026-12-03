@@ -383,7 +383,15 @@ export function NewStoryFlow({
     ? paused
       ? 'New stories are paused right now. Everything in your library is still there to read.'
       : noStoriesLeft
-        ? OUT_OF_STORIES_NOTE
+        ? (
+            <>
+              {OUT_OF_STORIES_NOTE}{' '}
+              {/* Issue #135: the way to more stories. */}
+              <a href="/plans" data-testid="see-plans">
+                See plans
+              </a>
+            </>
+          )
         : `That's all ${quota?.limit ?? 3} for today${resetLabel ? ` — your next story unlocks at ${resetLabel}` : ''}.`
     : blocker === 'no_children'
       ? 'Pick who the story is about.'

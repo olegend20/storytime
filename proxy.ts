@@ -18,7 +18,7 @@ import { canonicalUrl } from '@/lib/http/canonical'
  */
 
 /** Page prefixes that require a session. `/stories` is lane 4's reader (F11 VT). */
-const PROTECTED_PAGES = ['/dashboard', '/children', '/settings', '/stories', '/new', '/library', '/admin']
+const PROTECTED_PAGES = ['/dashboard', '/children', '/settings', '/stories', '/new', '/library', '/admin', '/plans']
 
 /**
  * Mock mode (`UI_MOCK_API=1`, e2e only): lane 4's pages run against `/api/mock/*`, which has
@@ -39,6 +39,8 @@ const PROTECTED_API = [
   '/api/stories',
   '/api/quota',
   '/api/topics',
+  // Issue #135. Not /api/stripe/webhook: Stripe has no session, it signs its requests.
+  '/api/billing',
 ]
 
 /** The public ways in (issue #92): rate-limited apart from the rest of the API. Covers /api/waitlist/confirm (#95). */
