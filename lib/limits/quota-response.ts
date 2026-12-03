@@ -1,6 +1,7 @@
 import { QuotaResponse } from '@/lib/schemas/api'
 import { billingEnabled } from '@/lib/billing/config'
-import { creditBalance, creditsApplyTo } from './credits'
+import { creditsApplyTo } from './credits'
+import { balanceWithFreeMonthly } from './free-monthly'
 import { generationAvailable } from './guard'
 import { quotaStatus } from './quota'
 
@@ -17,7 +18,8 @@ export async function quotaResponseFor(family: { id: string; timezone: string })
     generationAvailable(),
   ])
   // Issue #128: only when balances are switched on, and not for the owner's family.
-  const balance = creditsApplyTo(quota) ? await creditBalance(family.id) : null
+  // Issue #152: this month's free stories are granted first, for a family with no plan.
+  const balance = creditsApplyTo(quota) ? await balanceWithFreeMonthly({ familyId: family.id, timezone: quota.timezone }) : null
   return QuotaResponse.parse({
     used: quota.used,
     limit: quota.limit,

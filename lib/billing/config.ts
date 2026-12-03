@@ -48,6 +48,14 @@ export const FOUNDER = {
 /** Monthly stories roll over this many months after the month they were for (#128, decision 4). */
 export const ROLLOVER_MONTHS: number = billing.monthly_rollover_months
 
+/**
+ * Issue #152: the free tier. A family with no paid plan gets this many stories each calendar
+ * month in its own time zone, gone when the month ends (no rollover).
+ */
+export const FREE = {
+  storiesPerMonth: billing.free.stories_per_month,
+} as const
+
 export function isPlanKey(v: unknown): v is PlanKey {
   return typeof v === 'string' && Object.prototype.hasOwnProperty.call(billing.plans, v)
 }

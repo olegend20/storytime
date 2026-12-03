@@ -391,6 +391,11 @@ export function NewStoryFlow({
                 <a href="/plans" data-testid="see-plans">
                   See plans
                 </a>
+                {' · '}
+                {/* Issue #152: the fairy tales are free and never counted. */}
+                <Link href="/fairytales" data-testid="see-fairytales">
+                  Fairy tales
+                </Link>
               </>
             )
           : OUT_OF_STORIES_NOTE

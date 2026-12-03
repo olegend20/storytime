@@ -1,23 +1,27 @@
 {
-  "$comment": "Issues #135, #136. What a family can buy. Prices live in Stripe; each plan names its Stripe Price by lookup_key, so test and live mode share this file. usd and stories are what the app SHOWS and GRANTS; scripts/billing/setup-stripe.ts (issue #137) creates the Stripe prices from them, so the two cannot drift. Owner's decisions of 2026-11-27.",
+  "$comment": "Issues #135, #136, #152. What a family can buy. Prices live in Stripe; each plan names its Stripe Price by lookup_key, so test and live mode share this file. usd and stories are what the app SHOWS and GRANTS; scripts/billing/setup-stripe.ts (issue #137) creates the Stripe prices from them, so the two cannot drift. Owner's decisions of 2026-11-27, plan sizes and the free tier of 2026-12-03.",
   "currency": "usd",
   "monthly_rollover_months": 1,
+  "free": {
+    "$comment": "Issue #152, owner's decision 2026-12-03: a family with no paid plan gets this many stories each calendar month in its own time zone; they expire when the month ends (no rollover). The fairy tales are always free. A marketing cost (~27c per active free family a month at 9c a story); check-in 2-3 months after billing goes live.",
+    "stories_per_month": 3
+  },
   "plans": {
-    "monthly_12": {
-      "name": "12 stories a month",
-      "stories": 12,
+    "monthly_15": {
+      "name": "15 stories a month",
+      "stories": 15,
       "usd": 5,
-      "lookup_key": "lastten_monthly_12",
+      "lookup_key": "lastten_monthly_15",
       "founder_usd": 4,
-      "founder_lookup_key": "lastten_monthly_12_founder"
+      "founder_lookup_key": "lastten_monthly_15_founder"
     },
-    "monthly_30": {
-      "name": "30 stories a month",
-      "stories": 30,
+    "monthly_35": {
+      "name": "35 stories a month",
+      "stories": 35,
       "usd": 10,
-      "lookup_key": "lastten_monthly_30",
+      "lookup_key": "lastten_monthly_35",
       "founder_usd": 8,
-      "founder_lookup_key": "lastten_monthly_30_founder"
+      "founder_lookup_key": "lastten_monthly_35_founder"
     }
   },
   "top_up": {

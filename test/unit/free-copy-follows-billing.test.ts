@@ -24,9 +24,12 @@ describe('the free-for-families lines follow BILLING_ENABLED', () => {
     expect(off).toMatch(FREE)
     const on = renderToStaticMarkup(createElement(Landing, { justDeleted: false, kindle: false, paid: true }))
     expect(on).not.toMatch(FREE)
-    expect(on).toContain('Three stories free to try')
-    expect(on).toContain('Then from $5 a month.')
-    expect(on).toContain('$5 a month for 12 stories or $10 a month for 30 stories')
+    // VT-FT6 (issue #152): three free stories every month, the fairy tales, then 15 or 35.
+    expect(on).toContain('Three free stories every month')
+    expect(on).toContain('Plus the fairy tales, free any time. More from $5 a month.')
+    expect(on).toContain('$5 a month for 15 stories or $10 a month for 35 stories')
+    expect(on).not.toContain('nothing to buy')
+    expect(off).toContain('nothing to buy')
   })
 
   it('the invite email does the same', () => {
@@ -36,6 +39,6 @@ describe('the free-for-families lines follow BILLING_ENABLED', () => {
     process.env.STORY_CREDITS_ENABLED = 'true'
     const on = renderInviteEmail('https://x.test/i') + inviteText('https://x.test/i')
     expect(on).not.toMatch(/Free for families/)
-    expect(on).toContain('Three stories free')
+    expect(on).toContain('Three free stories a month')
   })
 })

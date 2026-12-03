@@ -34,6 +34,15 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-03 — three tiers: Free (3 a month + fairy tales), 15 for $5, 35 for $10 (issue #152, DECISIONS #269)
+
+Owner's decision: the free tier is a marketing cost, three new stories every month (no rollover)
+plus the fairy tales, and the paid plans become 15 stories for $5 ($4 founders) and 35 for $10
+($8 founders). A family with no plan is granted the month's three when its balance is read,
+once per month in its own time zone; the one-time trial is gone (migration `20261203000001`).
+The landing page, invite email, plans page and empty-balance message say so when billing is
+on. Billing stays off in production; the go-live checklist in DEPLOY.md lists the new migration.
+
 ### 2026-12-03 — fairy tales: a bookshelf and an old-book reader (issue #143, DECISIONS #261-267)
 
 Owner's instruction: a third choice beside making a book and the library — read an old fairy

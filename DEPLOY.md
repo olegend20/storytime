@@ -50,7 +50,7 @@ RUN_SCHEMA_TESTS=1 SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… SUPABASE_ANON_
 | `STRIPE_SECRET_KEY` | Server only. A **restricted** live key (`rk_live_…`) is preferred: write access to Customers, Checkout Sessions, Customer portal, Subscriptions (cancel), Refunds; read access to Prices, Products, Invoices, Invoice payments. `sk_test_…` locally |
 | `STRIPE_WEBHOOK_SECRET` | `whsec_…` of the live endpoint `https://lastten.org/api/stripe/webhook`. The webhook runs whenever this is set, even with `BILLING_ENABLED` off, so paid renewals are always granted |
 | `BILLING_AUTOMATIC_TAX` | Leave unset in production (Stripe Tax on every Checkout). `false` only for a test account with no tax settings: Stripe refuses automatic tax without a head office address |
-| `STORY_CREDITS_ENABLED` | Issue #128. **Leave unset in production until paying exists.** `true` = a family can start a story only while its balance of stories is above 0 (three free ones each, then nothing until plans ship); the 3-a-day limit still applies. Unset or anything else = balances are not read or counted |
+| `STORY_CREDITS_ENABLED` | Issue #128. **Leave unset in production until paying exists.** `true` = a family can start a story only while its balance of stories is above 0 (3 free stories each calendar month for a family without a paid plan, issue #152); the 3-a-day limit still applies. Unset or anything else = balances are not read or counted |
 | `OWNER_USER_ID` | The owner's auth user id: unlocks `/admin` and the unlimited quota |
 | `ADMIN_USER_IDS` | Issue #110. Optional, comma-separated auth user ids that may also open `/admin` and approve the waitlist. Admin pages only: the unlimited quota stays with `OWNER_USER_ID`. Blank = nobody extra |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `KINDLE_FROM_EMAIL` | Send to Kindle. Unset = the feature says it is not set up, and the landing page does not mention it |
@@ -145,7 +145,7 @@ lastten.org opens a few families at a time. To run it:
 
 ## Billing go-live (issues #135-#137)
 
-Plans: 12 stories a month for $5, 30 for $10; founders (first 50) $4 / $8; a pack of 10 for $5.
+Plans (issue #152): Free, 3 stories a month (no rollover) plus the fairy tales; 15 stories a month for $5, 35 for $10; founders (first 50) $4 / $8; a pack of 10 for $5.
 Every step below is the owner's: it touches the live Stripe account, production data or money.
 Do them in order; nothing is on sale until step 8.
 
@@ -158,7 +158,9 @@ Do them in order; nothing is on sale until step 8.
    use; `config/billing.json`): confirm it with your tax adviser. Prices are tax-exclusive.
 3. **Database.** Apply, in order, by hand in the Supabase SQL editor (production project):
    `20261127000001_story_credits.sql` (not yet applied as of 2026-11-28),
-   `20261202000001_billing_accounts.sql`, `20261202000002_founder_seats.sql`.
+   `20261202000001_billing_accounts.sql`, `20261202000002_founder_seats.sql`,
+   `20261203000001_free_monthly_stories.sql` (issue #152: 3 free stories a month replace the
+   one-time trial; it removes the untouched trial grants the first file adds).
 4. **Catalog.** With a key that may write Products, Prices and Customer portal and read Tax in
    your shell — the live secret key `sk_live_…`, or a second restricted key made for this; **not**
    the app's restricted key from step 6, which cannot create products — as `STRIPE_SECRET_KEY`:
@@ -178,9 +180,9 @@ Do them in order; nothing is on sale until step 8.
    `OWNER_USER_ID` in your shell: `pnpm billing:switch-on --dry-run`, then `pnpm billing:switch-on`.
    Every family but yours gets 10 thank-you stories; the oldest 50 become founders. Safe to rerun.
 8. **On sale.** Set `STORY_CREDITS_ENABLED=true` and `BILLING_ENABLED=true` together; redeploy.
-   The landing page and invite email switch to "Three stories free to try, then from $5 a month".
+   The landing page and invite email switch to "Three free stories every month" and "More from $5 a month".
 9. **Check with a real card** (your own family is never a founder and is unlimited, so use a
-   second account): subscribe to 12 a month, see 12 stories land on `/plans`, open Manage plan,
+   second account): subscribe to 15 a month, see 15 stories land on `/plans`, open Manage plan,
    cancel, refund the payment in the Dashboard, and see the unused stories go. Then buy the pack.
 
 To stop selling: unset `BILLING_ENABLED` and redeploy. Existing subscriptions keep renewing and

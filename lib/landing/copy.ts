@@ -298,18 +298,28 @@ const PLAN_PRICES = Object.values(billing.plans)
   .map((p) => ({ stories: p.stories, usd: p.usd }))
   .sort((a, b) => a.usd - b.usd)
 const FROM_USD = PLAN_PRICES[0]?.usd ?? 0
+// Issue #152: the free tier, a number of new stories every month.
+const FREE_WORD = (['Zero', 'One', 'Two', 'Three', 'Four', 'Five'] as const)[billing.free.stories_per_month] ?? String(billing.free.stories_per_month)
+/** "Three free stories", or "One free story". */
+const FREE_STORIES = `${FREE_WORD} free ${billing.free.stories_per_month === 1 ? 'story' : 'stories'}`
 
 export const PAID = {
-  note: 'Three stories free to try · Text-only stories · No adverts',
-  promise: { title: 'Three stories free to try', body: `Then from $${FROM_USD} a month. Rereading is always free.` },
+  note: `${FREE_STORIES} every month · Fairy tales free · No adverts`,
+  promise: {
+    title: `${FREE_STORIES} every month`,
+    body: `Plus the fairy tales, free any time. More from $${FROM_USD} a month. Rereading is always free.`,
+  },
   question: {
     q: 'What does it cost?',
     a:
-      'Your first three stories are free. After that, a plan is ' +
+      `Every family gets ${FREE_WORD.toLowerCase()} new ${billing.free.stories_per_month === 1 ? 'story' : 'stories'} free each month, and the fairy tales are free to read any time. ` +
+      'For more, a plan is ' +
       PLAN_PRICES.map((p) => `$${p.usd} a month for ${p.stories} stories`).join(' or ') +
       '. Rereading the stories in your library is always free.',
   },
-  chips: 'Three stories free · No password · No adverts',
+  chips: `${FREE_STORIES} a month · No password · No adverts`,
+  /** Issue #152: "nothing to buy" stops being true once plans are on sale. */
+  textOnly: { title: 'Words, not screens', body: 'Text only. No videos, no adverts.' },
 } as const
 
 /** The free-for-families lines, or what they say once plans are on sale. */
@@ -321,7 +331,9 @@ export function promisesFor<T extends { title: string; body: string; feature: Pr
   paid: boolean,
   list: ReadonlyArray<T>,
 ): T[] {
-  return list.map((p) => (paid && p.feature === 'no-payment' ? { ...p, ...PAID.promise } : p))
+  return list.map((p) =>
+    !paid ? p : p.feature === 'no-payment' ? { ...p, ...PAID.promise } : p.feature === 'text-only' ? { ...p, ...PAID.textOnly } : p,
+  )
 }
 
 export function questionsFor(paid: boolean): ReadonlyArray<{ q: string; a: string }> {
@@ -336,6 +348,7 @@ export function inviteChips(paid: boolean): string {
 export function allLandingCopy(): string[] {
   return [
     PAID.note, PAID.promise.title, PAID.promise.body, PAID.question.q, PAID.question.a, PAID.chips,
+    PAID.textOnly.title, PAID.textOnly.body,
     COMING_SOON.eyebrow, COMING_SOON.headline.join(''), COMING_SOON.lead, COMING_SOON.joinLabel,
     COMING_SOON.joinButton, COMING_SOON.joining, COMING_SOON.note, COMING_SOON.privacy,
     COMING_SOON.joinedTitle, COMING_SOON.joinedBody, COMING_SOON.joinError, COMING_SOON.badEmail,

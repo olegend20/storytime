@@ -1,16 +1,17 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { addMonths, cheapestPlan, isPlanKey, planByLookupKey, PLANS } from '@/lib/billing/config'
+import { addMonths, cheapestPlan, FREE, isPlanKey, planByLookupKey, PLANS } from '@/lib/billing/config'
 
 /** Issue #135, VT-B13: what a family can buy, as config. */
 describe('config/billing.json', () => {
-  it('has the two agreed plans: 12 stories for $5 and 30 for $10', () => {
+  it('VT-FT5 (issue #152): the agreed plans are 15 stories for $5 and 35 for $10, and Free is 3 a month', () => {
     expect(PLANS.map((p) => [p.key, p.stories, p.usd])).toEqual([
-      ['monthly_12', 12, 5],
-      ['monthly_30', 30, 10],
+      ['monthly_15', 15, 5],
+      ['monthly_35', 35, 10],
     ])
     expect(cheapestPlan().usd).toBe(5)
+    expect(FREE).toEqual({ storiesPerMonth: 3 })
   })
 
   it('names every plan’s Stripe price by a unique lookup key', () => {
@@ -21,7 +22,8 @@ describe('config/billing.json', () => {
       expect(planByLookupKey(p.lookupKey)?.key).toBe(p.key)
     }
     expect(planByLookupKey('someone_elses_price')).toBeNull()
-    expect(isPlanKey('monthly_12')).toBe(true)
+    expect(isPlanKey('monthly_15')).toBe(true)
+    expect(isPlanKey('monthly_12')).toBe(false)
     expect(isPlanKey('toString')).toBe(false)
   })
 
@@ -81,8 +83,8 @@ describe('issue #136: founder prices and the pack', () => {
   it('founders pay $4 and $8; the pack is 10 stories for $5; 50 seats, 60 days, a 10-story thank-you', async () => {
     const { PLANS: plans, TOP_UP, FOUNDER, isFounderLookupKey, planByLookupKey: byKey } = await import('@/lib/billing/config')
     expect(plans.map((p) => [p.key, p.founderUsd])).toEqual([
-      ['monthly_12', 4],
-      ['monthly_30', 8],
+      ['monthly_15', 4],
+      ['monthly_35', 8],
     ])
     for (const p of plans) {
       expect(byKey(p.founderLookupKey)?.key).toBe(p.key)

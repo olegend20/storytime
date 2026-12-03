@@ -3,7 +3,8 @@ import { ErrorBody, HTTP_STATUS_FOR_ERROR } from '@/lib/schemas/api'
 import { budgetStatus, type BudgetStatus } from '@/lib/costs/budget'
 import { billingEnabled } from '@/lib/billing/config'
 import { LIMIT_MESSAGES, OUT_OF_STORIES_WITH_PLANS } from './messages'
-import { creditBalance, creditsApplyTo } from './credits'
+import { creditsApplyTo } from './credits'
+import { balanceWithFreeMonthly } from './free-monthly'
 import { quotaStatus, type QuotaSnapshot } from './quota'
 import { generationEnabled } from './switches'
 
@@ -87,7 +88,8 @@ export async function preflight(args: PreflightArgs): Promise<PreflightResult> {
 
   let credits: { balance: number } | null = null
   if (creditsApplyTo(quota)) {
-    credits = { balance: await creditBalance(args.familyId, args.client) }
+    // Issue #152: this month's free stories are granted here first, for a family with no plan.
+    credits = { balance: await balanceWithFreeMonthly({ familyId: args.familyId, timezone: quota.timezone, ...(args.client ? { client: args.client } : {}) }) }
     if (credits.balance <= 0) {
       return blocked('out_of_stories', { quota, budget })
     }
