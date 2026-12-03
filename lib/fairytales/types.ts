@@ -1,5 +1,5 @@
 /**
- * Classic fairy tales: hand-written, gentle retellings of public-domain tales (DECISIONS #fairy).
+ * Classic fairy tales: hand-written, gentle retellings of public-domain tales (DECISIONS #261-262).
  * They are static content shipped with the app - no model call, no database row, nothing about a
  * child - so a parent can open one with no story credit and no connection beyond the page itself.
  */
@@ -10,7 +10,7 @@ export type TaleBlock =
   | { kind: 'p'; text: string }
   /** A refrain or rhyme ("Little pig, little pig, let me come in"), set as indented verse. */
   | { kind: 'verse'; lines: string[] }
-  /** A full-width illustration plate, shown only if its picture exists (see `illustrations.ts`). */
+  /** A full-width illustration plate, shown only if its picture exists (see `illustrations.json`). */
   | { kind: 'art'; scene: SceneId }
   /** A pause in the story, set as a printer's ornament. */
   | { kind: 'break' }
