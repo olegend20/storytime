@@ -43,7 +43,9 @@ export function TaleReader({ tale, plates, credits }: Props) {
     if (!stage) return
     const measure = () => {
       const rect = stage.getBoundingClientRect()
-      setLayout(bookLayout(Math.floor(rect.width) - 16, Math.floor(rect.height) - 16))
+      const next = bookLayout(Math.floor(rect.width) - 16, Math.floor(rect.height) - 16)
+      // A phone's address bar fires resizes that change nothing; keep the same object so the book does not re-count.
+      setLayout((prev) => (prev && sameLayout(prev, next) ? prev : next))
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -95,6 +97,8 @@ export function TaleReader({ tale, plates, credits }: Props) {
       if (e.altKey || e.ctrlKey || e.metaKey) return
       const target = e.target as HTMLElement | null
       if (target?.closest('input, textarea, select, [contenteditable]')) return
+      // Space on a focused button or link presses it; it must not turn the page as well.
+      if (e.key === ' ' && target?.closest('button, a, [role=button]')) return
       if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) turn(view + 1)
       else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) turn(view - 1)
       else if (e.key === 'Home') turn(0)
@@ -200,6 +204,7 @@ export function TaleReader({ tale, plates, credits }: Props) {
             style={geometry}
             onPointerDown={onPointerDown}
             onPointerUp={onPointerUp}
+            onPointerCancel={() => (swipeStart.current = null)}
           >
             <div className="ft-paper" aria-hidden="true">
               {Array.from({ length: perView }, (_, i) => (
@@ -225,7 +230,10 @@ export function TaleReader({ tale, plates, credits }: Props) {
                     </div>
                   )}
                   <p className="ft-end-links">
-                    <Link href="/fairytales">Back to the shelf</Link>
+                    {/* Off-page until the last view; tabbing to it early would scroll the clipped book. */}
+                    <Link href="/fairytales" tabIndex={view === views - 1 ? undefined : -1}>
+                      Back to the shelf
+                    </Link>
                   </p>
                   <span ref={endRef} className="ft-end-marker" />
                 </div>
@@ -335,4 +343,8 @@ function TaleBody({ tale, plates, onPlateLoad }: Omit<Props, 'credits'> & { onPl
 function inline(text: string): ReactNode {
   const parts = text.split(/\*([^*]+)\*/)
   return parts.length === 1 ? text : parts.map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part))
+}
+
+function sameLayout(a: BookLayout, b: BookLayout): boolean {
+  return (Object.keys(a) as (keyof BookLayout)[]).every((k) => a[k] === b[k])
 }
