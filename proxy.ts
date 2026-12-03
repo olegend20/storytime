@@ -18,7 +18,7 @@ import { canonicalUrl } from '@/lib/http/canonical'
  */
 
 /** Page prefixes that require a session. `/stories` is lane 4's reader (F11 VT). */
-const PROTECTED_PAGES = ['/dashboard', '/children', '/settings', '/stories', '/new', '/library', '/admin']
+const PROTECTED_PAGES = ['/dashboard', '/children', '/settings', '/stories', '/new', '/library', '/fairytales', '/admin']
 
 /**
  * Mock mode (`UI_MOCK_API=1`, e2e only): lane 4's pages run against `/api/mock/*`, which has
@@ -26,7 +26,7 @@ const PROTECTED_PAGES = ['/dashboard', '/children', '/settings', '/stories', '/n
  * backend's session cookie - the mock stand-in for being signed in - so a visitor with no
  * session is still redirected, exactly as the F11 VT requires. Real mode protects all three.
  */
-const MOCK_OPEN_PAGES = ['/new', '/library']
+const MOCK_OPEN_PAGES = ['/new', '/library', '/fairytales']
 const MOCK_SESSION_PAGES = ['/stories']
 /** `MOCK_SESSION_COOKIE` in lib/mock/store.ts, inlined to keep the mock store out of the proxy. */
 const MOCK_SESSION_COOKIE = 'st_mock_sid'
