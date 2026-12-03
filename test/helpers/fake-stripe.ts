@@ -28,6 +28,8 @@ export class FakeStripe {
   readonly subs = new Map<string, FakeSub>()
   /** payment_intent id -> invoice id */
   readonly invoicePaymentsByPi = new Map<string, string>()
+  readonly cancelled: string[] = []
+  readonly refunds: Array<{ payment_intent: string; key?: string }> = []
   private n = 0
 
   private next(prefix: string) {
@@ -88,6 +90,12 @@ export class FakeStripe {
         },
       },
       subscriptions: {
+        async cancel(id: string) {
+          const s = self.subs.get(id)
+          if (s) s.status = 'canceled'
+          self.cancelled.push(id)
+          return { id, status: 'canceled' }
+        },
         async retrieve(id: string) {
           const s = self.subs.get(id)
           if (!s) throw new Error(`fake stripe: no subscription ${id}`)
@@ -102,9 +110,20 @@ export class FakeStripe {
         },
       },
       invoicePayments: {
-        async list(params: { payment?: { payment_intent?: string } }) {
+        async list(params: { invoice?: string; payment?: { payment_intent?: string } }) {
+          if (params.invoice) {
+            const pi = [...self.invoicePaymentsByPi.entries()].find(([, inv]) => inv === params.invoice)?.[0]
+            return { data: pi ? [{ invoice: params.invoice, payment: { type: 'payment_intent', payment_intent: pi } }] : [] }
+          }
           const inv = params.payment?.payment_intent ? self.invoicePaymentsByPi.get(params.payment.payment_intent) : undefined
           return { data: inv ? [{ invoice: inv }] : [] }
+        },
+      },
+      refunds: {
+        async create(params: { payment_intent: string }, opts?: { idempotencyKey?: string }) {
+          if (opts?.idempotencyKey && self.refunds.some((r) => r.key === opts.idempotencyKey)) return { id: 're_dup' }
+          self.refunds.push({ payment_intent: params.payment_intent, key: opts?.idempotencyKey })
+          return { id: self.next('re') }
         },
       },
     } as unknown as Stripe
@@ -134,7 +153,19 @@ export class FakeStripe {
     billingReason?: string
     periodStart: number
     periodEnd: number
+    /** A proration line for another plan, placed BEFORE the plan's own line. */
+    prorationLookupKey?: string
   }) {
+    const proration = args.prorationLookupKey
+      ? [
+          {
+            id: this.next('il'),
+            period: { start: args.periodStart, end: args.periodEnd },
+            parent: { type: 'subscription_item_details', subscription_item_details: { proration: true } },
+            pricing: { type: 'price_details', price_details: { price: this.priceId(args.prorationLookupKey), product: 'prod_x' } },
+          },
+        ]
+      : []
     return {
       id: args.id ?? this.next('in'),
       object: 'invoice',
@@ -143,6 +174,7 @@ export class FakeStripe {
       parent: { type: 'subscription_details', subscription_details: { subscription: args.subscription } },
       lines: {
         data: [
+          ...proration,
           {
             id: this.next('il'),
             period: { start: args.periodStart, end: args.periodEnd },

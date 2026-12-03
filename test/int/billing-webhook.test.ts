@@ -180,7 +180,7 @@ describe.skipIf(!reachable)('issue #135: the Stripe webhook', () => {
     const second = fake.invoice({ customer: f.customer, subscription: f.subscription, lookupKey: 'lastten_monthly_12', billingReason: 'subscription_cycle', periodStart: END, periodEnd: END + 31 * DAY })
     await send(fake.event('invoice.paid', second))
     fake.invoicePaymentsByPi.set('pi_b6b', second.id)
-    await send(fake.event('charge.dispute.created', { id: 'dp_b6', object: 'dispute', charge: 'ch_b6b', payment_intent: 'pi_b6b' }))
+    await send(fake.event('charge.dispute.created', { id: 'dp_b6', object: 'dispute', status: 'needs_response', charge: 'ch_b6b', payment_intent: 'pi_b6b' }))
     const g = await grants(f.familyId)
     expect(g.find((x) => x.source_ref === `invoice:${second.id}`)).toMatchObject({ remaining: 0 })
   })
@@ -196,11 +196,62 @@ describe.skipIf(!reachable)('issue #135: the Stripe webhook', () => {
     expect(count).toBe(0)
   })
 
-  it('VT-B11: with billing off the webhook is a 404', async () => {
+  it('VT-B11: switching billing off still grants a paid renewal; with no webhook secret the route is a 404', async () => {
+    // Billing off hides the way to buy; families already subscribed keep paying and keep getting stories.
     process.env.BILLING_ENABLED = 'false'
     const f = await subscribedFamily('b11')
-    const event = fake.event('invoice.paid', fake.invoice({ customer: f.customer, subscription: f.subscription, lookupKey: 'lastten_monthly_12', periodStart: START, periodEnd: END }))
-    expect((await send(event)).status).toBe(404)
-    expect(await grants(f.familyId)).toEqual([])
+    const renewal = fake.event('invoice.paid', fake.invoice({ customer: f.customer, subscription: f.subscription, lookupKey: 'lastten_monthly_12', billingReason: 'subscription_cycle', periodStart: START, periodEnd: END }))
+    expect((await send(renewal)).status).toBe(200)
+    expect((await grants(f.familyId)).map((g) => g.amount)).toEqual([12])
+
+    delete process.env.STRIPE_WEBHOOK_SECRET
+    expect((await send(renewal)).status).toBe(404)
+  })
+
+  it('a missing Stripe key is a 500 (Stripe retries), not a "bad signature"', async () => {
+    setStripeForTests(null)
+    const savedKey = process.env.STRIPE_SECRET_KEY
+    delete process.env.STRIPE_SECRET_KEY
+    try {
+      const res = await send(fake.event('product.created', { id: 'prod_1', object: 'product' }))
+      expect(res.status).toBe(500)
+      expect(await res.text()).toBe('Not configured')
+    } finally {
+      if (savedKey !== undefined) process.env.STRIPE_SECRET_KEY = savedKey
+    }
+  })
+
+  it('a proration line for another plan does not decide what a month grants', async () => {
+    const f = await subscribedFamily('pror')
+    const inv = fake.invoice({ customer: f.customer, subscription: f.subscription, lookupKey: 'lastten_monthly_12', billingReason: 'subscription_cycle', periodStart: START, periodEnd: END, prorationLookupKey: 'lastten_monthly_30' })
+    await send(fake.event('invoice.paid', inv))
+    expect((await grants(f.familyId)).map((g) => g.amount)).toEqual([12])
+  })
+
+  it('a second subscription paid at the same time is cancelled and refunded, never granted', async () => {
+    const f = await subscribedFamily('dup')
+    await send(fake.event('invoice.paid', fake.invoice({ customer: f.customer, subscription: f.subscription, lookupKey: 'lastten_monthly_12', periodStart: START, periodEnd: END })))
+
+    const second = `sub_dup2_${Date.now().toString(36)}`
+    fake.subs.set(second, { id: second, customer: f.customer, status: 'active', lookupKey: 'lastten_monthly_30', periodEnd: END })
+    const inv = fake.invoice({ customer: f.customer, subscription: second, lookupKey: 'lastten_monthly_30', periodStart: START, periodEnd: END })
+    fake.invoicePaymentsByPi.set('pi_dup2', inv.id)
+    const event = fake.event('invoice.paid', inv)
+    expect((await send(event)).status).toBe(200)
+    expect((await send(event)).status).toBe(200) // delivered twice: one refund
+
+    expect(fake.cancelled).toContain(second)
+    expect(fake.refunds.filter((r) => r.payment_intent === 'pi_dup2')).toHaveLength(1)
+    expect((await grants(f.familyId)).map((g) => g.amount)).toEqual([12])
+    expect(await account(f.familyId)).toMatchObject({ subscription_id: f.subscription, plan: 'monthly_12' })
+  })
+
+  it('a dispute that is only an inquiry takes nothing back', async () => {
+    const f = await subscribedFamily('inq')
+    const inv = fake.invoice({ customer: f.customer, subscription: f.subscription, lookupKey: 'lastten_monthly_12', periodStart: START, periodEnd: END })
+    await send(fake.event('invoice.paid', inv))
+    fake.invoicePaymentsByPi.set('pi_inq', inv.id)
+    await send(fake.event('charge.dispute.created', { id: 'dp_inq', object: 'dispute', status: 'warning_needs_response', charge: 'ch_inq', payment_intent: 'pi_inq' }))
+    expect((await grants(f.familyId))[0]).toMatchObject({ remaining: 12 })
   })
 })

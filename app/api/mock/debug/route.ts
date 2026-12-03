@@ -35,6 +35,7 @@ const Patch = z.object({
   quota_used: z.number().int().min(0).optional(),
   /** Issue #128: a number switches balances on for this session; null switches them off. */
   credits: z.number().int().min(0).nullable().optional(),
+  plans_available: z.boolean().optional(),
   generation_enabled: z.boolean().optional(),
   model_calls: z.number().int().min(0).optional(),
 })
@@ -52,6 +53,7 @@ export async function POST(req: Request): Promise<Response> {
     const target = patch.data.reset ? resetState(sid) : state
     if (patch.data.quota_used !== undefined) target.quotaUsed = patch.data.quota_used
     if (patch.data.credits !== undefined) target.credits = patch.data.credits
+    if (patch.data.plans_available !== undefined) target.plansAvailable = patch.data.plans_available
     if (patch.data.generation_enabled !== undefined) {
       target.generationEnabled = patch.data.generation_enabled
     }

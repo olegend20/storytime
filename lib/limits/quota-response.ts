@@ -1,4 +1,5 @@
 import { QuotaResponse } from '@/lib/schemas/api'
+import { billingEnabled } from '@/lib/billing/config'
 import { creditBalance, creditsApplyTo } from './credits'
 import { generationAvailable } from './guard'
 import { quotaStatus } from './quota'
@@ -24,5 +25,6 @@ export async function quotaResponseFor(family: { id: string; timezone: string })
     resets_at: quota.resetsAt,
     generation_enabled: availability.enabled,
     ...(balance === null ? {} : { credits: { balance } }),
+    ...(balance !== null && billingEnabled() ? { plans_available: true as const } : {}),
   })
 }

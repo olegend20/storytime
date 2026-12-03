@@ -254,7 +254,7 @@ describe.runIf(reachable)('issue #128: a balance of stories', () => {
     if (pre.ok) return
     expect(pre.status).toBe(402)
     expect(pre.error.code).toBe('out_of_stories')
-    expect(pre.error.message).toBe("You've used all your stories. Choose a plan to keep the stories coming.")
+    expect(pre.error.message).toBe("You've used your free stories. More are coming soon.")
 
     // And the page is told the balance, so it can disable the button without asking to start.
     const shown = await quotaResponseFor({ id: family.familyId, timezone: family.timezone })

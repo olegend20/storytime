@@ -1,6 +1,7 @@
 import { BRAND } from '@/lib/brand'
 import { EMAIL_COLORS, EMAIL_SITE, MOONS, MOONS_PATH, MOONS_WIDTH, escapeHtml } from '@/lib/email/layout'
-import { EMAIL } from '@/lib/landing/copy'
+import { EMAIL, inviteChips, promisesFor } from '@/lib/landing/copy'
+import { billingEnabled } from '@/lib/billing/config'
 
 /**
  * The "your place is ready" email, redesigned (owner request 2026-11-13).
@@ -57,7 +58,7 @@ export function renderInviteEmail(href: string): string {
 <p style="margin:0 0 4px;font-family:${SERIF};font-size:17px;line-height:1.3;color:${c.fg};">${e(p.title)}</p>
 <p style="margin:0;font-family:${SANS};font-size:13.5px;line-height:1.5;color:${c.soft};">${e(p.body)}</p>
 </td></tr></table></td>`
-  const ps = m.promises
+  const ps = promisesFor(billingEnabled(), m.promises)
   const promises = [0, 2]
     .map((i) => `<tr>${promise(ps[i]!)}${ps[i + 1] ? promise(ps[i + 1]!) : ''}</tr>`)
     .join('\n')
@@ -102,7 +103,7 @@ ${title(m.headline, 38, c.accentFg, c.moon, 'h1')}
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="btn"><tr><td align="center" bgcolor="${c.moon}" style="border-radius:999px;background:${c.moon};">
 <a href="${e(href)}" target="_blank" style="display:inline-block;padding:18px 40px;font-family:${SANS};font-size:17px;line-height:1.2;font-weight:700;color:${c.night};text-decoration:none;border-radius:999px;">${e(m.button)}&nbsp;&rarr;</a>
 </td></tr></table>
-<p style="margin:18px 0 0;font-family:${SANS};font-size:13px;line-height:1.5;letter-spacing:0.02em;color:${c.moon};">${e(m.chips)}</p>
+<p style="margin:18px 0 0;font-family:${SANS};font-size:13px;line-height:1.5;letter-spacing:0.02em;color:${c.moon};">${e(inviteChips(billingEnabled()))}</p>
 <p style="margin:10px 0 0;font-family:${SANS};font-size:13.5px;line-height:1.55;color:${c.nightMuted};">${e(m.note)}</p>
 </td></tr>
 
@@ -177,7 +178,7 @@ export function inviteText(href: string): string {
     `${m.button}:`,
     href,
     '',
-    m.chips,
+    inviteChips(billingEnabled()),
     m.note,
     '',
     `${EMAIL.how.title.join('')}`,

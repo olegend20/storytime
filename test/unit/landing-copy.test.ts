@@ -1,9 +1,17 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { allLandingCopy, KINDLE, PROMISES, QUESTIONS, type PromiseFeature } from '@/lib/landing/copy'
+import {
+  allLandingCopy,
+  heroNote,
+  KINDLE,
+  PROMISES,
+  promisesFor,
+  QUESTIONS,
+  questionsFor,
+  type PromiseFeature,
+} from '@/lib/landing/copy'
 import { ChildInput } from '@/lib/schemas/child'
-import { billingEnabled } from '@/lib/billing/config'
 
 /**
  * VT-R3 (issue #17): what lastten.org is allowed to say.
@@ -47,18 +55,18 @@ describe('landing copy', () => {
 
   /** Where each promise is kept. A promise with no evidence here cannot be added to the page. */
   const EVIDENCE: Record<PromiseFeature, () => boolean> = {
-    // Issue #135: payment code exists, behind BILLING_ENABLED, which is off unless set. While
-    // it is off nothing can be bought, so "free for families" is still true. The go-live
-    // change (issue #137) removes this promise in the same PR that switches billing on.
-    'no-payment': () => {
-      const saved = process.env.BILLING_ENABLED
-      delete process.env.BILLING_ENABLED
-      try {
-        return !billingEnabled()
-      } finally {
-        if (saved !== undefined) process.env.BILLING_ENABLED = saved
-      }
-    },
+    // Issue #135: payment code exists, behind BILLING_ENABLED. The promise is kept by never
+    // being shown while plans are on sale: with `paid` the page and the invite email swap it
+    // (and the hero note and the "Is it really free?" answer) for the paid wording, and every
+    // place that shows them goes through those helpers. `free-copy-follows-billing` below
+    // renders the page both ways.
+    'no-payment': () =>
+      promisesFor(true, PROMISES).every((p) => !/free for families/i.test(p.title)) &&
+      !/free for families/i.test(heroNote(true)) &&
+      questionsFor(true).every((x) => !/really free/i.test(x.q)) &&
+      !/PROMISES\.map|HERO\.note|QUESTIONS\.map/.test(readFileSync('components/landing/Landing.tsx', 'utf8')) &&
+      /promisesFor\(billingEnabled\(\)/.test(readFileSync('lib/email/invite-layout.ts', 'utf8')) &&
+      !/m\.chips/.test(readFileSync('lib/email/invite-layout.ts', 'utf8')),
     // The story contract is text: no image, audio or video field.
     'text-only': () => !/image_url|audio_url|video/i.test(readFileSync('lib/schemas/story.ts', 'utf8')),
     // Rule 7: the child shape has no surname, birthdate, photo or location.

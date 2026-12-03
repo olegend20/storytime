@@ -49,3 +49,14 @@ describe('config/billing.json', () => {
     expect(addMonths(new Date('2026-12-15T00:00:00Z'), 1).toISOString()).toBe('2027-01-15T00:00:00.000Z')
   })
 })
+
+describe('issue #135: the empty-balance wording', () => {
+  it('the page and the server say the same words once plans are on sale', async () => {
+    const { OUT_OF_STORIES_PLANS_NOTE, OUT_OF_STORIES_NOTE } = await import('@/components/newstory/QuotaIndicator')
+    const { OUT_OF_STORIES_WITH_PLANS, LIMIT_MESSAGES } = await import('@/lib/limits/messages')
+    expect(OUT_OF_STORIES_PLANS_NOTE).toBe(OUT_OF_STORIES_WITH_PLANS)
+    // With nothing on sale, the family is not told to choose a plan.
+    expect(OUT_OF_STORIES_NOTE).toBe(LIMIT_MESSAGES.out_of_stories)
+    expect(LIMIT_MESSAGES.out_of_stories).not.toMatch(/plan/i)
+  })
+})

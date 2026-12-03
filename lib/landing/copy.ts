@@ -9,6 +9,7 @@
  * separate and the page only says them when it is true.
  */
 import { BRAND } from '@/lib/brand'
+import billing from '@/config/billing.json'
 
 export const HERO = {
   eyebrow: BRAND.project,
@@ -287,9 +288,54 @@ export const EMAIL = {
   },
 } as const
 
+/**
+ * Issue #135: the lines that say the product is free, as they read once billing is on
+ * (`BILLING_ENABLED`). The page and the invite email choose between the two with `paid`, so
+ * "Free for families" can never be shown while plans are on sale. Prices come from
+ * `config/billing.json`; this file is read in the browser too, so it reads the JSON directly.
+ */
+const PLAN_PRICES = Object.values(billing.plans)
+  .map((p) => ({ stories: p.stories, usd: p.usd }))
+  .sort((a, b) => a.usd - b.usd)
+const FROM_USD = PLAN_PRICES[0]?.usd ?? 0
+
+export const PAID = {
+  note: 'Three stories free to try · Text-only stories · No adverts',
+  promise: { title: 'Three stories free to try', body: `Then from $${FROM_USD} a month. Rereading is always free.` },
+  question: {
+    q: 'What does it cost?',
+    a:
+      'Your first three stories are free. After that, a plan is ' +
+      PLAN_PRICES.map((p) => `$${p.usd} a month for ${p.stories} stories`).join(' or ') +
+      '. Rereading the stories in your library is always free.',
+  },
+  chips: 'Three stories free · No password · No adverts',
+} as const
+
+/** The free-for-families lines, or what they say once plans are on sale. */
+export function heroNote(paid: boolean): string {
+  return paid ? PAID.note : HERO.note
+}
+
+export function promisesFor<T extends { title: string; body: string; feature: PromiseFeature }>(
+  paid: boolean,
+  list: ReadonlyArray<T>,
+): T[] {
+  return list.map((p) => (paid && p.feature === 'no-payment' ? { ...p, ...PAID.promise } : p))
+}
+
+export function questionsFor(paid: boolean): ReadonlyArray<{ q: string; a: string }> {
+  return QUESTIONS.map((x) => (paid && x.q === 'Is it really free?' ? PAID.question : x))
+}
+
+export function inviteChips(paid: boolean): string {
+  return paid ? PAID.chips : EMAIL.invite.chips
+}
+
 /** Every sentence a visitor can read, for the copy rules test. */
 export function allLandingCopy(): string[] {
   return [
+    PAID.note, PAID.promise.title, PAID.promise.body, PAID.question.q, PAID.question.a, PAID.chips,
     COMING_SOON.eyebrow, COMING_SOON.headline.join(''), COMING_SOON.lead, COMING_SOON.joinLabel,
     COMING_SOON.joinButton, COMING_SOON.joining, COMING_SOON.note, COMING_SOON.privacy,
     COMING_SOON.joinedTitle, COMING_SOON.joinedBody, COMING_SOON.joinError, COMING_SOON.badEmail,

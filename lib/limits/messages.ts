@@ -10,9 +10,15 @@
 export const LIMIT_MESSAGES = {
   quota_exceeded:
     "That's all three stories for today. New ones unlock at midnight — see you tomorrow night.",
-  out_of_stories: "You've used all your stories. Choose a plan to keep the stories coming.",
+  out_of_stories: "You've used your free stories. More are coming soon.",
   service_paused: 'Story time is paused just now. Please try again a little later.',
   budget_exceeded: 'Story time is paused for today. New stories will be ready tomorrow.',
 } as const
 
 export type LimitCode = keyof typeof LIMIT_MESSAGES
+
+/**
+ * Issue #135: `out_of_stories` once plans are on sale (BILLING_ENABLED). Until then the
+ * family is told more are coming, since there is nothing it could buy.
+ */
+export const OUT_OF_STORIES_WITH_PLANS = "You've used all your stories. Choose a plan to keep the stories coming."

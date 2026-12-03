@@ -66,7 +66,7 @@ describe('issue #128: the contract additions', () => {
   })
 
   it('the wording is the owner\'s, the same in both places it is kept', () => {
-    expect(parentMessage('out_of_stories')).toBe("You've used all your stories. Choose a plan to keep the stories coming.")
+    expect(parentMessage('out_of_stories')).toBe("You've used your free stories. More are coming soon.")
     expect(LIMIT_MESSAGES.out_of_stories).toBe(parentMessage('out_of_stories'))
     // The form's own note is a copy the browser can load; it may not drift from the file.
     expect(OUT_OF_STORIES_NOTE).toBe(parentMessage('out_of_stories'))

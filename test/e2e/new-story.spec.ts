@@ -202,8 +202,15 @@ test('a balance of stories counts down, and at zero the button is disabled with 
   await creatorReady(page)
   await expect(page.getByText('No stories left', { exact: true }).first()).toBeVisible()
   await expect(page.getByRole('button', { name: MAKE_BOOK })).toBeDisabled()
+  await expect(page.getByText("You've used your free stories. More are coming soon.").first()).toBeVisible()
+  // Issue #135: with nothing on sale there is no link to plans.
+  await expect(page.getByTestId('see-plans')).toHaveCount(0)
+
+  // VT-B14 (issue #135): once plans are on sale, the way to more stories.
+  await patchMock(page, { plans_available: true })
+  await page.reload()
+  await creatorReady(page)
   await expect(page.getByText("You've used all your stories. Choose a plan to keep the stories coming.").first()).toBeVisible()
-  // VT-B14 (issue #135): the way to more stories.
   await expect(page.getByTestId('see-plans')).toHaveAttribute('href', '/plans')
   // Not a daily limit: no time is promised.
   await expect(page.getByText(/unlocks at/i)).toHaveCount(0)

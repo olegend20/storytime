@@ -1,4 +1,3 @@
-import { billingEnabled } from '@/lib/billing/config'
 import { stripe, webhookSecret } from '@/lib/billing/stripe'
 import { handleStripeEvent } from '@/lib/billing/webhook'
 
@@ -8,11 +7,25 @@ import { handleStripeEvent } from '@/lib/billing/webhook'
  *
  * A handler that throws answers 500, so Stripe delivers the event again later. Every handler
  * is safe to repeat (lib/billing/webhook.ts).
+ *
+ * Not behind BILLING_ENABLED: that switch hides the way to buy, but a family already
+ * subscribed keeps being charged, and its paid months must still be granted. The route is
+ * live whenever Stripe is configured (STRIPE_WEBHOOK_SECRET set); otherwise 404.
  */
 export const dynamic = 'force-dynamic'
 
 export async function POST(request: Request) {
-  if (!billingEnabled()) return new Response('Not found', { status: 404 })
+  if (!process.env.STRIPE_WEBHOOK_SECRET?.trim()) return new Response('Not found', { status: 404 })
+
+  let client, secret
+  try {
+    client = stripe()
+    secret = webhookSecret()
+  } catch (err) {
+    // A missing key is a deployment problem, not a forged request: say so, and let Stripe retry.
+    console.error('[billing] webhook is not configured:', err instanceof Error ? err.message : err)
+    return new Response('Not configured', { status: 500 })
+  }
 
   const signature = request.headers.get('stripe-signature')
   if (!signature) return new Response('Missing signature', { status: 400 })
@@ -20,7 +33,7 @@ export async function POST(request: Request) {
 
   let event
   try {
-    event = await stripe().webhooks.constructEventAsync(body, signature, webhookSecret())
+    event = await client.webhooks.constructEventAsync(body, signature, secret)
   } catch {
     return new Response('Bad signature', { status: 400 })
   }

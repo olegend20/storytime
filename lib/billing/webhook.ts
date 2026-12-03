@@ -1,7 +1,7 @@
 import type Stripe from 'stripe'
 import { grantCredits } from '@/lib/limits/credits'
 import { supabaseService } from '@/lib/supabase/service'
-import { billingAccountByCustomer, syncSubscription } from './accounts'
+import { billingAccountByCustomer, hasLivePlan, syncSubscription } from './accounts'
 import { addMonths, planByLookupKey, ROLLOVER_MONTHS } from './config'
 import { idOf, stripe } from './stripe'
 
@@ -33,13 +33,27 @@ async function onInvoicePaid(invoice: Stripe.Invoice): Promise<WebhookOutcome> {
   // The status and period first, so the plans page is right even if the grant is skipped.
   await syncSubscription(subscriptionId)
 
+  // A family has one plan. Two checkouts paid at once (two tabs) make two subscriptions; the
+  // one the family's row does not hold is cancelled and this payment refunded, not granted.
+  const after = await billingAccountByCustomer(customerId!)
+  if (after?.subscription_id && after.subscription_id !== subscriptionId && hasLivePlan(after)) {
+    await stripe().subscriptions.cancel(subscriptionId, { prorate: false, invoice_now: false })
+    const payments = await stripe().invoicePayments.list({ invoice: invoice.id!, limit: 1 })
+    const pi = idOf(payments.data[0]?.payment?.payment_intent as string | { id: string } | undefined)
+    if (pi) await stripe().refunds.create({ payment_intent: pi }, { idempotencyKey: `dup-refund:${invoice.id}` })
+    return { handled: true, what: 'second subscription: cancelled and refunded' }
+  }
+
   if (!invoice.billing_reason || !MONTH_REASONS.has(invoice.billing_reason)) {
     return { handled: true, what: `invoice ${invoice.billing_reason ?? 'unknown'}: no grant` }
   }
 
   // The plan this invoice paid for, from its own line: the subscription may already have been
   // switched to another plan for next month.
-  const line = invoice.lines.data.find((l) => l.pricing?.price_details?.price)
+  // Not a proration line: a plan change can put a credit for the OLD plan first.
+  const line = invoice.lines.data.find(
+    (l) => l.pricing?.price_details?.price && !l.parent?.subscription_item_details?.proration,
+  )
   const priceRef = line?.pricing?.price_details?.price
   if (!line || !priceRef) return { handled: true, what: 'invoice with no price line: no grant' }
   const price = typeof priceRef === 'string' ? await stripe().prices.retrieve(priceRef) : priceRef
@@ -104,8 +118,12 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<WebhookOut
       return takeBack(idOf(charge.payment_intent))
     }
 
-    case 'charge.dispute.created':
-      return takeBack(idOf(event.data.object.payment_intent))
+    case 'charge.dispute.created': {
+      const dispute = event.data.object
+      // An inquiry or early warning may never become a chargeback; only a real one takes back.
+      if (dispute.status.startsWith('warning_')) return { handled: true, what: 'inquiry: nothing taken back' }
+      return takeBack(idOf(dispute.payment_intent))
+    }
 
     default:
       return { handled: false, why: 'ignored_event' }

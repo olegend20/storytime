@@ -3,7 +3,20 @@ import { ArrowRight, Check, ChevronDown } from '@/components/Icons'
 import { Phase } from '@/components/Phase'
 import { BRAND } from '@/lib/brand'
 import { LandingFooter, LandingHeader } from './Chrome'
-import { BELIEFS, CLOSING, COMING_SOON, HERO, HOW, KINDLE, MISSION, PROMISES, QUESTIONS, SAMPLE } from '@/lib/landing/copy'
+import {
+  BELIEFS,
+  CLOSING,
+  COMING_SOON,
+  HERO,
+  heroNote,
+  HOW,
+  KINDLE,
+  MISSION,
+  PROMISES,
+  promisesFor,
+  questionsFor,
+  SAMPLE,
+} from '@/lib/landing/copy'
 
 /**
  * lastten.org (issue #17): the mission in one screen, and one thing to do about it.
@@ -18,6 +31,7 @@ export function Landing({
   justDeleted,
   kindle,
   waitlist = false,
+  paid = false,
 }: {
   justDeleted: boolean
   /** This server can send to a Kindle, so the page may say so. */
@@ -27,6 +41,8 @@ export function Landing({
    * join the waitlist on the coming-soon page instead of opening the creator.
    */
   waitlist?: boolean
+  /** Issue #135: plans are on sale (BILLING_ENABLED), so the page must not say it is free. */
+  paid?: boolean
 }) {
   const start = waitlist ? '/#join' : '/new'
   const cta = waitlist ? COMING_SOON.joinButton : HERO.cta
@@ -56,7 +72,7 @@ export function Landing({
               {HERO.secondary}
             </a>
           </div>
-          <p className="st-note">{HERO.note}</p>
+          <p className="st-note">{heroNote(paid)}</p>
           <figure className="lt-moons">
             <div
               className="lt-moons-row"
@@ -150,7 +166,7 @@ export function Landing({
               Quiet, honest, and on your side.
             </h2>
             <ul className="lt-promises">
-              {PROMISES.map((p) => (
+              {promisesFor(paid, PROMISES).map((p) => (
                 <li key={p.title}>
                   <span className="lt-tick" aria-hidden>
                     <Check width={13} height={13} />
@@ -174,7 +190,7 @@ export function Landing({
             The questions parents ask first.
           </h2>
           <div className="lt-qs">
-            {QUESTIONS.map((item, i) => (
+            {questionsFor(paid).map((item, i) => (
               <details key={item.q} className="lt-q" open={i === 0}>
                 <summary>
                   <h3>{item.q}</h3>

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type Stripe from 'stripe'
+import { createHash } from 'node:crypto'
 import { supabaseService } from '@/lib/supabase/service'
 import { planByLookupKey, type PlanKey } from './config'
 import { idOf, stripe } from './stripe'
@@ -69,7 +70,8 @@ export async function ensureCustomer(args: { familyId: string; email: string | n
 
   const customer = await stripe().customers.create(
     { ...(args.email ? { email: args.email } : {}), metadata: { family_id: args.familyId } },
-    { idempotencyKey: `customer:${args.familyId}` },
+    // Covers the email too: Stripe refuses a key reused with different parameters.
+    { idempotencyKey: `customer:${args.familyId}:${createHash('sha256').update(args.email ?? '').digest('hex').slice(0, 16)}` },
   )
   const { error } = await db()
     .from('billing_accounts')

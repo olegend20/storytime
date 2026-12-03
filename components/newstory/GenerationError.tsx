@@ -2,7 +2,7 @@
 
 import type { ErrorBody } from '@/lib/schemas'
 import { FREE_RETRY_NOTE, needsFreeRetryNote } from '@/lib/client/generate'
-import { resetTimeLabel } from './QuotaIndicator'
+import { OUT_OF_STORIES_PLANS_NOTE, resetTimeLabel } from './QuotaIndicator'
 
 /**
  * Every failure a parent can see, in one place (F10: "friendly error states").
@@ -40,7 +40,7 @@ export function GenerationError({
       {/* Verbatim, from the server. */}
       <p className="mt-0 mb-0">{error.message}</p>
 
-      {error.code === 'out_of_stories' && (
+      {error.code === 'out_of_stories' && error.message === OUT_OF_STORIES_PLANS_NOTE && (
         <p className="mt-2 mb-0 text-sm">
           {/* Issue #135: the way to more stories. */}
           <a href="/plans">See plans</a>
