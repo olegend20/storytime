@@ -49,6 +49,11 @@ describe('pr-review workflow', () => {
     expect(workflow).toMatch(/review:\n\s+name: review\n\s+if: >-\n\s+github\.event\.action != 'labeled'/)
   })
 
+  it('the reviewer accepts runs started by the owner\'s coding agent, and no other bot', () => {
+    const lines = workflow.match(/^\s+allowed_bots:.*$/gm) ?? []
+    expect(lines.map((l) => l.trim())).toEqual(['allowed_bots: usehoplite'])
+  })
+
   it('the PR code is checked out beside the workspace, not into it', () => {
     expect(workflow).toContain('ref: refs/pull/${{ env.PR }}/head')
     expect(workflow).toContain('path: pr-head')

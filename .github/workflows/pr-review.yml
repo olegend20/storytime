@@ -90,6 +90,11 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          # The owner's coding agent (the Hoplite GitHub App) starts reviews by hand while the
+          # pull_request_target runs fail to start; the action refuses bot actors unless named.
+          # Only this bot, never '*': the verdict job still decides, and owner-only PRs still
+          # need the owner's own approval note (DECISIONS #268).
+          allowed_bots: usehoplite
           use_sticky_comment: true
           prompt: |
             REPO: ${{ github.repository }}
