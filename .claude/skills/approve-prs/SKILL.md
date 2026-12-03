@@ -42,19 +42,26 @@ gh pr comment <N> --body "Approved on the owner's behalf by the owner-approver a
 <SUMMARY>
 
 Checked: <CHECKED, as a short list>
-Manual steps after merge: <MANUAL STEPS>"
+Manual steps after merge: <MANUAL STEPS>
+
+<!-- owner-approved-sha: <HEAD> -->"
 gh label create owner-approved --force --color 0E8A16 --description "The owner released this PR"
 gh pr edit <N> --add-label owner-approved
 ```
 
-Then, **only for a PR into `main`**, start the decision by hand, because the automatic `labeled`
-trigger may not run: `gh workflow run pr-review.yml -f pr=<N>`. `pr-decide.ts` accepts the label on
-a run started by hand when the owner's account added it after the newest commit (issue #141), and
-turns on auto-merge. Check with `gh pr view <N> --json autoMergeRequest,mergeStateStatus` a few
-minutes later. A stacked PR (base not `main`) has no required checks and merges with
-`gh pr merge <N> --squash` once its base PR has merged and it has been retargeted to `main` —
-GitHub retargets it automatically when the base branch is deleted; then repeat steps 2-4 for it
-against `main`.
+Before labelling, check the PR's head is still the `HEAD` the agent reviewed
+(`gh pr view <N> --json headRefOid`); if a commit came in meanwhile, start again from step 2.
+
+Then, **for a PR into `main`**, start the decision by hand, because the automatic `labeled`
+trigger may not run: `gh workflow run pr-review.yml -f pr=<N>`. `pr-decide.ts` releases a
+hand-started run when the PR's head is exactly the commit in the owner's account's newest
+`owner-approved-sha` note, reports `agent review / verdict` on that commit, and turns on
+auto-merge (issue #141). Check `gh pr view <N> --json autoMergeRequest,mergeStateStatus` a few
+minutes later.
+
+**A stacked PR** (base is another PR's branch) is not released while its base is open. When the
+base merges, GitHub retargets it to `main`; run this skill again for it then (a fresh verdict,
+against `main`), and the same hand-started run releases it.
 
 **changes**: do not label. Post the CHANGES as a PR comment. If this session can fix them (it wrote
 the PR, or the owner asked it to), fix, push, and run this skill again: a new commit needs a new

@@ -38,9 +38,11 @@ env:
 # non-draft PRs; the reviewer skips Dependabot; a `labeled` event only when the label is
 # the owner's release, and then only the verdict job runs.
 #
-# `workflow_dispatch` exists for VT-AR3 and for re-reviewing by hand; its check run
-# attaches to the dispatched ref, not the PR, so to clear a failed required check on a PR
-# use "Re-run failed jobs" on that PR's own run.
+# `workflow_dispatch` exists for VT-AR3 and for re-reviewing by hand. Its own check run
+# attaches to the dispatched ref, not the PR, so the verdict job also reports
+# `agent review / verdict` as a commit status on the PR's head commit (issue #141): that is
+# what clears the PR's required check, and what /approve-prs relies on while the
+# `pull_request_target` runs fail to start.
 
 jobs:
   review:
@@ -124,6 +126,7 @@ jobs:
     permissions:
       contents: write # enable auto-merge
       pull-requests: write # reviews and labels
+      statuses: write # a hand-started run reports the verdict on the PR's head commit (#141)
     steps:
       - uses: actions/checkout@v4 # the base branch: the decision script comes from main
       - uses: pnpm/action-setup@v4

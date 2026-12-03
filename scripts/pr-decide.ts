@@ -21,6 +21,8 @@ export interface ReviewerOutput {
 }
 
 export const OWNER_APPROVED = 'owner-approved'
+/** The required check this workflow's verdict job reports (branch protection names it). */
+export const VERDICT_CHECK = 'agent review / verdict'
 export const NEEDS_OWNER = 'needs-owner'
 
 /** The reviewer bot asks the author to fix things this many times, then the owner decides. */
@@ -262,11 +264,14 @@ function main(): void {
   ]).split('\n').filter(Boolean).length
   const labels = gh(['pr', 'view', pr, '--repo', repo, '--json', 'labels', '-q', '.labels[].name']).split('\n').filter(Boolean)
   const action = env.EVENT_ACTION ?? 'dispatch'
+  if (!env.REPO_OWNER) throw new Error('REPO_OWNER is not set: an owner approval cannot be checked')
+  const headSha = gh(['pr', 'view', pr, '--repo', repo, '--json', 'headRefOid', '-q', '.headRefOid']).trim()
   const ownerApprovalStanding =
     action === 'dispatch' && labels.includes(OWNER_APPROVED)
       ? approvalStands(
-          JSON.parse(gh(['api', `repos/${repo}/issues/${pr}/timeline`, '--paginate', '--slurp']) || '[]') as TimelineEvent[][],
-          env.REPO_OWNER!,
+          JSON.parse(gh(['pr', 'view', pr, '--repo', repo, '--json', 'comments', '-q', '.comments']) || '[]') as PrComment[],
+          headSha,
+          env.REPO_OWNER,
         )
       : false
 
@@ -298,36 +303,47 @@ function main(): void {
     try { gh(['pr', 'merge', pr, '--repo', repo, '--disable-auto']) } catch { /* not enabled */ }
   }
 
+  // Issue #141: a hand-started run's own check lands on the dispatched ref, not the PR, so the
+  // PR's required check is reported as a commit status on the PR's head commit, same name.
+  if (action === 'dispatch') {
+    gh([
+      'api', `repos/${repo}/statuses/${headSha}`, '-X', 'POST',
+      '-f', `state=${decision.pass ? 'success' : 'failure'}`,
+      '-f', `context=${VERDICT_CHECK}`,
+      '-f', `description=${decision.reason.slice(0, 120)}`,
+    ])
+  }
+
   const line = `${decision.pass ? '✅' : '⛔'} ${decision.reason}`
   console.log(line)
   if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `${line}\n`)
   process.exitCode = decision.pass ? 0 : 1
 }
 
-export interface TimelineEvent {
-  event?: string
-  created_at?: string
-  /** `committed` events carry the commit time here instead. */
-  committer?: { date?: string }
-  actor?: { login?: string } | null
-  label?: { name?: string }
+/** The marker /approve-prs writes in its PR comment: the exact commit that was approved. */
+export const APPROVED_SHA_MARKER = /<!--\s*owner-approved-sha:\s*([0-9a-f]{40})\s*-->/
+
+export interface PrComment {
+  author?: { login?: string } | null
+  body?: string
+  createdAt?: string
 }
 
 /**
- * Issue #141: the newest `owner-approved` label event on the PR was the owner adding it, and no
- * commit is newer than it. A label someone else added, or one the owner removed again, or any
- * commit pushed after it, means the approval does not stand.
+ * Issue #141: an owner approval stands on a hand-started run only when the owner's account
+ * recorded the exact commit it approved, and that commit is still the PR's head. A commit
+ * pushed afterwards (whatever date it claims) or a force-push changes the head, so the
+ * approval no longer stands. Dates are not used: a commit's date is whatever its author set.
  */
-export function approvalStands(pages: readonly (readonly TimelineEvent[])[], repoOwner: string): boolean {
-  const events = pages.flat()
-  const at = (e: TimelineEvent) => Date.parse(e.created_at ?? e.committer?.date ?? '') || 0
-  const labelEvents = events.filter(
-    (e) => (e.event === 'labeled' || e.event === 'unlabeled') && e.label?.name === OWNER_APPROVED,
+export function approvalStands(comments: readonly PrComment[], headSha: string, repoOwner: string): boolean {
+  if (!repoOwner || !/^[0-9a-f]{40}$/.test(headSha)) return false
+  const owned = comments.filter((c) => c.author?.login === repoOwner && APPROVED_SHA_MARKER.test(c.body ?? ''))
+  const latest = owned.reduce<PrComment | null>(
+    (a, c) => (!a || Date.parse(c.createdAt ?? '') >= Date.parse(a.createdAt ?? '') ? c : a),
+    null,
   )
-  const last = labelEvents.reduce<TimelineEvent | null>((a, e) => (!a || at(e) >= at(a) ? e : a), null)
-  if (!last || last.event !== 'labeled' || last.actor?.login !== repoOwner) return false
-  const newestCommit = Math.max(0, ...events.filter((e) => e.event === 'committed').map(at))
-  return at(last) > newestCommit
+  const sha = latest?.body?.match(APPROVED_SHA_MARKER)?.[1]
+  return sha === headSha
 }
 
 if (process.argv[1]?.endsWith('pr-decide.ts')) main()
