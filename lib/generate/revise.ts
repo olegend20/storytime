@@ -45,6 +45,12 @@ export interface ReviseOptions {
    * 12k budget before writing an edit (bench, 2026-11-04); effort is the docs' lever for it.
    */
   effort?: 'low' | 'medium' | 'high'
+  /**
+   * 'off' asks the model not to think (issue #149). GLM ignores `effort` and thinks without
+   * a limit; one GLM revision in ten spent all of REVISE_MAX_TOKENS thinking and returned no
+   * edit. Unset keeps each model's default.
+   */
+  thinking?: 'off'
   sink?: GenerationLogSink
   /** The call is cut off here (and not retried past it), so the rewrite keeps its own time. */
   deadlineAt?: number
@@ -230,6 +236,7 @@ export async function reviseStory(
     messages: [{ role: 'user', content: reviseUserMessage(story, result, request, pack) }],
     maxTokens: REVISE_MAX_TOKENS,
     effort: opts.effort ?? REVISE_EFFORT,
+    ...(opts.thinking ? { thinking: opts.thinking } : {}),
     timeoutMs: 180_000,
     ...(opts.deadlineAt !== undefined ? { deadlineAt: opts.deadlineAt, minRetryMs: REVISE_MIN_CALL_MS } : {}),
     familyId: opts.familyId ?? null,

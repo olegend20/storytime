@@ -22,6 +22,8 @@ import type { StoryOutput } from '@/lib/schemas'
  *   --set=PATH         a review-bench set (eval/review-bench/set-*.json)
  *   --split=train|test only that half of the golden set
  *   --model=ID         the revising model (default: the writer role)
+ *   --thinking=off     ask the revising model not to think (issue #149: GLM's revisions ran out
+ *                      of tokens thinking)
  *   --label=NAME       a short name for the result file
  */
 
@@ -90,6 +92,7 @@ async function main(): Promise<void> {
               last = await reviseStory(s, result, item.request, item.fact_pack, {
                 ...(model ? { model } : {}),
                 ...(value('effort') ? { effort: value('effort') as 'low' | 'medium' | 'high' } : {}),
+                ...(value('thinking') === 'off' ? { thinking: 'off' as const } : {}),
                 sink,
               })
               rejected += last.rejected

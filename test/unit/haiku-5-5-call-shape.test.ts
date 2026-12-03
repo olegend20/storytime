@@ -100,3 +100,16 @@ describe('Claude Haiku 5.5 request shape', () => {
     expect(modelForRole('helper')).toBe('claude-haiku-4-5-20251001')
   })
 })
+
+describe('GLM 5.3 Flash: thinking off (issue #149)', () => {
+  it('"off" sends the effort that switches its thinking off; without "off" nothing is sent, and an effort alone is still dropped', async () => {
+    process.env.LIVE_API = '1'
+    await call('glm-5.3-flash', { thinking: 'off' })
+    await call('glm-5.3-flash')
+    await call('glm-5.3-flash', { effort: 'medium' })
+    expect(captured.params[0]).toMatchObject({ output_config: { effort: 'low' } })
+    expect(captured.params[0]).not.toHaveProperty('thinking')
+    expect(captured.params[1]).not.toHaveProperty('output_config')
+    expect(captured.params[2]).not.toHaveProperty('output_config')
+  })
+})
