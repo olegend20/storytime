@@ -52,6 +52,7 @@ import { salvageTrueFacts } from './normalize'
 import { STORY_OUTPUT_FORMAT } from './output-schema'
 import { StoryStreamParser } from './story-stream'
 import { REVISE_MIN_CALL_MS, reviseInRounds, reviseStory } from './revise'
+import { report } from './rescue'
 import { SseChannel } from './sse'
 import { resolveGuard, resolveQuota, type GenerationDeps, type QuotaState } from './deps'
 
@@ -869,18 +870,26 @@ export async function runGeneration(
       // A mend is two or three helper calls (the edit, the reviews again). Near the request
       // deadline it is skipped: the cut below is free, and a function the platform kills
       // sends the parent nothing.
-      if (deps.deadlineMs !== undefined && deps.deadlineMs - Date.now() < MEND_MIN_MS) return false
+      if (deps.deadlineMs !== undefined && deps.deadlineMs - Date.now() < MEND_MIN_MS) {
+        report(deps.onRescue, { step: 'mend_skipped', attempt, why: 'deadline' })
+        return false
+      }
       const violations = gate.result.hard_violations
       const result = await mendStory(story, violations, {
         familyId: prepared.familyId,
         storyId: prepared.storyId,
         ...(sink ? { sink } : {}),
       })
-      if (result.edits === 0) return false
+      const rules = [...new Set(violations.map((v) => v.rule))]
+      if (result.edits === 0) {
+        report(deps.onRescue, { step: 'mend', attempt, rules, edits: 0, fixed: false })
+        return false
+      }
       for (const v of violations) mended.rules.add(v.rule)
       mended.edits += result.edits
       story = result.story
       gate = await regate(attempt, request)
+      report(deps.onRescue, { step: 'mend', attempt, rules, edits: result.edits, fixed: !gate.needsRewrite })
       return true
     }
 
@@ -918,6 +927,7 @@ export async function runGeneration(
             return regate(1, request)
           },
           canStart: () => deps.deadlineMs === undefined || deps.deadlineMs - Date.now() >= REVISE_MIN_MS,
+          onRound: (round) => report(deps.onRescue, { step: 'revise', ...round }),
         })
         if (revised.passed) {
           // Not counted in quality.mended: that is the hard-rule ladder's record (#32).
@@ -929,13 +939,17 @@ export async function runGeneration(
       } catch (err) {
         // The revision is an optimisation: any failure leaves the rewrite path as it was.
         ;({ story, gate } = before)
+        report(deps.onRescue, { step: 'revise_error', message: (err as Error).message.slice(0, 300) })
         console.warn(`[generate] the in-place revision failed - rewriting instead: ${(err as Error).message}`)
       }
+    } else if (gate.needsRewrite && retriedShorter) {
+      report(deps.onRescue, { step: 'revise_skipped', why: 'shorter_retry' })
     }
 
     // ---- at most one rewrite (F6 AC: two full writing calls; a dropped first write retried
     // under #52 can make it three calls, the cut one billed only for what it streamed) ----
     if (gate.needsRewrite) {
+      report(deps.onRescue, { step: 'rewrite', reasons: gate.result.rewrite_reasons })
       const rewriteRequest: GenerationRequest = {
         ...request,
         rewrite_reasons: gate.result.rewrite_reasons,

@@ -58,6 +58,7 @@ export interface PipelineStoryResult {
 
 export type { AfterStreaming } from '@/lib/generate/after-streaming'
 import type { AfterStreaming } from '@/lib/generate/after-streaming'
+import type { RescueEvent } from '@/lib/generate/rescue'
 
 export interface FirstDraft {
   passed: boolean
@@ -79,6 +80,12 @@ export interface FirstDraft {
    */
   story?: StoryOutput
   request?: GenerationRequest
+  /**
+   * What each step that tried to save a failing draft did, in order (issue #149): the mend,
+   * every revision round and how it ended, the rewrite. Absent in records from before #149
+   * and from pipelines that cannot tell (fixture stories).
+   */
+  rescue?: RescueEvent[]
 }
 
 export interface GenerateInput {

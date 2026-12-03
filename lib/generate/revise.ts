@@ -281,22 +281,50 @@ export async function reviseInRounds<G extends RevisionGate>(
     /** Checked before every round: false stops (the deadline). */
     canStart?: () => boolean
     rounds?: number
+    /** Told how each round ended, and when the deadline stopped one from starting (issue #149). */
+    onRound?: (round: RevisionRound) => void
   },
 ): Promise<{ story: StoryOutput; gate: G; passed: boolean; edits: number; changedChars: number; rounds: number; costUsd: number }> {
   const budget = storyChars(story) * REVISE_MAX_TOTAL_SHARE
+  const total = storyChars(story)
+  const maxRounds = opts.rounds ?? REVISE_MAX_ROUNDS
   let current = { story, gate }
   let edits = 0
   let changed = 0
   let rounds = 0
   let costUsd = 0
-  while (current.gate.needsRewrite && rounds < (opts.rounds ?? REVISE_MAX_ROUNDS) && (opts.canStart?.() ?? true)) {
+  while (current.gate.needsRewrite && rounds < maxRounds) {
+    if (!(opts.canStart?.() ?? true)) {
+      opts.onRound?.({ round: rounds + 1, stop: 'deadline', edits: 0, rejected: 0, proposed: 0, changedShare: 0, leftReasons: current.gate.result.rewrite_reasons, modelStopReason: null })
+      break
+    }
     rounds++
     const revised = await opts.revise(current.story, current.gate.result)
     costUsd += revised.costUsd
-    if (revised.edits === 0 || changed + revised.changedChars > budget) break
+    const base = { round: rounds, edits: revised.edits, rejected: revised.rejected, proposed: revised.proposed, changedShare: total > 0 ? revised.changedChars / total : 0, modelStopReason: revised.stopReason }
+    if (revised.edits === 0 || changed + revised.changedChars > budget) {
+      opts.onRound?.({ ...base, stop: revised.edits === 0 ? 'no_edits' : 'over_budget', leftReasons: current.gate.result.rewrite_reasons })
+      break
+    }
     edits += revised.edits
     changed += revised.changedChars
     current = { story: revised.story, gate: await opts.regate(revised.story) }
+    opts.onRound?.({ ...base, stop: current.gate.needsRewrite ? 'still_failing' : 'passed', leftReasons: current.gate.needsRewrite ? current.gate.result.rewrite_reasons : [] })
   }
   return { ...current, passed: !current.gate.needsRewrite, edits, changedChars: changed, rounds, costUsd }
+}
+
+/** How one revision round ended (issue #149): what the swap bench groups to see why fixes fail. */
+export interface RevisionRound {
+  round: number
+  stop: 'passed' | 'still_failing' | 'no_edits' | 'over_budget' | 'deadline'
+  /** Edits applied, edits the reply held that could not be applied, and edits it held at all. */
+  edits: number
+  rejected: number
+  proposed: number
+  /** This round's replaced characters as a share of the original story. */
+  changedShare: number
+  /** The gate's reasons still standing after the round (before it, when the round changed nothing). */
+  leftReasons: string[]
+  modelStopReason: string | null
 }
