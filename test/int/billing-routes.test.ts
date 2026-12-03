@@ -118,6 +118,41 @@ describe.skipIf(!reachable)('issue #135: checkout and portal', () => {
     expect(data).toEqual([{ stripe_customer_id: fake.customers[0]!.id }])
   })
 
+  it('VT-X3 (issue #137): every Checkout asks Stripe Tax and collects the billing address', async () => {
+    await signIn('x3')
+    await checkout(post({ plan: 'monthly_12' }))
+    await checkout(post({ item: 'top_up' }))
+    expect(fake.checkoutSessions).toHaveLength(2)
+    for (const s of fake.checkoutSessions) {
+      expect(s).toMatchObject({
+        automatic_tax: { enabled: true },
+        billing_address_collection: 'auto',
+        customer_update: { address: 'auto', name: 'auto' },
+      })
+    }
+    // Off only when asked (a test account with no tax settings).
+    process.env.BILLING_AUTOMATIC_TAX = 'false'
+    try {
+      await checkout(post({ item: 'top_up' }))
+      expect(fake.checkoutSessions[2]).not.toHaveProperty('automatic_tax')
+    } finally {
+      delete process.env.BILLING_AUTOMATIC_TAX
+    }
+  })
+
+  it('a Stripe price that does not match config/billing.json is never sold', async () => {
+    const fam = await signIn('drift')
+    await service().from('founder_seats').insert({ family_id: fam.familyId })
+    fake.wrongAmount.add('lastten_monthly_12_founder')
+    fake.wrongAmount.add('lastten_topup_10')
+    expect((await checkout(post({ plan: 'monthly_12' }))).status).toBe(500)
+    expect((await checkout(post({ item: 'top_up' }))).status).toBe(500)
+    expect(fake.checkoutSessions).toHaveLength(0)
+    // The founder seat this family already held is kept.
+    const { data } = await service().from('founder_seats').select('family_id').eq('family_id', fam.familyId)
+    expect(data).toHaveLength(1)
+  })
+
   it('VT-B9: a family with a live plan is sent to the portal, never into a second subscription', async () => {
     const fam = await signIn('b9')
     await service().from('billing_accounts').insert({

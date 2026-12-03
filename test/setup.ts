@@ -10,6 +10,10 @@ if (process.env.LIVE_API !== '1' && process.env.LIVE_API !== 'true') {
 process.env.SUPABASE_URL ??= 'http://127.0.0.1:54321'
 process.env.SUPABASE_ANON_KEY ??= 'test-anon-key'
 process.env.SUPABASE_SERVICE_ROLE_KEY ??= 'test-service-role-key'
+// Issue #137: with BILLING_ENABLED=true the env requires both Stripe keys. Placeholders only: every
+// billing test swaps in a fake Stripe (test/helpers/fake-stripe.ts) and nothing reaches Stripe.
+process.env.STRIPE_SECRET_KEY ??= 'sk_test_placeholder_never_used'
+process.env.STRIPE_WEBHOOK_SECRET ??= 'whsec_placeholder_never_used'
 
 /**
  * Tests that FABRICATE a fixture write into a temp directory, so `test/fixtures/model/`

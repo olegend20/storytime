@@ -64,6 +64,35 @@ export function planByLookupKey(lookupKey: string | null | undefined): Plan | nu
   return PLANS.find((p) => p.lookupKey === lookupKey || p.founderLookupKey === lookupKey) ?? null
 }
 
+/**
+ * Issue #137: what a Stripe price is, from the price itself. The lookup key moves to a new
+ * price when one is replaced (scripts/billing/setup-stripe.ts), but subscribers stay on the
+ * old one; the `lastten_plan` / `lastten_founder` / `lastten_item` metadata the setup script
+ * writes on every price stays with it, so their renewals still grant the right stories.
+ */
+export interface PriceLike {
+  lookup_key?: string | null
+  metadata?: Record<string, string> | null
+}
+
+export function planOfPrice(price: PriceLike | null | undefined): Plan | null {
+  if (!price) return null
+  const byKey = planByLookupKey(price.lookup_key)
+  if (byKey) return byKey
+  const key = price.metadata?.lastten_plan
+  return isPlanKey(key) ? planByKey(key) : null
+}
+
+export function isFounderPrice(price: PriceLike | null | undefined): boolean {
+  if (!price) return false
+  return isFounderLookupKey(price.lookup_key) || price.metadata?.lastten_founder === 'true'
+}
+
+export function isTopUpPrice(price: PriceLike | null | undefined): boolean {
+  if (!price) return false
+  return price.lookup_key === TOP_UP.lookupKey || price.metadata?.lastten_item === 'top_up'
+}
+
 export function isFounderLookupKey(lookupKey: string | null | undefined): boolean {
   return !!lookupKey && PLANS.some((p) => p.founderLookupKey === lookupKey)
 }

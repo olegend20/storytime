@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type Stripe from 'stripe'
 import { createHash } from 'node:crypto'
 import { supabaseService } from '@/lib/supabase/service'
-import { planByLookupKey, type PlanKey } from './config'
+import { planOfPrice, type PlanKey } from './config'
 import { clearFounderLapse, markFounderLapsed } from './founder'
 import { idOf, stripe } from './stripe'
 
@@ -86,7 +86,7 @@ export async function ensureCustomer(args: { familyId: string; email: string | n
 /** The plan a subscription is on, from its price's lookup key. Null for a price we do not sell. */
 export function planOfSubscription(sub: Stripe.Subscription): PlanKey | null {
   const item = sub.items.data[0]
-  return planByLookupKey(item?.price?.lookup_key)?.key ?? null
+  return planOfPrice(item?.price)?.key ?? null
 }
 
 /**

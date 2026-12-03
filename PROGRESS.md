@@ -34,7 +34,7 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
-### 2026-12-03 — fairy tales: a bookshelf and an old-book reader (issue #143, DECISIONS #260-265)
+### 2026-12-03 — fairy tales: a bookshelf and an old-book reader (issue #143, DECISIONS #261-266)
 
 Owner's instruction: a third choice beside making a book and the library — read an old fairy
 tale. A **Fairy tales** tab opens a shelf of eight cloth-bound covers (Three Little Pigs,
@@ -45,6 +45,16 @@ place. Texts are gentle, fresh retellings; pictures are Walter Crane's 1875 plat
 Hood and antique-style pictures made with fal.ai for the rest (about $1.40). No model call, no
 credit, nothing stored about a child. VTs: `test/e2e/fairytales.spec.ts`, the fairy-tale cases in
 `test/e2e/a11y.spec.ts`, `test/unit/fairytales.test.ts`.
+
+### 2026-12-02 — sales tax and go-live for billing (issue #137, DECISIONS #254-256)
+
+Stripe Tax on every Checkout (tax code `txcd_10105001`, tax-exclusive prices, address collected).
+`pnpm billing:setup-stripe` creates the catalog idempotently; it ran against the Stripe test
+account (3 products, 5 prices, 2 portals; reruns change nothing). Start-up fails with billing on
+and a Stripe key missing. `DEPLOY.md` "Billing go-live" lists the owner's steps: Stripe Tax head
+office and registration, the three migrations, the catalog, the webhook, the switch-on script,
+then the two switches. Tests: VT-X1-X4 (`test/unit/stripe-setup.test.ts`, `test/int/billing-routes.test.ts`,
+`test/unit/env.test.ts`). **Billing is built; nothing is on sale until the owner runs the go-live steps.**
 
 ### 2026-12-02 — the top-up pack and founder prices (issue #136, DECISIONS #248-252)
 

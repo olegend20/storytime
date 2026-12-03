@@ -31,5 +31,10 @@
     "seats": 50,
     "return_days": 60,
     "thank_you_stories": 10
+  },
+  "tax": {
+    "$comment": "Issue #137. Stripe's tax code for every product, from the Tax Codes API (fetched 2026-12-02): 'Artificial Intelligence as a Service (AIaaS) - Cloud Based - Personal Use' - AI tools hosted on the provider's servers, used in a web browser, for personal use. To confirm with the owner's tax adviser. Prices are tax-exclusive (US convention): tax, where it applies, is added at checkout.",
+    "code": "txcd_10105001",
+    "behavior": "exclusive"
   }
 }
