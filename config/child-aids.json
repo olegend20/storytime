@@ -8,7 +8,7 @@
       "label": "Wheelchair",
       "phrase": "uses a wheelchair",
       "group": "mobility",
-      "avoid": ["run", "runs", "ran", "running", "jump", "jumps", "jumped", "jumping", "hop", "hops", "hopped", "hopping", "skip", "skips", "skipped", "skipping", "climb", "climbs", "climbed", "climbing", "walk", "walks", "walked", "walking", "tiptoe", "tiptoes", "tiptoed", "tiptoeing", "stomp", "stomps", "stomped", "stomping", "kick", "kicks", "kicked", "kicking", "stand up", "stands up", "stood up", "standing up", "step", "steps", "stepped", "stepping", "dance", "danced", "dancing", "march", "marched", "marching", "sprint", "sprinted", "sprinting", "jog", "jogged", "jogging", "crawl", "crawled", "crawling", "leap", "leaps", "leapt", "leaped", "leaping"],
+      "avoid": ["run", "runs", "ran", "running", "jump", "jumps", "jumped", "jumping", "hop", "hops", "hopped", "hopping", "skip", "skips", "skipped", "skipping", "climb", "climbs", "climbed", "climbing", "walk", "walks", "walked", "walking", "tiptoe", "tiptoes", "tiptoed", "tiptoeing", "stomp", "stomps", "stomped", "stomping", "kick", "kicks", "kicked", "kicking", "stand up", "stands up", "stood up", "standing up", "step", "steps", "stepped", "stepping", "dance", "danced", "dancing", "march", "marched", "marching", "sprint", "sprinted", "sprinting", "jog", "jogged", "jogging", "crawl", "crawled", "crawling", "leap", "leaps", "leapt", "leaped", "leaping", "sat down", "sat right down", "sit down", "sits down", "sitting down", "knelt", "kneel", "kneels", "kneeling", "heel to toe"],
       "instead": ["rolled", "wheeled", "zoomed", "spun", "raced", "glided", "pushed off", "whizzed"],
       "mentions": ["wheelchair", "wheelchairs", "chair", "wheels"]
     },
@@ -17,7 +17,7 @@
       "label": "Walker",
       "phrase": "uses a walker",
       "group": "mobility",
-      "avoid": ["run", "runs", "ran", "running", "jump", "jumps", "jumped", "jumping", "hop", "hops", "hopped", "hopping", "skip", "skips", "skipped", "skipping", "climb", "climbs", "climbed", "climbing", "sprint", "sprinted", "sprinting", "leap", "leaps", "leapt", "leaped", "leaping"],
+      "avoid": ["run", "runs", "ran", "running", "jump", "jumps", "jumped", "jumping", "hop", "hops", "hopped", "hopping", "skip", "skips", "skipped", "skipping", "climb", "climbs", "climbed", "climbing", "sprint", "sprinted", "sprinting", "leap", "leaps", "leapt", "leaped", "leaping", "heel to toe"],
       "instead": ["walked", "stepped", "made her way", "set off", "hurried", "went"],
       "mentions": ["walker", "walking frame", "frame"]
     },

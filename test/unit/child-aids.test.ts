@@ -188,6 +188,9 @@ describe('VT-AID8: the gate catches a contradiction', () => {
     'Maya was running late.',
     'Maya started to climb the ladder.',
     'Maya, Dev and Juno ran off.',
+    // Found by the 2026-12-04 aid eval, which the gate let through.
+    'Maya sat right down in the red dust.',
+    'Maya knelt by the rock pool.',
   ])('catches %s', (s) => {
     expect(aidMismatches(storyWith(s), maya).length).toBeGreaterThan(0)
   })
@@ -342,5 +345,16 @@ describe('code review fixes (#157)', () => {
   })
   it('a refusal on something-else points the parent at the profile', () => {
     expect(refusalMessage({ category: 'violence_graphic', field: 'aid_other' } as Parameters<typeof refusalMessage>[0])).toMatch(/things your child uses/)
+  })
+})
+
+describe('the walker phrasing the 2026-12-04 aid eval found', () => {
+  const nia = { name: 'Nia', aids: ['walker'] }
+  it('"set off, heel to toe" is caught for a child with a walker', () => {
+    expect(aidMismatches(storyWith('Nia set off, heel to toe, along the giant.'), nia).map((m) => m.verb)).toEqual(['heel to toe'])
+  })
+  it('setting off is fine on its own, and so is something she sets down', () => {
+    expect(aidMismatches(storyWith('Nia set off along the giant.'), nia)).toEqual([])
+    expect(aidMismatches(storyWith('Nia set the bone down and ran her finger along it.'), nia)).toEqual([])
   })
 })

@@ -28,6 +28,8 @@ const BRIDGE = new Set([
   'was', 'were', 'is', 'are', 'had', 'has', 'have', 'could', 'can', 'would', 'will', 'did',
   'started', 'starts', 'began', 'begins', 'to', 'kept', 'went', 'wanted', 'tried', 'decided', 'got',
   'at', 'once', 'off', 'right', 'away', 'up', 'back', 'happily', 'gently', 'slowly', 'carefully',
+  // "Nia set off, heel to toe" (found by the 2026-12-04 aid eval).
+  'set',
 ])
 const MAX_BRIDGE = 6
 
