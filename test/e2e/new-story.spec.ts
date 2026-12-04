@@ -618,3 +618,17 @@ test('VT-RC6: a connection lost before a discard says it could not be finished, 
   await expect(alert.getByRole('button', { name: /try again/i })).toBeVisible()
   await expect(page.getByTestId('finishing')).toHaveCount(0)
 })
+
+/** UX spike 3: the creator says which series tonight's heroes continue, and follows a change. */
+test('the series line follows the heroes', async ({ page }) => {
+  // First visit: all three are selected, and they have never had a story together.
+  await expect(page.getByTestId('series-line')).toHaveText(/^Tonight starts Milo, Juno & Theo’s series/)
+  await openHeroes(page)
+  await page.getByRole('button', { name: 'Theo 10' }).click()
+  await closeHeroes(page)
+  const line = page.getByTestId('series-line')
+  await expect(line).toHaveText(
+    'Story 3 in Milo & Juno’s adventures · last time: Milo, Juno and the Shark Submarine',
+  )
+  await expect(line.getByRole('link')).toHaveAttribute('href', '/stories/b2cc858c-0002-4000-8000-b2cc858c0002')
+})

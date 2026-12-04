@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRef } from 'react'
 import type { Child } from '@/lib/schemas'
 import { joinNames } from '@/lib/client/reader'
+import { seriesLine, type SeriesSummary } from '@/lib/newstory/series'
 import { ChildPicker } from './Pickers'
 
 /**
@@ -17,6 +18,7 @@ export function HeroesCard({
   options,
   failed = false,
   selected,
+  series,
   onToggle,
 }: {
   /** null while the profiles are loading. */
@@ -24,6 +26,11 @@ export function HeroesCard({
   /** The profiles could not be read. Never to be confused with "this family has no children". */
   failed?: boolean
   selected: readonly string[]
+  /**
+   * UX spike 3: the series these exact children are in (null: a new group; undefined: not
+   * known yet, so nothing is said).
+   */
+  series?: SeriesSummary | null
   onToggle: (id: string) => void
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -68,47 +75,63 @@ export function HeroesCard({
     )
   }
 
+  const line = series === undefined ? null : seriesLine(series, joinNames(chosen.map((c) => c.first_name)))
+
   return (
-    <div className="st-heroes">
-      <div>
-        <span className="st-label-sm">Tonight’s heroes</span>
-        <span className="st-heroes-names" data-testid="heroes">
-          {chosen.length > 0 ? joinNames(chosen.map((c) => c.first_name)) : 'Nobody yet'}
-        </span>
-      </div>
-      <button
-        type="button"
-        ref={changeRef}
-        className="st-textlink"
-        onClick={() => dialogRef.current?.showModal()}
-      >
-        Change<span className="sr-only-text"> tonight’s heroes</span>
-      </button>
-      <dialog
-        ref={dialogRef}
-        className="st-dialog"
-        aria-labelledby="heroes-title"
-        // Safari does not focus a button when it is tapped, so the browser has nowhere to
-        // return focus to; send it back to the control that opened the selector.
-        onClose={() => changeRef.current?.focus()}
-        // A click on the backdrop (the dialog element itself, outside its content) closes it.
-        onClick={(event) => {
-          if (event.target === event.currentTarget) event.currentTarget.close()
-        }}
-      >
-        <div className="st-dialog-in">
-          <h2 id="heroes-title">Who’s in tonight’s story?</h2>
-          <ChildPicker options={options} selected={selected} onToggle={onToggle} />
-          <div className="st-dialog-actions">
-            <Link href="/children" className="st-textlink">
-              Add or manage children
-            </Link>
-            <button type="button" className="btn btn-quiet" onClick={() => dialogRef.current?.close()}>
-              Done
-            </button>
-          </div>
+    <>
+      <div className="st-heroes">
+        <div>
+          <span className="st-label-sm">Tonight’s heroes</span>
+          <span className="st-heroes-names" data-testid="heroes">
+            {chosen.length > 0 ? joinNames(chosen.map((c) => c.first_name)) : 'Nobody yet'}
+          </span>
         </div>
-      </dialog>
-    </div>
+        <button
+          type="button"
+          ref={changeRef}
+          className="st-textlink"
+          onClick={() => dialogRef.current?.showModal()}
+        >
+          Change<span className="sr-only-text"> tonight’s heroes</span>
+        </button>
+        <dialog
+          ref={dialogRef}
+          className="st-dialog"
+          aria-labelledby="heroes-title"
+          // Safari does not focus a button when it is tapped, so the browser has nowhere to
+          // return focus to; send it back to the control that opened the selector.
+          onClose={() => changeRef.current?.focus()}
+          // A click on the backdrop (the dialog element itself, outside its content) closes it.
+          onClick={(event) => {
+            if (event.target === event.currentTarget) event.currentTarget.close()
+          }}
+        >
+          <div className="st-dialog-in">
+            <h2 id="heroes-title">Who’s in tonight’s story?</h2>
+            <ChildPicker options={options} selected={selected} onToggle={onToggle} />
+            <div className="st-dialog-actions">
+              <Link href="/children" className="st-textlink">
+                Add or manage children
+              </Link>
+              <button type="button" className="btn btn-quiet" onClick={() => dialogRef.current?.close()}>
+                Done
+              </button>
+            </div>
+          </div>
+        </dialog>
+      </div>
+      {line && (
+        <p className="st-series-line" data-testid="series-line">
+          {line.kind === 'continues' ? (
+            <>
+              {line.prefix}
+              <Link href={`/stories/${line.last.id}`}>{line.last.title}</Link>
+            </>
+          ) : (
+            line.text
+          )}
+        </p>
+      )}
+    </>
   )
 }

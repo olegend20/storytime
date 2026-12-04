@@ -578,6 +578,8 @@ body > main {
 .st-heroes { margin-top: 26px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px 9px 16px; background: var(--bg-raised); border: 1px solid var(--border); border-radius: 8px; }
 .st-heroes-names { display: block; font-family: var(--prose-font); font-size: 19px; line-height: 1.3; }
 .st-heroes-quiet { font-size: 16px; color: var(--fg-soft); }
+.st-series-line { margin: 8px 2px 0; font-size: 13.5px; line-height: 1.45; color: var(--fg-muted); text-wrap: pretty; }
+.st-series-line a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px; }
 
 .st-topic { min-height: 58px; padding: 0 18px; font-family: var(--prose-font); font-size: 19px; transition: border-color 120ms ease, box-shadow 120ms ease; }
 .st-topic::placeholder { font-style: italic; }
