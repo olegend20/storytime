@@ -38,6 +38,11 @@ async function storedChild(email: string) {
 }
 
 test.describe('VT-AID4: the things a child uses, on the profile', () => {
+  // Its own rate-limit bucket (a documentation-range IP): the real-app suite shares one IP
+  // and 30 API requests a minute, and this spec's saves pushed the later waitlist spec's
+  // admin request into a 429. Same approach as real-mode.spec.ts.
+  test.use({ extraHTTPHeaders: { 'x-forwarded-for': '203.0.113.155' } })
+
   test.beforeEach(async () => {
     test.skip(!(await localAuthStackReachable()), SKIP_REASON)
   })
