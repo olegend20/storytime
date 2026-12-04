@@ -243,7 +243,24 @@ export async function updateChild(
     .select(selectColumns())
     .maybeSingle()
   if (error) throw new ChildServiceError(`Could not save the change: ${error.message}`, error)
-  return data ? withAidFields(data as unknown as Record<string, unknown>) : null
+  if (!data) return null
+  const row = withAidFields(data as unknown as Record<string, unknown>)
+  // Removing the last aid in a patch that sent only one of the two fields: nothing is stored
+  // any more, so neither is the agreement (DECISIONS #276).
+  if ('aids' in aidUpdate || 'aid_other' in aidUpdate) {
+    if (row.aids.length === 0 && row.aid_other === null && row.aids_consent_at !== null) {
+      const { data: cleared, error: clearError } = await db
+        .from('children')
+        .update({ aids_consent_at: null })
+        .eq('family_id', familyId)
+        .eq('id', childId)
+        .select(selectColumns())
+        .maybeSingle()
+      if (clearError) throw new ChildServiceError(`Could not save the change: ${clearError.message}`, clearError)
+      return cleared ? withAidFields(cleared as unknown as Record<string, unknown>) : null
+    }
+  }
+  return row
 }
 
 export interface ChildDeletionResult {

@@ -87,7 +87,7 @@ export function refusalMessage(input: RefusalMessageInput): string {
   // s3.3: "Likes and notes are treated as data about the child; if they contain a refuse
   // category, refuse the whole request with a message asking the parent to edit the
   // child's profile."
-  if (field === 'likes' || field === 'notes') {
+  if (field === 'likes' || field === 'notes' || field === 'aid_other') {
     return messages.profile[field] as string
   }
 

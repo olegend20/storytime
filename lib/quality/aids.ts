@@ -1,5 +1,5 @@
 import type { CheckFailure, StoryOutput } from '@/lib/schemas'
-import { aidDefinition, hasAids, movementFor, type ChildWithAids } from '@/lib/children/aids'
+import { aidDefinition, hasAids, movementFor, usesLine, type ChildWithAids } from '@/lib/children/aids'
 
 /**
  * Issue #155: the gate's three free checks for a child who uses something (a wheelchair,
@@ -122,6 +122,13 @@ export function aidMismatches(story: StoryOutput, child: ChildWithAids): { verb:
   return out
 }
 
+/** One child per aid, so each aid's mentions are counted on their own. */
+function eachAid(child: ChildWithAids): ChildWithAids[] {
+  const out: ChildWithAids[] = (child.aids ?? []).map((k) => ({ name: child.name, aids: [k], aid_other: null }))
+  if (child.aid_other?.trim()) out.push({ name: child.name, aids: [], aid_other: child.aid_other })
+  return out
+}
+
 /** The three checks, for every child with an aid. Nothing for a story with none. */
 export function aidCheckFailures(story: StoryOutput, children: readonly ChildWithAids[]): CheckFailure[] {
   const failures: CheckFailure[] = []
@@ -130,7 +137,7 @@ export function aidCheckFailures(story: StoryOutput, children: readonly ChildWit
     for (const { verb, sentence } of aidMismatches(story, child)) {
       failures.push({
         check: 'aid_mismatch',
-        detail: `aid_mismatch:${child.name}:${verb}: "${sentence.slice(0, 180)}" - ${child.name} cannot ${verb.replace(/(ed|ing|s)$/, '')} here; use their own way of moving`.slice(0, 300),
+        detail: `aid_mismatch:${child.name}:${verb}: "${sentence.slice(0, 180)}" - ${child.name} ${usesLine(child) ?? 'uses an aid'}, so never "${verb}" for them; describe ${child.name} moving their own way`.slice(0, 300),
       })
     }
     const mentions = aidMentions(story, child)
@@ -140,11 +147,16 @@ export function aidCheckFailures(story: StoryOutput, children: readonly ChildWit
         detail: `aid_in_title:${child.name}: "${line.slice(0, 160)}" names what ${child.name} uses; keep it out of the title and headings`.slice(0, 300),
       })
     }
-    if (mentions.text > MAX_AID_MENTIONS) {
-      failures.push({
-        check: 'aid_overused',
-        detail: `aid_overused:${child.name}:${mentions.text}: what ${child.name} uses is named ${mentions.text} times; keep one to three light mentions and cut the rest`.slice(0, 300),
-      })
+    // Counted per aid: glasses three times and an eye patch twice is two light touches, not five.
+    for (const one of eachAid(child)) {
+      const n = aidMentions(story, one).text
+      if (n > MAX_AID_MENTIONS) {
+        const what = one.aids?.[0] ? (aidDefinition(one.aids[0])?.mentions[0] ?? one.aids[0]) : (one.aid_other ?? '')
+        failures.push({
+          check: 'aid_overused',
+          detail: `aid_overused:${child.name}:${n}: "${what}" is named ${n} times; keep one to three light mentions and cut the rest`.slice(0, 300),
+        })
+      }
     }
   }
   return failures

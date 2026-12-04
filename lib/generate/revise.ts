@@ -5,6 +5,7 @@ import { HARD_RULE_TEXT } from '@/lib/guardrails/prompt'
 import { loadPrompt } from '@/lib/prompts'
 import { STORY_MIN_TRUE_FACTS, type FactPack, type GenerationRequest, type QualityResult, type StoryOutput } from '@/lib/schemas'
 import { factPackForWriter } from './prompt'
+import { movesLine, usesLine } from '@/lib/children/aids'
 
 /**
  * Issue #85: fix a failing first draft in place instead of rewriting it.
@@ -98,7 +99,15 @@ function storyBlock(story: StoryOutput): string {
 }
 
 function requestBlock(request: GenerationRequest): string {
-  const children = request.children.map((c) => `- ${c.name}, age ${c.age}`).join('\n')
+  // Issue #155: what a child uses and how they move, only for a child who has an aid, so a fix
+  // for "Maya ran" uses Maya's own way of moving. Every other request block is unchanged.
+  const children = request.children
+    .map((c) => {
+      const uses = usesLine(c)
+      const moves = movesLine(c)
+      return `- ${c.name}, age ${c.age}${uses ? `; ${uses}` : ''}${moves ? ` (${moves})` : ''}`
+    })
+    .join('\n')
   return `age band: ${request.age_band}\nnarrative words: ${request.target_words?.min ?? '?'}-${request.target_words?.max ?? '?'}\nchildren:\n${children}`
 }
 

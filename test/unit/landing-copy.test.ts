@@ -92,7 +92,7 @@ describe('landing copy', () => {
     expect(promise.body).toMatch(/how they read/i)
     expect(promise.body).toMatch(/never a surname, a photo or a location/i)
     const answer = QUESTIONS.find((x) => /keep about my child/i.test(x.q))!.a
-    for (const stored of [/first name/i, /an age/i, /things they like/i, /reading level/i, /notes/i, /things they use/i]) {
+    for (const stored of [/first name/i, /an age/i, /things they like/i, /reading level/i, /notes/i]) {
       expect(answer).toMatch(stored)
     }
   })

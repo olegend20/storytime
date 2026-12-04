@@ -152,6 +152,7 @@ export function failedChecks(review: QualityReview, band: GenerationRequest['age
   if (!review.kids_are_active_participants) out.push('kids_are_active_participants')
   if (!review.facts_consistent_with_pack) out.push('facts_consistent_with_pack')
   if (!review.tone_matches_request) out.push('tone_matches_request')
+  if (review.aids_handled_well === false) out.push('aids_handled_well')
   return out
 }
 

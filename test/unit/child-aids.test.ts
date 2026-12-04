@@ -24,6 +24,9 @@ import { runDeterministicChecks } from '@/lib/quality/deterministic'
 import { buildQualityReviewMessage, reviewVerdictFailures } from '@/lib/quality/review'
 import { withoutCharacters } from '@/lib/bible/merge'
 import { checkPayload } from '@/lib/guardrails/l1'
+import { refusalMessage } from '@/lib/guardrails/messages'
+import { reviseUserMessage } from '@/lib/generate/revise'
+import { QualityResult } from '@/lib/schemas'
 import { goodFactPack, goodStory, request } from '../helpers/story'
 
 /**
@@ -302,5 +305,42 @@ describe('VT-AID12..15: the reviewer', () => {
     const p = readFileSync('prompts/quality-review.v6.md', 'utf8')
     expect(p).toMatch(/aids_handled_well/)
     for (const w of [/pitied/, /cured/, /plot/, /carries or rescues/, /says why/]) expect(p).toMatch(w)
+  })
+})
+
+describe('code review fixes (#157)', () => {
+  const result = QualityResult.parse({
+    outcome: 'rewrite',
+    attempt: 1,
+    deterministic_passed: false,
+    rewrite_reasons: ['aid_mismatch:Maya:ran: "Maya ran." - x'],
+    word_count: 1500,
+    target_words: { min: 1400, max: 1800 },
+  })
+  it('the in-place fix is told what Maya uses and how she moves; Dev\'s line is unchanged', () => {
+    const req = request({ children: [{ name: 'Maya', age: 7 }, { name: 'Dev', age: 5 }] })
+    req.children[0] = { ...req.children[0]!, aids: ['wheelchair'], aid_other: null }
+    const msg = reviseUserMessage(goodStory(), result, req, goodFactPack())
+    expect(msg).toContain('- Maya, age 7; uses a wheelchair (use words like: rolled')
+    expect(msg).toContain('- Dev, age 5\n')
+  })
+  it('a no-aid revise request is unchanged', () => {
+    const msg = reviseUserMessage(goodStory(), result, request(), goodFactPack())
+    expect(msg).toContain('- Milo, age 7\n- Juno, age 4')
+  })
+  it('the mismatch instruction quotes the word, never a broken stem', () => {
+    const f = aidCheckFailures(storyWith('Maya stepped onto the boat.'), [maya])
+    expect(f[0]!.detail).toContain('Maya uses a wheelchair, so never "stepped" for them')
+  })
+  it('mentions are capped per aid: three glasses and two eye patch pass', () => {
+    const ruby = { name: 'Ruby', aids: ['glasses', 'eye_patch'] }
+    const s3 = Array(3).fill('Ruby pushed up her glasses.')
+    const s2 = Array(2).fill('Ruby fixed her eye patch.')
+    expect(aidCheckFailures(storyWith(...s3, ...s2), [ruby])).toEqual([])
+    const f = aidCheckFailures(storyWith(...Array(5).fill('Ruby pushed up her glasses.')), [ruby])
+    expect(f.map((x) => x.check)).toEqual(['aid_overused'])
+  })
+  it('a refusal on something-else points the parent at the profile', () => {
+    expect(refusalMessage({ category: 'violence_graphic', field: 'aid_other' } as Parameters<typeof refusalMessage>[0])).toMatch(/things your child uses/)
   })
 })
