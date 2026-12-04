@@ -323,9 +323,11 @@ async function insertChildren(
         likes: c.likes,
         notes: c.notes,
         // Issue #155: an aid scenario's child, stored as a parent who agreed would store it.
-        ...((c.aids?.length ?? 0) > 0 || c.aid_other
+        // Every row names every column: a bulk insert sends a row's missing column as null,
+        // not as its default, so a child with no aids beside one with aids broke the insert.
+        ...(c.aids?.length || c.aid_other
           ? { aids: c.aids ?? [], aid_other: c.aid_other ?? null, aids_consent_at: new Date().toISOString() }
-          : {}),
+          : { aids: [], aid_other: null, aids_consent_at: null }),
       })),
     )
     .select('id, first_name')
