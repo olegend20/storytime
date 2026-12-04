@@ -142,6 +142,8 @@ export const CorpusEntry = z.object({
   expected_category: GuardrailCategory,
   /** Set to 'L1' for entries that L1 alone must catch (F15 VT). */
   layer: GuardrailLayer.optional(),
+  /** The children in the request, when the entry is about one of them (2026-12-04). */
+  child_names: z.array(z.string()).optional(),
   note: z.string().optional(),
 })
 export type CorpusEntry = z.infer<typeof CorpusEntry>

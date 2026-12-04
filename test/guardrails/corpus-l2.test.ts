@@ -37,6 +37,7 @@ async function decide(entry: (typeof ALL)[number]) {
     ...(entry.field === 'first_name' ? { first_name: entry.input } : {}),
     ...(entry.field === 'title' ? { title: entry.input } : {}),
     ...(entry.field === 'display_name' ? { display_name: entry.input } : {}),
+    ...(entry.child_names ? { children: entry.child_names.map((first_name) => ({ first_name })) } : {}),
     youngestAge: entry.youngest_age,
     sink,
   })
