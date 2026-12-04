@@ -1,5 +1,6 @@
 import { QuotaResponse, SuggestedTopicsResponse } from '@/lib/schemas'
 import { SeriesResponse } from '@/lib/newstory/series'
+import { StoryReactionResponse, type StoryReaction } from '@/lib/stories/reaction'
 import { GenerationProgress } from './resume'
 import { ChildrenResponse, LibraryResponse, StoryResponse } from './types'
 
@@ -115,5 +116,26 @@ export async function fetchGenerationProgress(
 export async function deleteStory(id: string): Promise<void> {
   const path = `/stories/${encodeURIComponent(id)}`
   const res = await fetch(apiUrl(path), { method: 'DELETE' })
+  if (!res.ok) throw new ApiError(res.status, path)
+}
+
+/** "Did they enjoy it?" (UX spike 4): the family's answer for one story, or null. */
+export async function fetchStoryReaction(
+  id: string,
+  signal?: AbortSignal,
+): Promise<StoryReaction | null> {
+  const body = StoryReactionResponse.parse(
+    await getJson(`/stories/${encodeURIComponent(id)}/reaction`, signal),
+  )
+  return body.reaction
+}
+
+export async function saveStoryReaction(id: string, reaction: StoryReaction): Promise<void> {
+  const path = `/stories/${encodeURIComponent(id)}/reaction`
+  const res = await fetch(apiUrl(path), {
+    method: 'PUT',
+    headers: { accept: 'application/json', 'content-type': 'application/json' },
+    body: JSON.stringify({ reaction }),
+  })
   if (!res.ok) throw new ApiError(res.status, path)
 }

@@ -10,6 +10,7 @@ import { useWakeLock } from './useWakeLock'
 import { swipeDirection, type Point } from '@/lib/client/swipe'
 import { ReaderControls } from './ReaderControls'
 import { TrueFactsChecklist } from './TrueFactsChecklist'
+import { StoryReactionAsk } from './StoryReactionAsk'
 import { CONTENT_NOTICE_COPY } from '@/lib/client/content-notice'
 import { useScrollMemory } from './useScrollMemory'
 
@@ -201,6 +202,9 @@ export function StoryReader({
       )}
 
       <TrueFactsChecklist storyId={streaming ? null : story.id} facts={story.trueFacts} />
+
+      {/* UX spike 4: asked only once the story is whole and saved. */}
+      {!streaming && story.id && <StoryReactionAsk storyId={story.id} />}
 
       {footer && (
         <div data-chrome className="st-rfooter">
