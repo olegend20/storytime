@@ -37,6 +37,12 @@ export interface JudgeChild {
   age_note?: string
   likes?: string[]
   notes?: string | null
+  /**
+   * Issue #155: what the parent ticked as things this child uses ("uses a wheelchair; wears
+   * glasses"), as the writer was told. Absent for a child who uses nothing, so a request
+   * with no aids reaches the judge byte-identical to before.
+   */
+  uses?: string | null
 }
 
 /** Everything the judge needs about the request, and nothing about who wrote the story. */

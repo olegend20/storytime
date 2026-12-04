@@ -85,6 +85,8 @@ export function renderRequest(ctx: JudgeContext, wordCounts: Record<string, numb
       if (c.age_note) bits.push(`age note: ${c.age_note}`)
       if (c.likes && c.likes.length > 0) bits.push(`likes: ${c.likes.join(', ')}`)
       if (c.notes) bits.push(`parent notes: ${c.notes}`)
+      // Issue #155: from the parent's profile, so the judge reads the aid as given, not invented.
+      if (c.uses) bits.push(`things this child uses (from the parent's profile): ${c.uses}`)
       return `- ${bits.join(' | ')}`
     })
     .join('\n')

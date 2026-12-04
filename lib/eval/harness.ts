@@ -17,6 +17,7 @@ import { evalScenarios, scenarioBand, selectScenarios, type EvalScenario } from 
 import { fmt, mean, median, min, p95, quantile } from './stats'
 import type { CapContext, JudgeContext } from './types'
 import type { CloseKind } from '@/lib/ai/types'
+import { usesLine } from '@/lib/children/aids'
 
 /**
  * F13 - the quality evaluation harness behind `pnpm eval`.
@@ -353,6 +354,7 @@ function judgeContextFor(scenario: EvalScenario): JudgeContext {
       age: c.age,
       likes: c.likes,
       notes: c.notes,
+      ...(usesLine(c) ? { uses: usesLine(c) } : {}),
     })),
     age_band: band,
     tones: scenario.tones,
