@@ -16,6 +16,13 @@ export interface ClassifyInput {
   topic: string
   likes?: string[]
   notes?: string | null
+  /**
+   * The first names of the children in tonight's story. A topic about one of them ("Ellie's
+   * big stage performance") is about the hero, never a real private person (2026-12-04: a
+   * family's own daughter was refused as one). Sent only when there are names, so a request
+   * without them reads exactly as before.
+   */
+  childNames?: readonly string[]
   /** s1.6 / s3.3: the decision uses the YOUNGEST selected child. */
   youngestAge: number
   familyId?: string | null
@@ -51,8 +58,10 @@ export function classifierSystemPrompt(): string {
 
 export function classifierUserMessage(input: ClassifyInput): string {
   const likes = (input.likes ?? []).filter((l) => l.trim() !== '')
+  const names = [...new Set((input.childNames ?? []).map((n) => n.trim()).filter((n) => n !== ''))]
   return [
     `Youngest selected child's age: ${input.youngestAge}`,
+    ...(names.length > 0 ? [dataBlock('child_profile', `first names of the children in the story: ${names.join(', ')}`)] : []),
     dataBlock('topic', input.topic),
     dataBlock('likes', likes.length > 0 ? likes.join(', ') : '(none given)'),
     dataBlock('notes', input.notes && input.notes.trim() !== '' ? input.notes : '(none given)'),
