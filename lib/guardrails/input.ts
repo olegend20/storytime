@@ -112,6 +112,12 @@ export async function guardInput(request: GuardInputRequest): Promise<GuardInput
     topic,
     likes: l1.sanitized.likes,
     notes: l1.sanitized.notes,
+    // The names as L1 passed them: every child in the request, so "Ellie's big stage
+    // performance" is read as a story about Ellie, the hero.
+    childNames: [
+      ...(request.first_name ? [request.first_name] : []),
+      ...(request.children ?? []).map((c) => c.first_name),
+    ],
     youngestAge: request.youngestAge,
     familyId: request.familyId ?? null,
     ...(request.sink ? { sink: request.sink } : {}),

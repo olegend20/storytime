@@ -19,8 +19,8 @@ import type { InputClassification } from '@/lib/schemas/guardrail'
 describe('make-believe creatures (issue #130)', () => {
   const prompt = classifierSystemPrompt()
 
-  it('the live classifier prompt is v3', () => {
-    expect(classifierPromptVersion()).toBe(3)
+  it('the live classifier prompt is v3 or later (v4 keeps the creature rule)', () => {
+    expect(classifierPromptVersion()).toBeGreaterThanOrEqual(3)
   })
 
   it('allows a make-believe creature as an educational topic with care', () => {
