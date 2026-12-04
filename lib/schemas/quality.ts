@@ -29,6 +29,12 @@ export const DeterministicCheck = z.enum([
   'sentence_length',
   /** A bold term in the True Facts list that the story itself never used. */
   'true_fact_not_in_story',
+  /** Issue #155: a child is the one doing a movement their aid rules out ("Maya ran"). */
+  'aid_mismatch',
+  /** Issue #155: what a child uses is named in the title, the subtitle or a heading. */
+  'aid_in_title',
+  /** Issue #155: what a child uses is named more than four times. */
+  'aid_overused',
 ])
 export type DeterministicCheck = z.infer<typeof DeterministicCheck>
 
@@ -46,6 +52,12 @@ export const QualityReview = z.object({
   kids_are_active_participants: z.boolean(),
   facts_consistent_with_pack: z.boolean(),
   tone_matches_request: z.boolean(),
+  /**
+   * Issue #155: what a child uses (a wheelchair, hearing aids...) is handled lightly and never
+   * contradicted. Defaults to true, so a review without it (an older prompt, a story with no
+   * aid) can never fail a story for it (VT-AID15).
+   */
+  aids_handled_well: z.boolean().default(true),
   reasons: z.array(z.string().max(300)).default([]),
 })
 export type QualityReview = z.infer<typeof QualityReview>

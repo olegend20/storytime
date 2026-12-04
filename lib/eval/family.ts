@@ -15,6 +15,7 @@ import type { EvalResult } from './harness'
 import { JUDGE_PROMPT_FILE, loadJudgePrompt, scoreStory, type ScoreStoryResult } from './judge'
 import { gateSummary } from './live-pipeline'
 import type { JudgeContext } from './types'
+import { usesLine } from '@/lib/children/aids'
 
 /**
  * `pnpm eval:family` (issue #132): the books the owner's family made during the writer trial,
@@ -144,11 +145,12 @@ export async function loadFamilyBook(db: SupabaseClient, row: FamilyEvalRow): Pr
   const childIds = ((series as { child_ids: string[] } | null)?.child_ids ?? []) as string[]
   const { data: children, error: childErr } = await db
     .from('children')
-    .select('id, first_name, age, likes, notes')
+    // '*', not named columns: aids and aid_other exist only once the #155 migration is in.
+    .select('*')
     .eq('family_id', row.family_id)
     .in('id', childIds)
   if (childErr) throw new Error(`children read: ${childErr.message}`)
-  const byId = new Map(((children ?? []) as { id: string; first_name: string; age: number; likes: string[] | null; notes: string | null }[]).map((c) => [c.id, c]))
+  const byId = new Map(((children ?? []) as { id: string; first_name: string; age: number; likes: string[] | null; notes: string | null; aids?: string[] | null; aid_other?: string | null }[]).map((c) => [c.id, c]))
   const cast = childIds.map((id) => byId.get(id)).filter((c): c is NonNullable<typeof c> => c !== undefined)
   if (cast.length === 0) throw new UnscorableBook('the children this story was written for are no longer in the family')
 
@@ -165,7 +167,10 @@ export async function loadFamilyBook(db: SupabaseClient, row: FamilyEvalRow): Pr
   if (!content.success) throw new UnscorableBook('the saved story no longer matches the story schema')
   return {
     context: {
-      children: cast.map((c) => ({ name: c.first_name, age: c.age, likes: c.likes ?? [], notes: c.notes })),
+      children: cast.map((c) => {
+        const uses = usesLine({ name: c.first_name, aids: c.aids, aid_other: c.aid_other })
+        return { name: c.first_name, age: c.age, likes: c.likes ?? [], notes: c.notes, ...(uses ? { uses } : {}) }
+      }),
       age_band: s.age_band,
       tones: s.tones,
       length_minutes: s.length_minutes,

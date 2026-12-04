@@ -21,7 +21,7 @@ vi.mock('@/lib/quality/review', async () => {
         releaseQuality = resolve
       })
       order.push('quality:end')
-      return { age_appropriate: true, scary_level: 0, kids_are_active_participants: true, facts_consistent_with_pack: true, tone_matches_request: true, reasons: [] }
+      return { age_appropriate: true, scary_level: 0, kids_are_active_participants: true, facts_consistent_with_pack: true, tone_matches_request: true, aids_handled_well: true, reasons: [] }
     },
   }
 })

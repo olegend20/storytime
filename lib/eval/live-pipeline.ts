@@ -1,3 +1,4 @@
+import { requestChild } from '@/lib/children/aids'
 import { randomUUID } from 'node:crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabaseService } from '@/lib/supabase/service'
@@ -153,12 +154,7 @@ async function generateOne(
       (await getOrBuildFactPack(scenario.topic_key, scenario.topic_input, { db, sink })).record
 
     const request: GenerationRequest = {
-      children: children.map((c) => ({
-        name: c.first_name,
-        age: c.age,
-        likes: c.likes ?? [],
-        notes: c.notes ?? null,
-      })),
+      children: children.map((c) => requestChild(c)),
       age_band: band,
       tones: scenario.tones,
       length_minutes: scenario.length_minutes,
@@ -326,6 +322,12 @@ async function insertChildren(
         age: c.age,
         likes: c.likes,
         notes: c.notes,
+        // Issue #155: an aid scenario's child, stored as a parent who agreed would store it.
+        // Every row names every column: a bulk insert sends a row's missing column as null,
+        // not as its default, so a child with no aids beside one with aids broke the insert.
+        ...(c.aids?.length || c.aid_other
+          ? { aids: c.aids ?? [], aid_other: c.aid_other ?? null, aids_consent_at: new Date().toISOString() }
+          : { aids: [], aid_other: null, aids_consent_at: null }),
       })),
     )
     .select('id, first_name')

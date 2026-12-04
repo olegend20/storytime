@@ -4,6 +4,7 @@ import { ChildInput } from '@/lib/schemas'
 import { apiError, apiOk } from '@/lib/http/responses'
 import { htmlNotAllowedResponse, zodErrorResponse } from '@/lib/http/validation'
 import {
+  AidsConsentError,
   ChildLimitError,
   ChildPatch,
   createChild,
@@ -30,6 +31,11 @@ export interface ChildRequestContext {
 
 const Uuid = z.string().uuid()
 
+/** Issue #155: the parent's "I agree to store this" tick, sent with the aids. Only `true` counts. */
+function aidsConsentIn(body: unknown): boolean {
+  return (body as { aids_consent?: unknown }).aids_consent === true
+}
+
 export async function handleListChildren(ctx: ChildRequestContext): Promise<Response> {
   const children = await listChildren(ctx.db, ctx.familyId)
   return apiOk({ children })
@@ -50,12 +56,15 @@ export async function handleCreateChild(
   if (!parsed.success) return zodErrorResponse(parsed.error)
 
   try {
-    const child = await createChild(ctx.db, ctx.familyId, parsed.data)
+    const child = await createChild(ctx.db, ctx.familyId, parsed.data, { aidsConsent: aidsConsentIn(body) })
     // Issue #43: tell the page we chose the name, so it can say so.
     return apiOk({ child, name_generated: parsed.data.first_name === null }, { status: 201 })
   } catch (cause) {
     if (cause instanceof ChildLimitError) {
       return apiError('child_limit_reached', cause.message, { field: 'children' })
+    }
+    if (cause instanceof AidsConsentError) {
+      return apiError('invalid_request', cause.message, { field: 'aids_consent' })
     }
     throw cause
   }
@@ -79,7 +88,15 @@ export async function handleUpdateChild(
   const parsed = ChildPatch.safeParse(input)
   if (!parsed.success) return zodErrorResponse(parsed.error)
 
-  const child = await updateChild(ctx.db, ctx.familyId, childId, parsed.data)
+  let child
+  try {
+    child = await updateChild(ctx.db, ctx.familyId, childId, parsed.data, { aidsConsent: aidsConsentIn(body) })
+  } catch (cause) {
+    if (cause instanceof AidsConsentError) {
+      return apiError('invalid_request', cause.message, { field: 'aids_consent' })
+    }
+    throw cause
+  }
   if (!child) return apiError('not_found', 'We could not find that child.')
   return apiOk({ child, name_generated: parsed.data.first_name === null })
 }

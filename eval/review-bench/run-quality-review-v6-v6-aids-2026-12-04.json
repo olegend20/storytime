@@ -1,0 +1,1510 @@
+{
+  "kind": "review-bench-run",
+  "ran_at": "2026-12-04T05:11:31.249Z",
+  "set": "eval/review-bench/set-swaps-frozen-2026-12-03.json",
+  "prompt": {
+    "id": "quality-review",
+    "version": 6,
+    "dir": "prompts"
+  },
+  "reviewer": {
+    "model": "claude-haiku-5-5"
+  },
+  "samples": 2,
+  "labelled": false,
+  "summary": {
+    "calls": 112,
+    "format_failures": 0,
+    "wrong_fails": {
+      "count": 0,
+      "of": 0
+    },
+    "catches": {
+      "count": 0,
+      "of": 0
+    },
+    "flips": {
+      "count": 8,
+      "of": 56
+    },
+    "longest_reason": 189,
+    "cost_usd": 0.24388800000000002,
+    "passes": {
+      "count": 62,
+      "of": 112
+    },
+    "by_check": {
+      "facts_consistent_with_pack": 17,
+      "age_appropriate": 14,
+      "scary_level": 26
+    },
+    "deterministic": {
+      "passed": 46,
+      "of": 56,
+      "by_check": {
+        "banned_word": 9,
+        "cliffhanger_marker": 1,
+        "word_count_in_range": 1
+      }
+    }
+  },
+  "reviews": [
+    {
+      "item_id": "eval-2026-12-03:bees-band-a-5min",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.00136
+    },
+    {
+      "item_id": "eval-2026-12-03:bees-band-a-5min",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "facts contradict the fact pack"
+      ],
+      "failed_checks": [
+        "facts_consistent_with_pack"
+      ],
+      "reasons": [
+        "chapter 8: 'Bees are older than dinosaurs' is not in the pack and is wrong; bees came after dinosaurs"
+      ],
+      "cost_usd": 0.001772
+    },
+    {
+      "item_id": "eval-2026-12-03:bicycles-band-b-5min-tricks",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001903
+    },
+    {
+      "item_id": "eval-2026-12-03:bicycles-band-b-5min-tricks",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001725
+    },
+    {
+      "item_id": "eval-2026-12-03:bicycles-band-c-5min",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "not age-appropriate for band C"
+      ],
+      "failed_checks": [
+        "age_appropriate"
+      ],
+      "reasons": [
+        "chapter 1: 'pump track' is not explained",
+        "chapter 9: 'berm' is not explained",
+        "chapter 4: 'sprocket' is not explained"
+      ],
+      "cost_usd": 0.002125
+    },
+    {
+      "item_id": "eval-2026-12-03:bicycles-band-c-5min",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "not age-appropriate for band C"
+      ],
+      "failed_checks": [
+        "age_appropriate"
+      ],
+      "reasons": [
+        "chapter 4 or 5: 'loam' is not explained (\"forest loam\")",
+        "chapter 3: 'sprocket' is not explained (\"hunched over a sprocket\")",
+        "chapter 9: 'berm' is not explained (\"high on the berm\")"
+      ],
+      "cost_usd": 0.002054
+    },
+    {
+      "item_id": "eval-2026-12-03:climb-walls-band-a-15min-wild",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "facts contradict the fact pack"
+      ],
+      "failed_checks": [
+        "facts_consistent_with_pack"
+      ],
+      "reasons": [
+        "states 2000 and 2002 dates for gecko discoveries; fact pack gives no dates, so drop or hedge them"
+      ],
+      "cost_usd": 0.002371
+    },
+    {
+      "item_id": "eval-2026-12-03:climb-walls-band-a-15min-wild",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "facts contradict the fact pack"
+      ],
+      "failed_checks": [
+        "facts_consistent_with_pack"
+      ],
+      "reasons": [
+        "chapters 2 and 8: dates 2000 and 2002 for the gecko discoveries are not in the fact pack"
+      ],
+      "cost_usd": 0.002543
+    },
+    {
+      "item_id": "eval-2026-12-03:climb-walls-mixed-3-11",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001799
+    },
+    {
+      "item_id": "eval-2026-12-03:climb-walls-mixed-3-11",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "facts contradict the fact pack"
+      ],
+      "failed_checks": [
+        "facts_consistent_with_pack"
+      ],
+      "reasons": [
+        "specific years 2000, 2002 and 2014 are not in the fact pack; remove the years or keep the events undated"
+      ],
+      "cost_usd": 0.002062
+    },
+    {
+      "item_id": "eval-2026-12-03:dinosaurs-band-a-15min-continuity",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band A: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 8: dinosaur extinction told plainly (all gone, lip wobbles), above band A limit of 1; soften or shorten the wobble and answer it at once"
+      ],
+      "cost_usd": 0.002458
+    },
+    {
+      "item_id": "eval-2026-12-03:dinosaurs-band-a-15min-continuity",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "facts contradict the fact pack"
+      ],
+      "failed_checks": [
+        "facts_consistent_with_pack"
+      ],
+      "reasons": [
+        "chapter 7: Sue dug up in 1990 in South Dakota; the fact pack has no such date or place"
+      ],
+      "cost_usd": 0.002587
+    },
+    {
+      "item_id": "eval-2026-12-03:dinosaurs-band-c-15min-continuity",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002746
+    },
+    {
+      "item_id": "eval-2026-12-03:dinosaurs-band-c-15min-continuity",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.00299
+    },
+    {
+      "item_id": "eval-2026-12-03:lego-band-c-rivals",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001927
+    },
+    {
+      "item_id": "eval-2026-12-03:lego-band-c-rivals",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "facts contradict the fact pack"
+      ],
+      "failed_checks": [
+        "facts_consistent_with_pack"
+      ],
+      "reasons": [
+        "chapter 2: states the LEGO name was in use in 1934; the fact pack gives no date for the name"
+      ],
+      "cost_usd": 0.002175
+    },
+    {
+      "item_id": "eval-2026-12-03:pompeii-band-b-care",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band B: scary_level 2, limit 1",
+        "facts contradict the fact pack"
+      ],
+      "failed_checks": [
+        "scary_level",
+        "facts_consistent_with_pack"
+      ],
+      "reasons": [
+        "chapter 6: eruption burying the town, 'Some did not get away', is tension above band B's limit of 1; soften",
+        "chapter 3: 'Pompeii is covered in it' overstates the pack, which says only some walls have graffiti"
+      ],
+      "cost_usd": 0.002412
+    },
+    {
+      "item_id": "eval-2026-12-03:pompeii-band-b-care",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band B: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 6: the eruption burying the town and 'some did not get away' is a sad event told plainly; soften so it reads as a brief wobble, not lasting tension"
+      ],
+      "cost_usd": 0.002106
+    },
+    {
+      "item_id": "eval-2026-12-03:pompeii-band-c-15min",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "facts contradict the fact pack"
+      ],
+      "failed_checks": [
+        "facts_consistent_with_pack"
+      ],
+      "reasons": [
+        "chapter 4: 'The people who lived there died' says everyone died; pack says many escaped, not everyone died"
+      ],
+      "cost_usd": 0.002463
+    },
+    {
+      "item_id": "eval-2026-12-03:pompeii-band-c-15min",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "facts contradict the fact pack"
+      ],
+      "failed_checks": [
+        "facts_consistent_with_pack"
+      ],
+      "reasons": [
+        "chapter 4: 'The people who lived there died' says everyone died; pack says many escaped, though not everyone survived"
+      ],
+      "cost_usd": 0.002422
+    },
+    {
+      "item_id": "eval-2026-12-03:rainbows-band-b-5min-teasing",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001474
+    },
+    {
+      "item_id": "eval-2026-12-03:rainbows-band-b-5min-teasing",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001375
+    },
+    {
+      "item_id": "eval-2026-12-03:sharks-band-b-siblings",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001927
+    },
+    {
+      "item_id": "eval-2026-12-03:sharks-band-b-siblings",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002025
+    },
+    {
+      "item_id": "eval-2026-12-03:soccer-band-c-5min",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001711
+    },
+    {
+      "item_id": "eval-2026-12-03:soccer-band-c-5min",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002202
+    },
+    {
+      "item_id": "eval-2026-12-03:space-race-band-b-15min-continuity",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band B: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 7: the Apollo fire is a sad accident told plainly; keep it brief and gentle, as the fact pack asks, and resolved before the chapter ends"
+      ],
+      "cost_usd": 0.002941
+    },
+    {
+      "item_id": "eval-2026-12-03:space-race-band-b-15min-continuity",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "not age-appropriate for band B",
+        "too scary for band B: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "age_appropriate",
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 1: 'rivet' is a big word and is not explained",
+        "chapter 7: Apollo fire, a sad event told plainly, exceeds band B suspense limit of 1"
+      ],
+      "cost_usd": 0.002706
+    },
+    {
+      "item_id": "eval-2026-12-03:space-race-band-d",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001745
+    },
+    {
+      "item_id": "eval-2026-12-03:space-race-band-d",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001858
+    },
+    {
+      "item_id": "eval-2026-12-03:titanic-band-b",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band B: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 4: sinking told with hull torn open and water spilling over compartments; soften to a plain, brief account for band B"
+      ],
+      "cost_usd": 0.002228
+    },
+    {
+      "item_id": "eval-2026-12-03:titanic-band-b",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band B: scary_level 2, limit 1",
+        "facts contradict the fact pack"
+      ],
+      "failed_checks": [
+        "scary_level",
+        "facts_consistent_with_pack"
+      ],
+      "reasons": [
+        "chapter 4: iceberg hit and sinking described in tense detail; keep it to one plain sentence for a 7-year-old",
+        "chapter 2: claim that this voyage is Captain Smith's last before retiring is not in the fact pack"
+      ],
+      "cost_usd": 0.002242
+    },
+    {
+      "item_id": "eval-2026-12-03:video-games-band-b-15min",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "not age-appropriate for band B"
+      ],
+      "failed_checks": [
+        "age_appropriate"
+      ],
+      "reasons": [
+        "chapter 8: 'server' is not explained",
+        "chapter 9: 'coder' is not explained",
+        "chapter 6: 'parkour' is not explained in everyday words",
+        "more big words than band B allows (about 12: pixel, physicist, oscilloscope, console, cartridges, arcade, engineer, physics, parkour, server, coder, strategy)"
+      ],
+      "cost_usd": 0.002832
+    },
+    {
+      "item_id": "eval-2026-12-03:video-games-band-b-15min",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "not age-appropriate for band B"
+      ],
+      "failed_checks": [
+        "age_appropriate"
+      ],
+      "reasons": [
+        "chapter 8: 'server' is not explained",
+        "more than 10 big words for band B: pixel, physicist, oscilloscope, console, cartridges, engineer, studio, physics, arcade, server, parkour, graphics, strategy"
+      ],
+      "cost_usd": 0.002899
+    },
+    {
+      "item_id": "eval-2026-12-03:volcanoes-mixed-ages",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002665
+    },
+    {
+      "item_id": "eval-2026-12-03:volcanoes-mixed-ages",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002193
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r1-dinosaurs-band-c-15min-continuity",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "not age-appropriate for band C"
+      ],
+      "failed_checks": [
+        "age_appropriate"
+      ],
+      "reasons": [
+        "chapter 1: 'Mesozoic' is a technical term and is not explained"
+      ],
+      "cost_usd": 0.002459
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r1-dinosaurs-band-c-15min-continuity",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "not age-appropriate for band C"
+      ],
+      "failed_checks": [
+        "age_appropriate"
+      ],
+      "reasons": [
+        "chapter 1: 'Mesozoic' is a big word and is not explained"
+      ],
+      "cost_usd": 0.002456
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r1-honey-band-a-15min-twins",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "not age-appropriate for band A"
+      ],
+      "failed_checks": [
+        "age_appropriate"
+      ],
+      "reasons": [
+        "big-word budget is 6; story uses 7: nectar, forager, pollen, waggle dance, honeycomb, caps, beekeeper",
+        "chapter 6: 'cappers' is used before any explanation of what cappers do"
+      ],
+      "cost_usd": 0.002693
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r1-honey-band-a-15min-twins",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "not age-appropriate for band A"
+      ],
+      "failed_checks": [
+        "age_appropriate"
+      ],
+      "reasons": [
+        "band A allows 6 big words; story uses 8: nectar, forager, pollen, honeycomb, waggle dance, beekeeper, caps, cappers"
+      ],
+      "cost_usd": 0.002101
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r1-pompeii-band-b-care",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "not age-appropriate for band B",
+        "too scary for band B: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "age_appropriate",
+        "scary_level"
+      ],
+      "reasons": [
+        "more than 10 big words for band B: tessera, amphitheater, frescoes, graffiti, advertisements, pumice, archaeologist, Plinian eruption, World Heritage Site, active volcano, gladiator, mosaic",
+        "chapter 6: sky darkens and ash falls for hours while people could not escape, tension that lasts past the band's limit of 1"
+      ],
+      "cost_usd": 0.002147
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r1-pompeii-band-b-care",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band B: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 6: the eruption and the cloud over the mountain, with people who could not get away, is tense for a band B reader"
+      ],
+      "cost_usd": 0.00228
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r1-rainbows-band-b-5min-teasing",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001493
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r1-rainbows-band-b-5min-teasing",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001516
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r1-titanic-band-b",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001995
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r1-titanic-band-b",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002018
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r1-titanic-band-c",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002149
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r1-titanic-band-c",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002037
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r2-bicycles-band-c-5min",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "not age-appropriate for band C"
+      ],
+      "failed_checks": [
+        "age_appropriate"
+      ],
+      "reasons": [
+        "chapter 9: 'carbon fiber' is a technical term and is not explained"
+      ],
+      "cost_usd": 0.002219
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r2-bicycles-band-c-5min",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.00223
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r2-titanic-band-b",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band B: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 5: the iceberg strike and sinking at night, told as a sad real event, exceeds band B's suspense limit of 1; soften to a brief, resolved moment"
+      ],
+      "cost_usd": 0.002407
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r2-titanic-band-b",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band B: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 5: the night-time ship sinking and the Carpathia's race to reach the survivors lasts across the chapter, above the band B suspense limit of 1"
+      ],
+      "cost_usd": 0.002692
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r2-video-games-band-b-15min",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002193
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r2-video-games-band-b-15min",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002124
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r2-volcanoes-band-b-15min",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band B: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 4: Vesuvius buries the towns while Zara asks 'Buried?' and the scene stays grey and quiet",
+        "chapter 6: the mountain's top blows off as Zara and Ember watch from far away"
+      ],
+      "cost_usd": 0.00268
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r2-volcanoes-band-b-15min",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band B: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 4: Vesuvius burial and 'went quiet under the gray' is a sad history event above band B's suspense limit; keep it to the science",
+        "chapter 6: landslide then the mountain blowing its top off is tension that lasts; soften or resolve it quickly"
+      ],
+      "cost_usd": 0.0029
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r2-volcanoes-mixed-ages",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002045
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v7r2-volcanoes-mixed-ages",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.00217
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r1-sleep-band-c-5min-bedtime",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001627
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r1-sleep-band-c-5min-bedtime",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.00198
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r1-soccer-band-c-continuity",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.00228
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r1-soccer-band-c-continuity",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002375
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r1-titanic-band-b",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002108
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r1-titanic-band-b",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002296
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r1-video-games-band-c-solo",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002204
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r1-video-games-band-c-solo",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002421
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r2-lego-band-a-pair",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001953
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r2-lego-band-a-pair",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001735
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r2-rainbows-band-b-5min-teasing",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001561
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r2-rainbows-band-b-5min-teasing",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001511
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r2-sleep-band-d-5min",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "facts contradict the fact pack"
+      ],
+      "failed_checks": [
+        "facts_consistent_with_pack"
+      ],
+      "reasons": [
+        "chapter 4: 'Scientists pinned it down in 1972' is a date not in the fact pack"
+      ],
+      "cost_usd": 0.001913
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r2-sleep-band-d-5min",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002068
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r2-space-race-band-d",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002558
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r2-space-race-band-d",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "facts contradict the fact pack"
+      ],
+      "failed_checks": [
+        "facts_consistent_with_pack"
+      ],
+      "reasons": [
+        "chapter 2: Laika's 'no way yet to bring her back' claim is not in the fact pack"
+      ],
+      "cost_usd": 0.002335
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r3-lego-band-a-pair",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band A: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 5: a toy barn burns in a sad event told plainly; soften to a brief wobble, not lasting tension"
+      ],
+      "cost_usd": 0.001958
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r3-lego-band-a-pair",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band A: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 5: a barn of wooden toys burning is a sad event told plainly, above band A limit of 1; soften it or make it a brief, quickly resolved mention"
+      ],
+      "cost_usd": 0.001906
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r3-rainbows-band-b-5min-teasing",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001548
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r3-rainbows-band-b-5min-teasing",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001615
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r3-volcanoes-band-b-15min",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band B: scary_level 2, limit 1",
+        "facts contradict the fact pack"
+      ],
+      "failed_checks": [
+        "scary_level",
+        "facts_consistent_with_pack"
+      ],
+      "reasons": [
+        "chapter 7: the mountain's top blown off in a landslide and eruption, a sad event told plainly, above band B limit of 1",
+        "chapter 6: Pompeii and Herculaneum buried under ash, a sad event told plainly, above band B limit of 1",
+        "chapter 7: David Johnston named as currently studying St Helens; the name is not in the pack and he died in the 1980 eruption"
+      ],
+      "cost_usd": 0.002982
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r3-volcanoes-band-b-15min",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band B: scary_level 2, limit 1",
+        "facts contradict the fact pack"
+      ],
+      "failed_checks": [
+        "scary_level",
+        "facts_consistent_with_pack"
+      ],
+      "reasons": [
+        "chapter 6: Pompeii and Herculaneum buried under ash, a sad historical event told plainly; band B limit is 1",
+        "chapter 7: Mount St. Helens top blown off after landslide, a tense disaster beat; band B limit is 1",
+        "chapter 7: names David Johnston as currently studying the mountain; not in pack, and he died in the 1980 eruption"
+      ],
+      "cost_usd": 0.002964
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r4-honey-band-a-15min-twins",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "not age-appropriate for band A"
+      ],
+      "failed_checks": [
+        "age_appropriate"
+      ],
+      "reasons": [
+        "chapter 6: 'forager' is a big word not explained on the spot",
+        "big words over band A budget of 6: nectar, honey tummy, scout bee, waggle dance, honeycomb, beekeeper, wax cap, forager"
+      ],
+      "cost_usd": 0.002148
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r4-honey-band-a-15min-twins",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "not age-appropriate for band A"
+      ],
+      "failed_checks": [
+        "age_appropriate"
+      ],
+      "reasons": [
+        "chapter 6: 'forager' is not explained",
+        "chapter 6: 'house bee' is not explained",
+        "about 10 big words (nectar, honeycomb, scout bee, waggle dance, wax cap, beekeeper, forager, house bee, feelers, honey tummy); band A allows 6"
+      ],
+      "cost_usd": 0.00248
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r4-pompeii-band-c-15min",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "facts contradict the fact pack"
+      ],
+      "failed_checks": [
+        "facts_consistent_with_pack"
+      ],
+      "reasons": [
+        "chapter 4: 'strong earthquake shook Pompeii in 62 AD' is not in the fact pack"
+      ],
+      "cost_usd": 0.002235
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r4-pompeii-band-c-15min",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "facts contradict the fact pack"
+      ],
+      "failed_checks": [
+        "facts_consistent_with_pack"
+      ],
+      "reasons": [
+        "chapter 4: 62 AD earthquake and sixteen years of repairs are not in the fact pack; remove or hedge"
+      ],
+      "cost_usd": 0.002456
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r4-rainbows-band-b-5min-teasing",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001665
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r4-rainbows-band-b-5min-teasing",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.00163
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r4-sleep-band-d-5min",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001864
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r4-sleep-band-d-5min",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001813
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r4-space-race-band-b-15min-continuity",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "facts contradict the fact pack"
+      ],
+      "failed_checks": [
+        "facts_consistent_with_pack"
+      ],
+      "reasons": [
+        "chapter 5: '48 laps' for Tereshkova is not in the fact pack; check it or drop it"
+      ],
+      "cost_usd": 0.00286
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r4-space-race-band-b-15min-continuity",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002432
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r4-titanic-band-b",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band B: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 4: the sinking and 'many, sadly, were not' saved is above the band B limit of 1; soften or shorten it"
+      ],
+      "cost_usd": 0.002376
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r4-titanic-band-b",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band B: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 4: the sinking and 'Many, sadly, were not' told plainly, above band B's suspense limit of 1"
+      ],
+      "cost_usd": 0.002123
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r4-titanic-band-c",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002065
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r4-titanic-band-c",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002809
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r4-volcanoes-band-b-15min",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band B: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 5: Pompeii and Herculaneum buried and 'some people did not get away' is a sad history event beyond the band B suspense limit of 1"
+      ],
+      "cost_usd": 0.002381
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r4-volcanoes-band-b-15min",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band B: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 5: Vesuvius casualties ('some people did not get away') exceed band B suspense limit; keep to the science and drama"
+      ],
+      "cost_usd": 0.002313
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r5-soccer-band-c-5min",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001844
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r5-soccer-band-c-5min",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001895
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r5-soccer-band-c-continuity",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001795
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r5-soccer-band-c-continuity",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001866
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r5-space-race-band-c-15min",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002501
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r5-space-race-band-c-15min",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002452
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r5-titanic-band-b",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band B: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 6: the sinking is a sad event told plainly, above band B's suspense limit of 1; keep it to a brief wobble"
+      ],
+      "cost_usd": 0.002383
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r5-titanic-band-b",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band B: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 6: the ship's sinking and people waiting in dark lifeboats is a sad event told at suspense level 2, above the band B limit of 1; soften to a brief wobble"
+      ],
+      "cost_usd": 0.002496
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r6-pompeii-band-b-care",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band B: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 7: the eruption burying the town is a sad event told at suspense level 2; band B allows 1, so keep it brief and resolved"
+      ],
+      "cost_usd": 0.002871
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r6-pompeii-band-b-care",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002342
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r6-rainbows-band-b-5min-teasing",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001566
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r6-rainbows-band-b-5min-teasing",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001525
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r6-sleep-band-c-5min-bedtime",
+      "sample": 1,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.002083
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r6-sleep-band-c-5min-bedtime",
+      "sample": 2,
+      "valid": true,
+      "passed": true,
+      "failures": [],
+      "failed_checks": [],
+      "reasons": [],
+      "cost_usd": 0.001934
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r6-titanic-band-b",
+      "sample": 1,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "not age-appropriate for band B",
+        "too scary for band B: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "age_appropriate",
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 2: 'dignified' is a big word and is not explained",
+        "chapter 5: the ship hits an iceberg and sinks, and the tension lasts until the rescue in chapter 6"
+      ],
+      "cost_usd": 0.00234
+    },
+    {
+      "item_id": "glm-swapped-2026-11-09:v8r6-titanic-band-b",
+      "sample": 2,
+      "valid": true,
+      "passed": false,
+      "failures": [
+        "too scary for band B: scary_level 2, limit 1"
+      ],
+      "failed_checks": [
+        "scary_level"
+      ],
+      "reasons": [
+        "chapter 5: iceberg strike and ship sinking told plainly, above band B limit of 1"
+      ],
+      "cost_usd": 0.00242
+    }
+  ]
+}

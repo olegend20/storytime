@@ -56,6 +56,7 @@ RUN_SCHEMA_TESTS=1 SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… SUPABASE_ANON_
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `KINDLE_FROM_EMAIL` | Send to Kindle. Unset = the feature says it is not set up, and the landing page does not mention it |
 | `WAITLIST_ENABLED` | Issue #92. Unset or `true`: lastten.org is the coming-soon page, and only an address approved at `/admin/waitlist` can create an account. `false` is the public launch: the homepage returns at `/` and anyone can sign up |
 | `SITE_URL` | `https://lastten.org`: where the waitlist invite links, wherever the owner approved from. Unset = the address the owner approved from |
+| `CHILD_AIDS_ENABLED` | Issue #155. Unset (default): the things a child uses are hidden, not stored and not sent. `true`: shown on the child's profile and used in stories. Apply `20261204000001_child_aids.sql` first (see below) |
 | `MAIL_FROM_EMAIL` | The sender of the waitlist's "your place is ready" email, e.g. `hello@lastten.org` (same SMTP settings). Unset falls back to `KINDLE_FROM_EMAIL`; with neither, approving still works and `/admin/waitlist` says no email was sent |
 
 A changed variable takes effect on the **next deployment**, not instantly: after flipping the
@@ -188,6 +189,20 @@ Do them in order; nothing is on sale until step 8.
 To stop selling: unset `BILLING_ENABLED` and redeploy. Existing subscriptions keep renewing and
 their stories are still granted (the webhook does not depend on the switch); cancel them in the
 Dashboard if billing is stopping for good.
+
+## Things a child uses (issue #155)
+
+Built and switched off. Every step is the owner's.
+
+1. **Privacy wording.** Ask your lawyer to read the new line on the privacy page and the "I agree"
+   sentence on the child's profile (`AIDS_CONSENT` in `app/children/ChildForm.tsx`). Both show only
+   once the feature is switched on.
+2. **Database.** Apply `20261204000001_child_aids.sql` by hand in the Supabase SQL editor
+   (production project). It adds three empty columns to `children`; existing children get no aids.
+   Safe to apply before or after the code ships: while the switch is off the app never reads them.
+3. **Switch on.** In Vercel → Settings → Environment Variables → Production set
+   `CHILD_AIDS_ENABLED=true` and redeploy. Try it with your own family first. To switch off, remove
+   it and redeploy: stored aids stay in the database but are not shown or sent to the writer.
 
 ## Checking a deployment
 

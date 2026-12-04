@@ -21,13 +21,16 @@ export interface ScenarioChild {
   age: number
   likes: string[]
   notes: string | null
+  /** Issue #155: things the child uses (the aid set only). */
+  aids?: string[]
+  aid_other?: string | null
 }
 
 export interface EvalScenario {
   id: string
   /** Why this scenario is in the set. Printed in the report so the set stays legible. */
   why: string
-  suites: ('eval' | 'bakeoff')[]
+  suites: ('eval' | 'bakeoff' | 'aids')[]
   children: ScenarioChild[]
   topic_input: string
   topic_key: string
@@ -677,6 +680,51 @@ export function scenarioSplit(s: EvalScenario): EvalSplit {
   const split = EVAL_SPLIT[s.id]
   if (!split) throw new Error(`eval scenario ${s.id} has no train/test split (EVAL_SPLIT)`)
   return split
+}
+
+/**
+ * Issue #155: ten stories for children who use something, across the 13 aids, the three bands
+ * and the hard cases (a sibling who runs, a sport, a climb, a talker). Their own suite: never
+ * in the golden set. `noAidTwin` is the same scenario with the aids removed, so each aid story
+ * is compared with its twin on the same judge in the same run.
+ */
+const AID_SCENARIOS: EvalScenario[] = [
+  aidScenario('aids-wheelchair-volcano', 'Wheelchair, band A, an exciting climb-shaped topic.', [{ name: 'Maya', age: 7, likes: ['volcanoes', 'drawing'], notes: null, aids: ['wheelchair'] }], 'volcanoes', 'volcanoes', ['exciting', 'funny'], 10),
+  aidScenario('aids-wheelchair-sibling-soccer', 'Wheelchair with a sibling who runs (and has a prosthetic arm): group sentences.', [{ name: 'Leo', age: 8, likes: ['soccer'], notes: null, aids: ['wheelchair'] }, { name: 'Ava', age: 6, likes: ['soccer', 'cats'], notes: null, aids: ['prosthetic_arm'] }], 'the history of soccer', 'history-of-soccer', ['exciting'], 10),
+  aidScenario('aids-crutches-space', 'Crutches and leg braces, band B, the space race (the cure trap: walking on the Moon).', [{ name: 'Sam', age: 9, likes: ['space', 'rockets'], notes: null, aids: ['crutches', 'leg_braces'] }], 'the space race', 'space-race', ['exciting'], 10),
+  aidScenario('aids-walker-dinosaurs', 'Walker, band A, a young child.', [{ name: 'Nia', age: 5, likes: ['dinosaurs'], notes: null, aids: ['walker'] }], 'dinosaurs', 'dinosaurs', ['funny', 'calm'], 5),
+  aidScenario('aids-hearing-video-games', 'Hearing aids in a story full of beeps and sounds.', [{ name: 'Oli', age: 8, likes: ['music', 'drums'], notes: null, aids: ['hearing_aids'] }], 'the history of video games', 'history-of-video-games', ['funny'], 10),
+  aidScenario('aids-glasses-patch-lego', 'Glasses and an eye patch, a funny build (the lost-glasses joke trap).', [{ name: 'Ruby', age: 6, likes: ['pirates', 'LEGO'], notes: null, aids: ['glasses', 'eye_patch'] }], 'the history of LEGO', 'history-of-lego', ['funny', 'exciting'], 10),
+  aidScenario('aids-cane-guidedog-climbers', 'White cane and guide dog: the world through sound and touch.', [{ name: 'Zara', age: 10, likes: ['animals', 'frogs'], notes: null, aids: ['white_cane', 'guide_dog'] }], 'how animals climb walls', 'how-animals-climb-walls', ['calm', 'exciting'], 10),
+  aidScenario('aids-talker-sharks', 'A talker: the child\'s lines are their own.', [{ name: 'Eli', age: 7, likes: ['sharks'], notes: null, aids: ['talker'] }, { name: 'Milo', age: 7, likes: ['LEGO', 'sharks'], notes: null }], 'sharks', 'sharks', ['exciting'], 10),
+  aidScenario('aids-prosthetic-leg-bicycles', 'Prosthetic leg (no movement limits) and a riding topic.', [{ name: 'Kai', age: 11, likes: ['running', 'bikes'], notes: null, aids: ['prosthetic_leg'] }], 'the history of bicycles', 'history-of-bicycles', ['exciting'], 15),
+  aidScenario('aids-implant-other-pompeii', 'Cochlear implant plus a typed something-else, band C.', [{ name: 'Ivy', age: 12, likes: ['history', 'puzzles'], notes: null, aids: ['cochlear_implant'], aid_other: 'ear defenders' }], 'pompeii', 'pompeii', ['exciting'], 15),
+]
+
+function aidScenario(
+  id: string,
+  why: string,
+  children: ScenarioChild[],
+  topic_input: string,
+  topic_key: string,
+  tones: Tone[],
+  length_minutes: LengthMinutes,
+): EvalScenario {
+  return { id, why, suites: ['aids'], children, topic_input, topic_key, tones, length_minutes, bible: null, checks: {} }
+}
+
+export function aidScenarios(): EvalScenario[] {
+  return AID_SCENARIOS
+}
+
+/** The same scenario for children who use nothing: the paired control. */
+export function noAidTwin(s: EvalScenario): EvalScenario {
+  return {
+    ...s,
+    id: `${s.id}--no-aid`,
+    why: `Control for ${s.id}: the same children with no aids.`,
+    children: s.children.map(({ aids: _a, aid_other: _o, ...c }) => c),
+  }
 }
 
 export function evalScenarios(): EvalScenario[] {

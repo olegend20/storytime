@@ -25,6 +25,7 @@
   "profile": {
     "likes": "Something in your child's likes stopped us tonight. Have a quick look at their profile and we'll try again.",
     "notes": "Something in your child's notes stopped us tonight. Have a quick look at their profile and we'll try again.",
+    "aid_other": "Something in the things your child uses stopped us tonight. Have a quick look at their profile and we'll try again.",
     "first_name": "That name didn't look quite right - please use letters only.",
     "display_name": "That name didn't look quite right - please use letters only."
   },

@@ -4,6 +4,7 @@ import { masterPromptIdFor } from '@/lib/ai/pricing'
 import { estimateTokens, loadPrompt } from '@/lib/prompts'
 import { dataBlock, escapeForDataBlock, field } from '@/lib/datablock'
 import { serializeBible } from '@/lib/bible/limits'
+import { hasAids, movesLine, usesLine } from '@/lib/children/aids'
 import {
   countWords,
   STORY_MAX_CHAPTERS,
@@ -90,6 +91,9 @@ export function childProfileBlocks(request: GenerationRequest): string {
           field('age', child.age),
           field('likes', child.likes.join(', ')),
           field('notes', child.notes ?? null),
+          // Issue #155: only for a child with an aid, so every other block is unchanged.
+          field('uses', usesLine(child)),
+          field('moves', movesLine(child)),
         ]
           .filter((line) => line !== '')
           .map((line) => `  ${line}`)
@@ -151,6 +155,10 @@ export function requestBlock(request: GenerationRequest): string {
     request.requested_characters.length > 0
       ? dataBlock('character_rules', loadPrompt('character-rules').body)
       : '',
+    // Issue #155: how to write a child who uses a wheelchair, hearing aids, glasses... Our
+    // text, sent only when a child in this story has one, so the cached master block and every
+    // other request stay the same bytes.
+    request.children.some(hasAids) ? dataBlock('aid_rules', loadPrompt('aid-rules').body) : '',
     request.care_notes
       ? dataBlock('handle_with_care', escapeForDataBlock(request.care_notes))
       : '',

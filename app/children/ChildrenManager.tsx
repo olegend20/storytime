@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { MAX_CHILDREN_PER_FAMILY, type ReadingLevel } from '@/lib/schemas'
+import { AID_LABEL } from '@/lib/children/aid-options'
 import ChildForm, {
   draftFromChild,
   EMPTY_DRAFT,
@@ -23,6 +24,9 @@ export interface ChildView {
   likes: string[]
   notes: string | null
   reading_level: ReadingLevel | null
+  /** Issue #155: empty while the feature is switched off. */
+  aids?: string[]
+  aid_other?: string | null
 }
 
 const READING_LEVEL_LABEL: Record<ReadingLevel, string> = {
@@ -45,7 +49,13 @@ async function readError(response: Response): Promise<string> {
   }
 }
 
-export default function ChildrenManager({ initial }: { initial: ChildView[] }) {
+export default function ChildrenManager({
+  initial,
+  aidsEnabled = false,
+}: {
+  initial: ChildView[]
+  aidsEnabled?: boolean
+}) {
   const [children, setChildren] = useState<ChildView[]>(initial)
   const [adding, setAdding] = useState(initial.length === 0)
   const [addDraft, setAddDraft] = useState<ChildDraft>(EMPTY_DRAFT)
@@ -150,6 +160,7 @@ export default function ChildrenManager({ initial }: { initial: ChildView[] }) {
                   submitLabel="Save changes"
                   busy={busy}
                   serverError={error}
+                  aidsEnabled={aidsEnabled}
                 />
               ) : (
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -163,6 +174,11 @@ export default function ChildrenManager({ initial }: { initial: ChildView[] }) {
                     ) : null}
                     {child.notes ? (
                       <p className="mt-1 mb-0 text-sm opacity-60">{child.notes}</p>
+                    ) : null}
+                    {aidsEnabled && ((child.aids?.length ?? 0) > 0 || child.aid_other) ? (
+                      <p className="mt-1 mb-0 text-sm opacity-65" data-testid="child-aids">
+                        Uses: {[...(child.aids ?? []).map((k) => AID_LABEL[k] ?? k), ...(child.aid_other ? [child.aid_other] : [])].join(' · ')}
+                      </p>
                     ) : null}
                     {child.reading_level ? (
                       <p className="mt-1 mb-0 text-xs opacity-55">
@@ -212,6 +228,7 @@ export default function ChildrenManager({ initial }: { initial: ChildView[] }) {
             submitLabel="Add child"
             busy={busy}
             serverError={error}
+            aidsEnabled={aidsEnabled}
           />
         </div>
       ) : (

@@ -71,7 +71,8 @@ describe('landing copy', () => {
     'text-only': () => !/image_url|audio_url|video/i.test(readFileSync('lib/schemas/story.ts', 'utf8')),
     // Rule 7: the child shape has no surname, birthdate, photo or location.
     'child-data-minimal': () =>
-      Object.keys(ChildInput.shape).sort().join() === ['age', 'first_name', 'likes', 'notes', 'reading_level'].join(),
+      Object.keys(ChildInput.shape).sort().join() ===
+      ['age', 'aid_other', 'aids', 'first_name', 'likes', 'notes', 'reading_level'].join(),
     'true-facts': () => /true_facts/.test(readFileSync('lib/schemas/story.ts', 'utf8')),
     // No push or notification API in the service worker, and no streak or badge anywhere in
     // the interface. (The copy does not say "no scores" while a waiting game keeps one.)

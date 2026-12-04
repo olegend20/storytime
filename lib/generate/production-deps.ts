@@ -84,6 +84,8 @@ export class GuardrailsInputGuard implements InputGuard {
         first_name: c.first_name,
         likes: c.likes ?? [],
         notes: c.notes ?? null,
+        // Issue #155: read only while the switch is on (absent otherwise).
+        ...(c.aid_other ? { aid_other: c.aid_other } : {}),
       })),
       youngestAge: input.youngestAge,
       youngestName: youngest?.first_name ?? null,

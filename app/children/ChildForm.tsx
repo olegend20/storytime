@@ -1,8 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { ChildInput, type ReadingLevel } from '@/lib/schemas'
+import { ChildInput, MAX_AIDS_PER_CHILD, type ChildAidKey, type ReadingLevel } from '@/lib/schemas'
 import { FIELD_MAX_LENGTH } from '@/lib/http/sanitize'
+import { AID_OPTIONS } from '@/lib/children/aid-options'
 
 /**
  * F3: the child form, used for both "add" and "edit".
@@ -18,6 +19,11 @@ export interface ChildDraft {
   likes: string[]
   notes: string
   reading_level: '' | ReadingLevel
+  /** Issue #155: the things the child uses, ticked from the list. */
+  aids: ChildAidKey[]
+  aid_other: string
+  /** "I agree to store this": needed while any aid is set. */
+  aids_consent: boolean
 }
 
 export const EMPTY_DRAFT: ChildDraft = {
@@ -26,6 +32,9 @@ export const EMPTY_DRAFT: ChildDraft = {
   likes: [],
   notes: '',
   reading_level: '',
+  aids: [],
+  aid_other: '',
+  aids_consent: false,
 }
 
 export function draftFromChild(child: {
@@ -34,13 +43,20 @@ export function draftFromChild(child: {
   likes: string[]
   notes: string | null
   reading_level: ReadingLevel | null
+  aids?: string[]
+  aid_other?: string | null
 }): ChildDraft {
+  const aids = (child.aids ?? []) as ChildAidKey[]
   return {
     first_name: child.first_name,
     age: String(child.age),
     likes: [...child.likes],
     notes: child.notes ?? '',
     reading_level: child.reading_level ?? '',
+    aids: [...aids],
+    aid_other: child.aid_other ?? '',
+    // Stored aids were stored with the parent's agreement.
+    aids_consent: aids.length > 0 || !!child.aid_other,
   }
 }
 
@@ -51,9 +67,20 @@ export interface ChildPayload {
   likes: string[]
   notes: string | null
   reading_level: ReadingLevel | null
+  /** Issue #155: sent only while the feature is switched on. */
+  aids?: ChildAidKey[]
+  aid_other?: string | null
+  aids_consent?: boolean
 }
 
 const MAX_LIKES = 10
+
+/** Issue #155: the parent-facing wording, kept here so the tests read the same text. */
+export const AIDS_HEADING = (name: string) => `Things ${name || 'your child'} uses`
+export const AIDS_HELP = (name: string) =>
+  `We use this so stories fit ${name || 'your child'}. It is mentioned lightly and is never the point of the story.`
+export const AIDS_CONSENT =
+  'I agree to StoryTime storing this. We keep only what you tick, never a diagnosis, and you can remove it at any time.'
 
 const inputClass =
   'w-full rounded-lg border border-black/15 bg-white px-3 py-2 text-base dark:border-white/20 dark:bg-white/5'
@@ -66,6 +93,7 @@ export default function ChildForm({
   submitLabel,
   busy,
   serverError,
+  aidsEnabled = false,
 }: {
   draft: ChildDraft
   setDraft: (next: ChildDraft) => void
@@ -74,6 +102,8 @@ export default function ChildForm({
   submitLabel: string
   busy: boolean
   serverError: string | null
+  /** Issue #155: the switch, read on the server and passed down. Off hides the section. */
+  aidsEnabled?: boolean
 }) {
   const [error, setError] = useState<string | null>(null)
   const [likeDraft, setLikeDraft] = useState('')
@@ -102,6 +132,9 @@ export default function ChildForm({
       likes: draft.likes,
       notes: draft.notes.trim() === '' ? null : draft.notes,
       reading_level: draft.reading_level === '' ? null : draft.reading_level,
+      ...(aidsEnabled
+        ? { aids: draft.aids, aid_other: draft.aid_other.trim() === '' ? null : draft.aid_other.trim() }
+        : {}),
     }
     if (!Number.isFinite(candidate.age)) {
       setError('Age must be between 1 and 17.')
@@ -112,8 +145,14 @@ export default function ChildForm({
       setError(parsed.error.issues[0]?.message ?? 'Please check the details.')
       return
     }
+    const anyAid = aidsEnabled && (parsed.data.aids.length > 0 || !!parsed.data.aid_other)
+    if (anyAid && !draft.aids_consent) {
+      setError('Please tick the box to agree before we save the things your child uses.')
+      return
+    }
     setError(null)
-    onSubmit(parsed.data)
+    const { aids, aid_other, ...rest } = parsed.data
+    onSubmit(aidsEnabled ? { ...rest, aids, aid_other, aids_consent: anyAid ? draft.aids_consent : false } : rest)
   }
 
   return (
@@ -247,6 +286,66 @@ export default function ChildForm({
           <option value="older">Older than their age</option>
         </select>
       </div>
+
+      {aidsEnabled ? (
+        <fieldset className="m-0 border-0 p-0" data-testid="aids-section">
+          <legend className="block text-sm font-medium">
+            {AIDS_HEADING(draft.first_name.trim())}{' '}
+            <span className="font-normal opacity-55">(optional)</span>
+          </legend>
+          <p className="mt-1 mb-2 text-xs opacity-65">{AIDS_HELP(draft.first_name.trim())}</p>
+          <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
+            {AID_OPTIONS.map((option) => {
+              const key = option.key as ChildAidKey
+              const checked = draft.aids.includes(key)
+              const full = !checked && draft.aids.length >= MAX_AIDS_PER_CHILD
+              return (
+                <label key={key} className={`flex items-center gap-2 text-sm ${full ? 'opacity-45' : ''}`}>
+                  <input
+                    type="checkbox"
+                    name="aids"
+                    value={key}
+                    checked={checked}
+                    disabled={full}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        aids: e.target.checked ? [...draft.aids, key] : draft.aids.filter((a) => a !== key),
+                      })
+                    }
+                  />
+                  {option.label}
+                </label>
+              )
+            })}
+          </div>
+          <label htmlFor="aid_other" className="mt-3 block text-sm">
+            Something else <span className="opacity-55">(optional)</span>
+          </label>
+          <input
+            id="aid_other"
+            name="aid_other"
+            value={draft.aid_other}
+            maxLength={FIELD_MAX_LENGTH.aid_other}
+            placeholder="weighted blanket"
+            onChange={(e) => setDraft({ ...draft, aid_other: e.target.value })}
+            className={`mt-1.5 ${inputClass}`}
+            autoComplete="off"
+          />
+          {draft.aids.length > 0 || draft.aid_other.trim() !== '' ? (
+            <label className="mt-3 flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                name="aids_consent"
+                checked={draft.aids_consent}
+                onChange={(e) => setDraft({ ...draft, aids_consent: e.target.checked })}
+                className="mt-1"
+              />
+              <span>{AIDS_CONSENT}</span>
+            </label>
+          ) : null}
+        </fieldset>
+      ) : null}
 
       {error ?? serverError ? (
         <p role="alert" className="m-0 text-sm text-red-700 dark:text-red-400">

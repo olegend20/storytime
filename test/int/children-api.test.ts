@@ -138,8 +138,12 @@ describe.runIf(dbUp)('F3 children endpoint', () => {
     })
     expect(response.status).toBe(201)
     const created = (await body(response)).child!
+    // Issue #155 added the things a child uses (empty unless the parent adds them, with consent).
     expect(Object.keys(created).sort()).toEqual([
       'age',
+      'aid_other',
+      'aids',
+      'aids_consent_at',
       'created_at',
       'family_id',
       'first_name',

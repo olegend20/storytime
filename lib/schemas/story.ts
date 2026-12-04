@@ -82,6 +82,14 @@ export const GenerationRequest = z.object({
         age: z.number().int(),
         likes: z.array(z.string()),
         notes: z.string().nullable(),
+        /**
+         * Issue #155: things the child uses (keys from the closed list). Absent when the child
+         * has none or the feature is switched off, so those requests are byte-identical to
+         * before (VT-AID7).
+         */
+        aids: z.array(z.string()).optional(),
+        /** Issue #155: the parent's own short "something else", escaped like every parent value. */
+        aid_other: z.string().nullable().optional(),
       }),
     )
     .min(1),

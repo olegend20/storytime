@@ -61,6 +61,7 @@ describe('s3.2 sanitizer', () => {
       notes: 300,
       title: 60,
       display_name: 60,
+      aid_other: 40,
     })
     const long = 'a'.repeat(250)
     expect(sanitizeText(long, 'topic_input').text).toHaveLength(200)

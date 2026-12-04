@@ -17,6 +17,7 @@ import { evalScenarios, scenarioBand, selectScenarios, type EvalScenario } from 
 import { fmt, mean, median, min, p95, quantile } from './stats'
 import type { CapContext, JudgeContext } from './types'
 import type { CloseKind } from '@/lib/ai/types'
+import { usesLine } from '@/lib/children/aids'
 
 /**
  * F13 - the quality evaluation harness behind `pnpm eval`.
@@ -181,6 +182,8 @@ export interface EvalResult {
 export interface EvalConfig {
   /** Scenario ids, or a comma-separated spec (the `EVAL_SCENARIOS` workflow input). */
   scenarios?: string
+  /** The scenarios to choose from. Default: the golden set (`evalScenarios()`). Issue #155's aid eval passes its own. */
+  pool?: EvalScenario[]
   pipeline?: StoryPipeline
   provider?: StoryProvider
   sink?: GenerationLogSink
@@ -351,6 +354,7 @@ function judgeContextFor(scenario: EvalScenario): JudgeContext {
       age: c.age,
       likes: c.likes,
       notes: c.notes,
+      ...(usesLine(c) ? { uses: usesLine(c) } : {}),
     })),
     age_band: band,
     tones: scenario.tones,
@@ -366,7 +370,7 @@ const NO_PROGRESS = (): void => {}
 
 export async function runEval(config: EvalConfig = {}): Promise<EvalResult> {
   const progress = config.onProgress ?? NO_PROGRESS
-  const scenarios = selectScenarios(evalScenarios(), config.scenarios)
+  const scenarios = selectScenarios(config.pool ?? evalScenarios(), config.scenarios)
   const sink = config.sink ?? new MemoryLogSink()
   const prompt = loadJudgePrompt()
 

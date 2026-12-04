@@ -17,6 +17,8 @@ export const MOCK_CHILDREN: readonly Child[] = [
     likes: ['LEGO', 'sharks', 'building towers'],
     notes: null,
     reading_level: 'typical',
+    aids: [],
+    aid_other: null,
   },
   {
     id: 'c2222222-2222-4222-8222-222222222222',
@@ -26,6 +28,8 @@ export const MOCK_CHILDREN: readonly Child[] = [
     likes: ['dinosaurs', 'diggers'],
     notes: null,
     reading_level: 'younger',
+    aids: [],
+    aid_other: null,
   },
   {
     id: 'c3333333-3333-4333-8333-333333333333',
@@ -35,5 +39,7 @@ export const MOCK_CHILDREN: readonly Child[] = [
     likes: ['Roblox', 'building games in Roblox Studio', 'soccer'],
     notes: null,
     reading_level: 'older',
+    aids: [],
+    aid_other: null,
   },
 ]

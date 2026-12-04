@@ -37,6 +37,8 @@ export const FIELD_MAX_LENGTH = {
   topic_input: 200,
   first_name: 30,
   like: 40,
+  /** Issue #155: one short thing the child uses that is not on the list. */
+  aid_other: 40,
   notes: 300,
   /** series.title and families.display_name are both `<= 60` in the schema. */
   title: 60,

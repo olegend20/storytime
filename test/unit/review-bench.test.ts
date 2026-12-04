@@ -62,7 +62,7 @@ describe('review bench', () => {
   })
 
   it('VT-Q5 (#202): scores the writer - reviewer passes, failures by judgement, and the deterministic checks', () => {
-    const passing = { age_appropriate: true, scary_level: 0, kids_are_active_participants: true, facts_consistent_with_pack: true, tone_matches_request: true, reasons: [] }
+    const passing = { age_appropriate: true, scary_level: 0, kids_are_active_participants: true, facts_consistent_with_pack: true, tone_matches_request: true, aids_handled_well: true, reasons: [] }
     expect(failedChecks(passing, 'A')).toEqual([])
     expect(failedChecks({ ...passing, scary_level: 3, kids_are_active_participants: false }, 'A')).toEqual(['scary_level', 'kids_are_active_participants'])
 
