@@ -104,18 +104,33 @@ export function scanBlocklist(
   return hits.sort((a, b) => a.index - b.index)
 }
 
+/**
+ * Issue #149 (owner's yes, 2026-12-03): two years joined by a dash - "(1977-1978)" in a
+ * chapter heading - are a span of time, not a phone number. Only that exact shape: two
+ * four-digit years from 1000 to 2099, a hyphen or en dash between them, and nothing else in
+ * the match (no country code, no area code in brackets). Every other phone shape still fails.
+ */
+const YEAR_RANGE = /^(?:1\d{3}|20\d{2})[-–](?:1\d{3}|20\d{2})$/
+
 /** GUARDRAILS.md §4.2: no URLs, emails or phone numbers in a story. */
-export const CONTACT_PATTERNS: { kind: string; pattern: RegExp }[] = [
+export const CONTACT_PATTERNS: { kind: string; pattern: RegExp; except?: RegExp }[] = [
   { kind: 'url', pattern: /\b(?:https?:\/\/|www\.)\S+/i },
   { kind: 'url', pattern: /\b[a-z0-9-]+\.(?:com|net|org|io|co\.uk|gov|edu)\b/i },
   { kind: 'email', pattern: /\b[^\s@]+@[^\s@]+\.[a-z]{2,}\b/i },
-  { kind: 'phone', pattern: /(?:\+\d{1,3}[\s-]?)?(?:\(\d{2,4}\)[\s-]?)?\d{3,4}[\s-]\d{3,4}\b/ },
+  { kind: 'phone', pattern: /(?:\+\d{1,3}[\s-]?)?(?:\(\d{2,4}\)[\s-]?)?\d{3,4}[\s–-]\d{3,4}\b/, except: YEAR_RANGE },
 ]
 
 export function findContactInfo(text: string): { kind: string; match: string } | null {
-  for (const { kind, pattern } of CONTACT_PATTERNS) {
-    const m = pattern.exec(text)
-    if (m) return { kind, match: m[0] }
+  for (const { kind, pattern, except } of CONTACT_PATTERNS) {
+    // Every match, not just the first: a year range early on must not hide a number later.
+    const all = new RegExp(pattern.source, pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`)
+    for (const m of text.matchAll(all)) {
+      // The exception is for a whole match only: "441977-1978" is a number whose match starts
+      // mid-run, not a year range.
+      const before = m.index > 0 ? text[m.index - 1]! : ''
+      if (except?.test(m[0]) && !/\d/.test(before)) continue
+      return { kind, match: m[0] }
+    }
   }
   return null
 }

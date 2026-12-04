@@ -25,6 +25,7 @@ import {
   type RunGenerationResult,
 } from '@/lib/generate'
 import { afterStreaming, firstDraftUntouched } from '@/lib/generate/after-streaming'
+import type { RescueEvent } from '@/lib/generate/rescue'
 import type { GateSummary } from './caps'
 import { assertThinkingDisplaySupported, parseForceDropAfterChapters, parseThinkingDisplay, type FirstDraft, type GenerateInput, type PipelineStoryResult, type StoryPipeline } from './pipeline'
 
@@ -201,7 +202,9 @@ async function generateOne(
       }
     })().catch(() => {})
 
+    const rescue: RescueEvent[] = []
     const result = await runGeneration(prepared, channel, {
+      onRescue: (event) => rescue.push(event),
       db,
       sink,
       quota: new UnmeteredQuotaService(),
@@ -240,7 +243,7 @@ async function generateOne(
         totalMs,
       },
       attempts: result.writeCalls,
-      firstDraft: firstDraftOf(result.quality, result.writeCalls, result.firstGated, result.story ?? undefined),
+      firstDraft: firstDraftOf(result.quality, result.writeCalls, result.firstGated, result.story ?? undefined, rescue),
       progress: { ...progress.stats },
     }
   } finally {
@@ -253,6 +256,7 @@ export function firstDraftOf(
   writeCalls: number,
   gated?: { story: StoryOutput; request: GenerationRequest },
   delivered?: StoryOutput,
+  rescue?: RescueEvent[],
 ): FirstDraft | null {
   if (!quality) return null
   const sentBack = quality.first_attempt ?? null
@@ -265,6 +269,7 @@ export function firstDraftOf(
     mended_rules: mendedRules,
     after_streaming: after,
     ...(gated ? { story: gated.story, request: gated.request } : {}),
+    ...(rescue ? { rescue } : {}),
   }
 }
 

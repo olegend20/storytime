@@ -228,6 +228,12 @@ function applyCapabilities(
   if (opts.thinking === 'off' && thinkingMode === 'adaptive_default_on') {
     out.thinking = { type: 'disabled' }
   }
+  // GLM through the gateway (issue #149): it thinks unless an effort is sent, and any effort
+  // switches its thinking off. Only "off" says so; nothing else sends it.
+  const offWithEffort = caps.thinking_off_with_effort
+  if (opts.thinking === 'off' && typeof offWithEffort === 'string') {
+    out.output_config = { effort: offWithEffort }
+  }
 
   if (opts.effort && caps.supports_effort === true) {
     out.output_config = { effort: opts.effort }

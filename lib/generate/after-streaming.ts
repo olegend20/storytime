@@ -1,4 +1,5 @@
 import type { QualityResult, StoryOutput } from '@/lib/schemas'
+import { withRenamesApplied } from '@/lib/quality/like-renames'
 
 /**
  * What the parent saw happen to the story after it began streaming (issue #85): nothing, a
@@ -13,9 +14,10 @@ export type AfterStreaming = 'unchanged' | 'edited' | 'replaced'
 
 /**
  * Read from the stories themselves: a new title or new headings is a replaced story (a
- * rewrite), the same ones with different text an edited one. A lost rewrite that fell back to
- * attempt 1 (#72) is not replaced, whatever the ladder did to it after. Rung 3's shorter retry
- * is replaced: the unusable draft streamed first. Without the stories, the gate's record is
+ * rewrite), the same ones with different text, or with a liked word renamed in them (#149),
+ * an edited one. A lost rewrite that fell back to attempt 1 (#72) is not replaced, whatever
+ * the ladder did to it after. Rung 3's shorter retry is replaced: the unusable draft streamed
+ * first. Without the stories, the gate's record is
  * the guess.
  */
 export function afterStreaming(quality: QualityResult, first?: StoryOutput, delivered?: StoryOutput): AfterStreaming {
@@ -23,7 +25,11 @@ export function afterStreaming(quality: QualityResult, first?: StoryOutput, deli
   if (first && delivered) {
     const outline = (s: StoryOutput) => JSON.stringify([s.title, s.subtitle, s.chapters.map((c) => c.heading)])
     const body = (s: StoryOutput) => JSON.stringify([s.chapters.map((c) => c.text), s.ending_line, s.true_facts])
-    if (outline(first) !== outline(delivered)) return 'replaced'
+    if (outline(first) !== outline(delivered)) {
+      // Issue #149: a liked word renamed in a heading ("Water Pistol" -> "Water Squirter") is
+      // an edit; any other change to the title or a heading is a rewrite.
+      return withRenamesApplied(outline(first)) === withRenamesApplied(outline(delivered)) ? 'edited' : 'replaced'
+    }
     return body(first) !== body(delivered) ? 'edited' : 'unchanged'
   }
   const fellBack = quality.rewrite_reasons.some((r) => r.startsWith('rewrite output unusable'))

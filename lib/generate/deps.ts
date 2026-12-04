@@ -5,6 +5,7 @@ import type { BlocklistData } from '@/lib/quality/blocklist'
 import { DAILY_STORY_LIMIT, type InputClassification } from '@/lib/schemas'
 import type { GetOrBuildOptions } from '@/lib/topics'
 import type { ChildProfile } from '@/lib/bible/children'
+import type { RescueObserver } from './rescue'
 
 /**
  * Seams for the two lanes that own the other halves of this pipeline.
@@ -158,6 +159,12 @@ export interface GenerationDeps {
    * stream while it thinks. Production sets it (`writerThinkingDisplay`, issue #80).
    */
   thinkingDisplay?: 'summarized'
+  /**
+   * Told what each step that tries to save a failing first draft did (issue #149): the mend,
+   * every revision round, the rewrite. Observation only; the swap bench sets it. Unset in
+   * production.
+   */
+  onRescue?: RescueObserver
 }
 
 export function resolveQuota(deps: GenerationDeps): QuotaService {

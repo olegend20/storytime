@@ -241,6 +241,8 @@ export function estimateEvalCost(
     builtTopics?: ReadonlySet<string>
     /** The forced-drop eval (issue #74): every first write is cut after this many chapters. */
     forceDropAfterChapters?: number
+    /** False for the swap bench (issue #149), which makes the stories and never scores them. */
+    includeJudge?: boolean
   } = {},
 ): CostEstimate {
   const writer = opts.writer ?? modelForRole('writer')
@@ -286,7 +288,7 @@ export function estimateEvalCost(
       usd: scenarios.reduce((n, s) => n + writeCallCost(writer, targetWordsMid(s)), 0),
     })
   }
-  lines.push({
+  if (opts.includeJudge !== false) lines.push({
     what: `SCORE ${scenarios.length} stories`,
     calls: scenarios.length,
     model: judge,

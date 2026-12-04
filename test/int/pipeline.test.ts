@@ -136,6 +136,7 @@ import { buildQualityReviewMessage, measuredForReview, QUALITY_REVIEW_THINKING_M
 import { AFTER_WRITE_MS, MAX_DROP_RETRIES, RETRY_MIN_MS, REVISE_MIN_MS, REVISE_REGATE_MS, WRITER_MAX_TOKENS } from '@/lib/generate/pipeline'
 import { MEND_MAX_TOKENS, cutViolations, mendUserMessage, passagesFor } from '@/lib/generate/mend'
 import { REVISE_MAX_ROUNDS } from '@/lib/generate/revise'
+import type { RescueEvent } from '@/lib/generate/rescue'
 import { STORY_OUTPUT_FORMAT } from '@/lib/generate/output-schema'
 import { buildBibleUpdateMessage } from '@/lib/bible'
 import { loadPrompt } from '@/lib/prompts'
@@ -984,6 +985,105 @@ describe.skipIf(!available)('F6 pipeline, streamed half (int, fixtures)', () => 
       expect(drops.revise.calls).toBe(0)
       expect(sink.rows.filter((r) => r.purpose === 'rewrite')).toHaveLength(1)
       expect(result.status).toBe('ready')
+      if (result.bibleUpdate) await result.bibleUpdate
+    })
+
+    it('VT-SW1a (#149): a revision that passes is reported as one round that stopped on "passed", and no rewrite', async () => {
+      const run = await prepared()
+      stubResponsesFor(run)
+      drops.revise.reply = JSON.stringify({ edits: [{ part: 'chapter', index: 0, find: SENTENCE, replace: REPLACEMENT }] })
+      let reviewCall = 0
+      const safetyReviewer = { review: async (): Promise<OutputSafetyReview> => (++reviewCall === 1 ? tooScary : clean) }
+      const events: RescueEvent[] = []
+      const { result } = await collect(run, {
+        db: family.db, sink: new MemoryLogSink(), quota: new RecordingQuota(), safetyReviewer, now: () => FIXED_NOW,
+        onRescue: (e) => events.push(e),
+      })
+
+      expect(result.status).toBe('ready')
+      const rounds = events.filter((e) => e.step === 'revise')
+      expect(rounds).toHaveLength(1)
+      expect(rounds[0]).toMatchObject({ step: 'revise', round: 1, stop: 'passed', edits: 1, leftReasons: [] })
+      expect(events.some((e) => e.step === 'rewrite')).toBe(false)
+      if (result.bibleUpdate) await result.bibleUpdate
+    })
+
+    it('VT-RN5 (#149): a child who likes water pistols gets "his pistol" renamed in place - no revision, no rewrite', async () => {
+      const run = await prepared()
+      run.request = {
+        ...run.request,
+        children: run.request.children.map((c, i) => (i === 0 ? { ...c, likes: ['water pistols'] } : c)),
+      }
+      const base = stubStory()
+      const withPistol: StoryOutput = {
+        ...base,
+        chapters: base.chapters.map((c, i) => (i === 2 ? { ...c, text: `${c.text} Milo aimed his pistol at the sky.` } : c)),
+      }
+      stubResponsesFor(run, { story: withPistol })
+      // What the gate and the bible update see once the word is renamed.
+      const renamed: StoryOutput = {
+        ...withPistol,
+        chapters: withPistol.chapters.map((c, i) => (i === 2 ? { ...c, text: c.text.replace('his pistol', 'his water squirter') } : c)),
+      }
+      stubFixture(
+        'quality',
+        callFixtureKey({
+          model: modelForRole('quality_reviewer'),
+          system: [{ text: loadPrompt('quality-review').body }],
+          messages: [{ role: 'user', content: buildQualityReviewMessage(renamed, run.request, FIXTURE_FACT_PACK, measuredForReview(renamed, run.request.age_band)) }],
+          maxTokens: QUALITY_REVIEW_THINKING_MAX_TOKENS,
+        }),
+        JSON.stringify(STUB_PASSING_REVIEW),
+        { input_tokens: 7_800, output_tokens: 120 },
+      )
+      stubFixture(
+        'bible_update',
+        callFixtureKey({
+          model: modelForRole('helper'),
+          system: [{ text: loadPrompt('bible-update').body }],
+          messages: [{ role: 'user', content: buildBibleUpdateMessage(BIBLE_AT_START, renamed, { topic: run.topicLabel, storyId: run.storyId, date: '2026-09-27', tones: run.request.tones }) }],
+          maxTokens: 4_000,
+        }),
+        JSON.stringify(stubBible(BIBLE_AT_START.children)),
+        { input_tokens: 4_600, output_tokens: 640 },
+      )
+      const safetyReviewer = { review: async (): Promise<OutputSafetyReview> => clean }
+      const events: RescueEvent[] = []
+      const sink = new MemoryLogSink()
+      const { result } = await collect(run, {
+        db: family.db, sink, quota: new RecordingQuota(), safetyReviewer, now: () => FIXED_NOW,
+        onRescue: (e) => events.push(e),
+      })
+
+      expect(result.status).toBe('ready')
+      expect(events.find((e) => e.step === 'rename')).toMatchObject({ step: 'rename', attempt: 1, words: ['pistol'], replacements: 1, fixed: true })
+      expect(events.some((e) => e.step === 'revise' || e.step === 'rewrite')).toBe(false)
+      expect(result.writeCalls).toBe(1)
+      expect(result.quality?.attempt).toBe(1)
+      expect(result.story?.chapters[2]!.text).toContain('Milo aimed his water squirter at the sky.')
+      expect(JSON.stringify(result.story)).not.toMatch(/\bpistol\b/i)
+      if (result.bibleUpdate) await result.bibleUpdate
+    })
+
+    it('VT-SW1b (#149): a revision that still fails is reported with the reasons left, then the rewrite', async () => {
+      const run = await prepared()
+      stubResponsesFor(run, { rewriteReasons: reasons })
+      drops.revise.reply = JSON.stringify({ edits: [{ part: 'chapter', index: 0, find: SENTENCE, replace: REPLACEMENT }] })
+      let reviewCall = 0
+      const safetyReviewer = { review: async (): Promise<OutputSafetyReview> => (++reviewCall <= 2 ? tooScary : clean) }
+      const events: RescueEvent[] = []
+      const { result } = await collect(run, {
+        db: family.db, sink: new MemoryLogSink(), quota: new RecordingQuota(), safetyReviewer, now: () => FIXED_NOW,
+        onRescue: (e) => events.push(e),
+      })
+
+      expect(result.status).toBe('ready')
+      const rounds = events.filter((e) => e.step === 'revise')
+      expect(rounds[0]).toMatchObject({ round: 1, stop: 'still_failing', edits: 1 })
+      expect(rounds[0]?.step === 'revise' && rounds[0].leftReasons).toEqual(reasons)
+      // Round 2's edit no longer applies: nothing changed, so it stops on "no_edits".
+      expect(rounds[1]).toMatchObject({ round: 2, stop: 'no_edits', edits: 0 })
+      expect(events.at(-1)).toEqual({ step: 'rewrite', reasons })
       if (result.bibleUpdate) await result.bibleUpdate
     })
   })
