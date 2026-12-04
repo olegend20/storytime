@@ -1071,8 +1071,11 @@ export async function runGeneration(
       }
     }
 
-    // Issue #149: the rewrite can bring the liked word back; it is renamed the same way.
-    if (gate.result.attempt === 2 && gate.result.outcome !== 'pass') await renameLiked(2, request)
+    // Issue #149: the rewrite can bring the liked word back; it is renamed the same way. Not
+    // when the rewrite fell back to attempt 1 (#72): regating would erase the fallback record
+    // ("rewrite output unusable") the saved result and the after-streaming count rely on.
+    const fellBack = gate.result.rewrite_reasons.some((r) => r.startsWith('rewrite output unusable'))
+    if (gate.result.attempt === 2 && gate.result.outcome !== 'pass' && !fellBack) await renameLiked(2, request)
 
     // Issue #32: before a discard, mend (rung 1) and then cut (rung 2). A cut counts only
     // when every hard violation was placed and removed, and what it leaves goes through

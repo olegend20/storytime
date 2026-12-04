@@ -69,6 +69,9 @@ describe('first draft', () => {
     expect(firstDraftOf(sentBack, 2, { story: first, request }, newHeadings)?.after_streaming).toBe('replaced')
     const fewerChapters = { ...first, chapters: first.chapters.slice(0, 1) } as StoryOutput
     expect(firstDraftOf(sentBack, 1, { story: first, request }, fewerChapters)?.after_streaming).toBe('replaced')
+    // A rewrite that keeps headings close is still a rewrite: only a liked word renamed is an edit.
+    const oneWordRewrite = { ...first, chapters: chapters('Chapter 1: The Water Pistol That Sparkled', 'Chapter 2: Sun Behind You') } as StoryOutput
+    expect(firstDraftOf(sentBack, 2, { story: first, request }, oneWordRewrite)?.after_streaming).toBe('replaced')
     const newTitle = { ...renamed, title: 'Dev and the Sunbeam' } as StoryOutput
     expect(firstDraftOf(sentBack, 2, { story: first, request }, newTitle)?.after_streaming).toBe('replaced')
   })

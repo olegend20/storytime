@@ -23,6 +23,7 @@ describe('the phone check and year ranges', () => {
       'Or 0999-1000.', // nor is 0999
       'The war (1914-1918) ended. Call 555-1234 to hear more.',
       'In 1977 1978 2024', // a space is not a year range
+      'Call 441977-1978 tonight.', // a number whose match would start mid-run is not a year range
     ]) {
       expect(findContactInfo(text)?.kind, text).toBe('phone')
     }

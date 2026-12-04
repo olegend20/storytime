@@ -125,7 +125,10 @@ export function findContactInfo(text: string): { kind: string; match: string } |
     // Every match, not just the first: a year range early on must not hide a number later.
     const all = new RegExp(pattern.source, pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`)
     for (const m of text.matchAll(all)) {
-      if (except?.test(m[0])) continue
+      // The exception is for a whole match only: "441977-1978" is a number whose match starts
+      // mid-run, not a year range.
+      const before = m.index > 0 ? text[m.index - 1]! : ''
+      if (except?.test(m[0]) && !/\d/.test(before)) continue
       return { kind, match: m[0] }
     }
   }

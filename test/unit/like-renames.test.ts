@@ -24,12 +24,24 @@ describe('renaming a banned word that comes from a child\'s like', () => {
     const out = renameLikedBannedWords(story, ['pistol', 'pistols'], ['water pistols', 'rainbows'])
     expect(out.renamed.sort()).toEqual(['pistol', 'pistols'])
     expect(out.replacements).toBe(4)
-    expect(out.story.title).toBe('Dev and the Water squirter Rain')
+    expect(out.story.title).toBe('Dev and the Water Squirter Rain')
     expect(out.story.chapters[1]!.text).toContain('Dev aimed his water squirter at the cloud. The water squirter went splosh. Water squirters away!')
     expect(banned(storyText(out.story))).toEqual([])
     // Nothing else moved.
     expect(out.story.chapters[0]).toEqual(story.chapters[0])
     expect(out.story.true_facts).toEqual(story.true_facts)
+  })
+
+  it('VT-RN1b (review of #156): a hyphenated liked item is renamed whole, and a Title Case heading stays in Title Case', () => {
+    const story = storyWith('Dev grabbed his water-pistol. Then the squirt-gun went splosh.')
+    const withHeading = { ...story, chapters: story.chapters.map((c, i) => (i === 0 ? { ...c, heading: 'Chapter 1: The Water Pistol That Glowed' } : c)) }
+    const out = renameLikedBannedWords(withHeading, ['pistol', 'gun'], ['water pistols', 'squirt guns'])
+    expect(out.story.chapters[1]!.text).toContain('Dev grabbed his water squirter. Then the water squirter went splosh.')
+    expect(out.story.chapters[1]!.text).not.toMatch(/water-water|squirt-water/)
+    expect(out.story.chapters[0]!.heading).toBe('Chapter 1: The Water Squirter That Glowed')
+    // A sentence start stays sentence case.
+    const start = renameLikedBannedWords(storyWith('Pistol ready, Dev waited.'), ['pistol'], ['water pistols'])
+    expect(start.story.chapters[1]!.text).toContain('Water squirter ready, Dev waited.')
   })
 
   it('VT-RN2: without the like, nothing is renamed - the word still fails and goes down the ladder as before', () => {

@@ -30,6 +30,12 @@
       "url": "https://understudylabs.com",
       "fetched": "2026-11-28",
       "note": "glm-5.3-flash is listed for the organization; the catalog publishes no limits, reasoning parameters or price. Issue #132. No Claude row was changed, so the Anthropic pages were not re-fetched."
+    },
+    {
+      "page": "Models overview and Pricing",
+      "url": "https://platform.claude.com/docs/en/models/overview",
+      "fetched": "2026-12-04",
+      "note": "Issue #149 (CLAUDE.md rule 2, before adding `thinking_off_with_effort` to the GLM row). Both pages re-fetched: every Claude model in this file is still listed, and config/pricing.json matches the pricing page for all five. No Claude row changed. Newer models exist (claude-sonnet-5-5, claude-fable-5-2); choosing a model is the owner's."
     }
   ],
   "roles": {
@@ -147,7 +153,7 @@
       "supports_temperature": false,
       "supports_web_search": false,
       "thinking_off_with_effort": "low",
-      "notes": "Issue #132: the writer for the owner's family during the trial (OWNER_WRITING_MODEL), never a role default. Reached through the Understudy gateway's catalog. The catalog publishes no limits or reasoning parameters; this row records what the 2026-11-06 smoke test and the eight evals of 2026-11-07/09 ran with. Through the gateway, sending any effort switches its thinking off, so `supports_effort` stays false. Issue #149: `thinking_off_with_effort` is what a call that asks for `thinking: 'off'` sends to get that (the in-place revision), and nothing else sends it. No Claude row was changed, so the Anthropic pages were not re-fetched."
+      "notes": "Issue #132: the writer for the owner's family during the trial (OWNER_WRITING_MODEL), never a role default. Reached through the Understudy gateway's catalog. The catalog publishes no limits or reasoning parameters; this row records what the 2026-11-06 smoke test and the eight evals of 2026-11-07/09 ran with. Through the gateway, sending any effort switches its thinking off, so `supports_effort` stays false. Issue #149: `thinking_off_with_effort` is what a call that asks for `thinking: 'off'` sends to get that (the in-place revision), and nothing else sends it. The Anthropic pages were re-fetched on 2026-12-04 (sources)."
     }
   }
 }

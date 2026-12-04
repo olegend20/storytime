@@ -25,6 +25,7 @@ import type { StoryOutput } from '@/lib/schemas'
  *   --model=ID         the revising model (default: the writer role)
  *   --thinking=off     ask the revising model not to think (issue #149: GLM's revisions ran out
  *                      of tokens thinking)
+ *   --no-rename        skip the like-rename step (issue #149), to measure without it
  *   --label=NAME       a short name for the result file
  */
 
@@ -78,7 +79,7 @@ async function main(): Promise<void> {
         let edits = 0
         let rejected = 0
         // Issue #149: as the pipeline does, a banned word from a child's like is renamed first.
-        if (gate.needsRewrite && !value('no-rename')) {
+        if (gate.needsRewrite && !process.argv.includes('--no-rename')) {
           const r = renameLikedBannedWords(story, bannedWordsIn(gate.result.failures), item.request.children.flatMap((c) => c.likes))
           if (r.renamed.length > 0) {
             story = r.story
