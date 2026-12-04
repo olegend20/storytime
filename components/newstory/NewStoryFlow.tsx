@@ -473,10 +473,24 @@ export function NewStoryFlow({
               open={optionsOpen || blocker === 'no_tone'}
               onToggle={(event) => setOptionsOpen(event.currentTarget.open)}
             >
+              {/*
+                Laid out like the heroes card above it - a small label, what will be used in the
+                story's own type, and "Change" - so it reads as something to tap, not fine print.
+                The hint names calm only while calm is not chosen: most stories are made between
+                8 and 11pm, and few parents found calm behind the old one-line summary.
+              */}
               <summary>
-                <span>Story options</span>
+                <span className="st-options-head">
+                  <span className="st-label-sm">Story options</span>
+                  <span className="st-options-value" data-testid="options-summary">
+                    {optionsSummary}
+                  </span>
+                  {form.tones.includes('calm') ? null : (
+                    <span className="st-options-hint">Try Calm &amp; sleepy.</span>
+                  )}
+                </span>
                 <span className="st-options-summary">
-                  <span data-testid="options-summary">{optionsSummary}</span>
+                  <span className="st-options-change">Change</span>
                   <ChevronDown width={16} height={16} className="st-chev" />
                 </span>
               </summary>

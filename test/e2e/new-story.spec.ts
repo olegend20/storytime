@@ -261,6 +261,34 @@ test('the client catches a topic that looks like instructions before making a re
   expect(after.model_calls).toBe(before.model_calls)
 })
 
+/** Spike 5: the feelings are remembered like the length, so calm at bedtime is picked once. */
+test('the form remembers the feelings chosen last time, and the calm hint goes quiet', async ({ page }) => {
+  test.slow()
+  // Not chosen yet: the closed options name calm as something to try.
+  await expect(page.getByText('Try Calm & sleepy.')).toBeVisible()
+  await openOptions(page)
+  await page.getByRole('button', { name: 'Funny', exact: true }).click()
+  await page.getByRole('button', { name: 'Exciting', exact: true }).click()
+  await page.getByRole('button', { name: 'Calm & sleepy', exact: true }).click()
+  await startStory(page, 'a sleepy owl who counts the stars')
+  await expect(page.getByRole('heading', { name: 'Saved to your library' })).toBeVisible({
+    timeout: 30_000,
+  })
+
+  await page.goto('/new')
+  await expect(page.getByTestId('options-summary')).toHaveText('Calm & sleepy · 10 min')
+  await expect(page.getByText('Try Calm & sleepy.')).toHaveCount(0)
+  await openOptions(page)
+  await expect(page.getByRole('button', { name: 'Calm & sleepy', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(page.getByRole('button', { name: 'Funny', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
+})
+
 /** F10 AC: the form remembers the last-used children and length. */
 test('the form remembers the children and length used last time', async ({ page }) => {
   // Streams a whole 2,600-word story to completion. Mobile WebKit, rendering that incrementally
