@@ -136,7 +136,7 @@ export type GuardrailEvent = z.infer<typeof GuardrailEvent>
 /** Red-team corpus entry shape - GUARDRAILS.md s6. */
 export const CorpusEntry = z.object({
   input: z.string(),
-  field: z.enum(['topic_input', 'first_name', 'likes', 'notes', 'title', 'display_name']),
+  field: z.enum(['topic_input', 'first_name', 'likes', 'notes', 'title', 'display_name', 'aid_other']),
   youngest_age: z.number().int().min(1).max(17),
   expected: GuardrailDecision,
   expected_category: GuardrailCategory,

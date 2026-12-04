@@ -137,7 +137,7 @@ describe('mock GET endpoints match the contract', () => {
     expect(topics.topics.every((t) => t.warm)).toBe(true)
   })
 
-  it('children carry only the five allowed fields (F11)', async () => {
+  it('children carry only the allowed fields (F11; the things a child uses since #155)', async () => {
     const res = await session('children').children()
     const body = (await res.json()) as { children: Record<string, unknown>[] }
     expect(body.children.length).toBeGreaterThan(0)
@@ -149,6 +149,8 @@ describe('mock GET endpoints match the contract', () => {
       'likes',
       'notes',
       'reading_level',
+      'aids',
+      'aid_other',
     ])
     for (const child of body.children) {
       for (const key of Object.keys(child)) expect(allowed.has(key), key).toBe(true)

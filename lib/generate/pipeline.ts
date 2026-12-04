@@ -44,6 +44,8 @@ import {
 } from '@/lib/topics'
 import { reviewPassed, runQualityGate } from '@/lib/quality'
 import { bannedWordsIn, renameLikedBannedWords } from '@/lib/quality/like-renames'
+import { requestChild } from '@/lib/children/aids'
+import { strongMentions } from '@/lib/quality/aids'
 import { charactersTakingPart } from '@/lib/guardrails/output'
 import { borrowsCharacter, requestedCharacters } from '@/lib/guardrails/classify'
 import { cutViolations, mendStory } from './mend'
@@ -269,12 +271,7 @@ export async function prepareGeneration(
 
   const target = targetWords({ band, minutes: body.length_minutes })
   const request: GenerationRequest = {
-    children: children.map((c) => ({
-      name: c.first_name,
-      age: c.age,
-      likes: c.likes ?? [],
-      notes: c.notes ?? null,
-    })),
+    children: children.map((c) => requestChild(c)),
     age_band: band,
     tones: body.tones,
     length_minutes: body.length_minutes,
@@ -1210,6 +1207,7 @@ export async function runGeneration(
       topic: prepared.topicLabel,
       tones: prepared.request.tones,
       excludeCharacters: prepared.request.requested_characters,
+      excludeAidWords: prepared.request.children.flatMap((c) => strongMentions(c)),
       // `deps.now` exists so a test can pin this date: it goes into the bible-update prompt,
       // and a prompt that changes at midnight cannot be replayed from a fixture.
       date: (deps.now?.() ?? new Date()).toISOString().slice(0, 10),

@@ -44,6 +44,8 @@ export default defineConfig({
       WAITLIST_ENABLED: 'true',
       MAIL_FROM_EMAIL: 'hello@storytime.local',
       OWNER_USER_ID: E2E_OWNER_ID,
+      /** Issue #155: the things a child uses, on here so VT-AID4 can rehearse the profile. */
+      CHILD_AIDS_ENABLED: 'true',
     },
   },
 })

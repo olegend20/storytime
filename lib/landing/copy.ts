@@ -140,8 +140,9 @@ export const QUESTIONS: ReadonlyArray<{ q: string; a: string }> = [
     q: 'What do you keep about my child?',
     a:
       'A first name, an age, the things they like, an optional reading level and any notes you ' +
-      'choose to add, so the story can be about them. No surname, no birthday, no photo, no ' +
-      'location. You can delete all of it at any time.',
+      'choose to add, so the story can be about them. If you choose, the things they use, such ' +
+      'as a wheelchair or glasses, so the story fits them: never a diagnosis. No surname, no ' +
+      'birthday, no photo, no location. You can delete all of it at any time.',
   },
   {
     q: SCREEN_QUESTION,

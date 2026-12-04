@@ -11,6 +11,7 @@ import {
   type GenerationRequest,
   type StoryOutput,
 } from '@/lib/schemas'
+import { usesLine } from '@/lib/children/aids'
 
 /**
  * The single model review in the F7 gate: one call to the `quality_reviewer` model, and only when the deterministic
@@ -77,7 +78,12 @@ export function buildQualityReviewMessage(
         youngest_age: Math.min(...request.children.map((c) => c.age)),
         // Every age, not only the youngest: with mixed ages the rubric gives each older
         // child a hook per chapter, and a reviewer who cannot see them marks the hooks down.
-        children: request.children.map((c) => ({ name: c.name, age: c.age })),
+        // Issue #155: what a child uses, only for a child who has something - every other
+        // review request is unchanged.
+        children: request.children.map((c) => {
+          const uses = usesLine(c)
+          return uses ? { name: c.name, age: c.age, uses } : { name: c.name, age: c.age }
+        }),
         ...(measured ? { measured_by_code: measured } : {}),
         tones: request.tones,
         length_minutes: request.length_minutes,
@@ -158,6 +164,7 @@ export async function runQualityReview(
       kids_are_active_participants: false,
       facts_consistent_with_pack: false,
       tone_matches_request: false,
+      aids_handled_well: true,
       reasons: [`quality review output did not validate; treating as a failure${invalidBecause(result.text)}`.slice(0, 300)],
     }
     return { review, text: result.text, valid: false, costUsd: result.costUsd }
@@ -178,7 +185,7 @@ export function invalidBecause(text: string): string {
 }
 
 /**
- * The failures that decide pass/fail: the five structured verdicts plus the band's
+ * The failures that decide pass/fail: the six structured verdicts plus the band's
  * scary-level limit (GUARDRAILS.md §4.3). `reasons` is commentary and does NOT fail a story
  * on its own - a reviewer noting "chapter 3 is a bit long" must not trigger a rewrite.
  */
@@ -195,6 +202,9 @@ export function reviewVerdictFailures(review: QualityReview, band: AgeBand): str
   }
   if (!review.facts_consistent_with_pack) out.push('facts contradict the fact pack')
   if (!review.tone_matches_request) out.push('tone does not match the requested tones')
+  if (review.aids_handled_well === false) {
+    out.push('what a child uses is not handled lightly: never contradicted, never the plot, no pity, no cure')
+  }
   return out
 }
 

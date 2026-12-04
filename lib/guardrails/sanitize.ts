@@ -14,6 +14,8 @@ export const GUARDED_FIELDS = [
   'notes',
   'title',
   'display_name',
+  /** Issue #155: the "something else" a child uses, typed by the parent. */
+  'aid_other',
 ] as const
 export type GuardedField = (typeof GUARDED_FIELDS)[number]
 
@@ -25,6 +27,7 @@ export const FIELD_MAX_LENGTH: Record<GuardedField, number> = {
   notes: 300,
   title: 60,
   display_name: 60,
+  aid_other: 40,
 }
 
 /** s3.2: "Reject topic inputs that are only punctuation/emoji or under 2 characters." */

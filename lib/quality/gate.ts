@@ -103,7 +103,12 @@ export async function runQualityGate(opts: GateOptions): Promise<GateOutcome> {
 
   const deterministic = runDeterministicChecks({
     story: opts.story,
-    children: request.children.map((c) => ({ name: c.name, age: c.age })),
+    children: request.children.map((c) => ({
+      name: c.name,
+      age: c.age,
+      ...(c.aids ? { aids: c.aids } : {}),
+      ...(c.aid_other ? { aid_other: c.aid_other } : {}),
+    })),
     band,
     minutes: request.length_minutes,
     targetWords: target,

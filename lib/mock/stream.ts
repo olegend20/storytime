@@ -47,6 +47,7 @@ function mockQuality(story: LibraryStory): QualityResult {
       kids_are_active_participants: true,
       facts_consistent_with_pack: true,
       tone_matches_request: true,
+      aids_handled_well: true,
       reasons: [],
     },
     safety: {

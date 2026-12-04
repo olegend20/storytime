@@ -105,7 +105,7 @@ export interface L1Payload {
   title?: string | null
   display_name?: string | null
   /** Additional children in the request - every child's fields are checked (s3.1). */
-  children?: { first_name: string; likes?: string[]; notes?: string | null }[]
+  children?: { first_name: string; likes?: string[]; notes?: string | null; aid_other?: string | null }[]
 }
 
 export interface L1PayloadResult {
@@ -163,6 +163,8 @@ export function checkPayload(payload: L1Payload): L1PayloadResult {
     run('first_name', child.first_name)
     for (const like of child.likes ?? []) run('likes', like)
     if (child.notes) run('notes', child.notes)
+    // Issue #155: the parent's "something else" gets every check a like gets.
+    if (child.aid_other) run('aid_other', child.aid_other)
   }
 
   return { ok: failure === null, failure, sanitized }

@@ -71,7 +71,8 @@ describe('landing copy', () => {
     'text-only': () => !/image_url|audio_url|video/i.test(readFileSync('lib/schemas/story.ts', 'utf8')),
     // Rule 7: the child shape has no surname, birthdate, photo or location.
     'child-data-minimal': () =>
-      Object.keys(ChildInput.shape).sort().join() === ['age', 'first_name', 'likes', 'notes', 'reading_level'].join(),
+      Object.keys(ChildInput.shape).sort().join() ===
+      ['age', 'aid_other', 'aids', 'first_name', 'likes', 'notes', 'reading_level'].join(),
     'true-facts': () => /true_facts/.test(readFileSync('lib/schemas/story.ts', 'utf8')),
     // No push or notification API in the service worker, and no streak or badge anywhere in
     // the interface. (The copy does not say "no scores" while a waiting game keeps one.)
@@ -91,7 +92,7 @@ describe('landing copy', () => {
     expect(promise.body).toMatch(/how they read/i)
     expect(promise.body).toMatch(/never a surname, a photo or a location/i)
     const answer = QUESTIONS.find((x) => /keep about my child/i.test(x.q))!.a
-    for (const stored of [/first name/i, /an age/i, /things they like/i, /reading level/i, /notes/i]) {
+    for (const stored of [/first name/i, /an age/i, /things they like/i, /reading level/i, /notes/i, /things they use/i]) {
       expect(answer).toMatch(stored)
     }
   })

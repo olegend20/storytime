@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabaseService } from '@/lib/supabase/service'
 import { bandForAges, type AgeBand } from '@/lib/schemas'
 import type { BibleChild } from '@/lib/schemas'
+import { childAidsEnabled } from '@/lib/children/aids'
 
 /**
  * Read-only view of children for the AI core. Lane 1 owns children CRUD (F3); this is
@@ -16,6 +17,9 @@ export interface ChildProfile {
   likes: string[]
   notes: string | null
   reading_level: 'younger' | 'typical' | 'older' | null
+  /** Issue #155: read only while CHILD_AIDS_ENABLED is on; absent otherwise. */
+  aids?: string[]
+  aid_other?: string | null
 }
 
 export class UnknownChildrenError extends Error {
@@ -38,12 +42,16 @@ export async function loadChildProfiles(
   const ids = [...new Set(childIds)]
   const { data, error } = await db
     .from('children')
-    .select('id, first_name, age, likes, notes, reading_level')
+    .select(
+      childAidsEnabled()
+        ? 'id, first_name, age, likes, notes, reading_level, aids, aid_other'
+        : 'id, first_name, age, likes, notes, reading_level',
+    )
     .eq('family_id', familyId)
     .in('id', ids)
   if (error) throw new Error(`loadChildProfiles: ${error.message}`)
 
-  const rows = (data ?? []) as ChildProfile[]
+  const rows = (data ?? []) as unknown as ChildProfile[]
   const found = new Map(rows.map((r) => [r.id, r]))
   const missing = ids.filter((id) => !found.has(id))
   if (missing.length > 0) throw new UnknownChildrenError(missing)

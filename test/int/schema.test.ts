@@ -97,9 +97,22 @@ describe.runIf(process.env.RUN_SCHEMA_TESTS === '1')('F1 schema introspection', 
   it('children has exactly the permitted columns', async () => {
     const { error } = await db!
       .from('children')
-      .select('id,family_id,first_name,age,likes,notes,reading_level,created_at,updated_at')
+      .select('id,family_id,first_name,age,likes,notes,reading_level,aids,aid_other,aids_consent_at,created_at,updated_at')
       .limit(0)
     expect(error).toBeNull()
+  })
+
+  /**
+   * VT-AID2 (issue #155): the things a child uses are stored as the aid only - keys from the
+   * closed list, one short "something else", and when the parent agreed - and never a reason.
+   */
+  it('VT-AID2: children has the aid columns and nothing about a diagnosis', async () => {
+    const { error: present } = await db!.from('children').select('aids,aid_other,aids_consent_at').limit(0)
+    expect(present, `aid columns: ${present?.message}`).toBeNull()
+    for (const forbidden of ['diagnosis', 'condition', 'disability', 'medical_notes', 'health']) {
+      const { error } = await db!.from('children').select(forbidden).limit(0)
+      expect(error, `children.${forbidden} must not exist`).not.toBeNull()
+    }
   })
 
   it('the admin views from F12 exist', async () => {

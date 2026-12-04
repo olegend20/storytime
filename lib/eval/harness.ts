@@ -181,6 +181,8 @@ export interface EvalResult {
 export interface EvalConfig {
   /** Scenario ids, or a comma-separated spec (the `EVAL_SCENARIOS` workflow input). */
   scenarios?: string
+  /** The scenarios to choose from. Default: the golden set (`evalScenarios()`). Issue #155's aid eval passes its own. */
+  pool?: EvalScenario[]
   pipeline?: StoryPipeline
   provider?: StoryProvider
   sink?: GenerationLogSink
@@ -366,7 +368,7 @@ const NO_PROGRESS = (): void => {}
 
 export async function runEval(config: EvalConfig = {}): Promise<EvalResult> {
   const progress = config.onProgress ?? NO_PROGRESS
-  const scenarios = selectScenarios(evalScenarios(), config.scenarios)
+  const scenarios = selectScenarios(config.pool ?? evalScenarios(), config.scenarios)
   const sink = config.sink ?? new MemoryLogSink()
   const prompt = loadJudgePrompt()
 

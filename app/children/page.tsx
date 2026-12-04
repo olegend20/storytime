@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { currentFamily } from '@/lib/auth/session'
 import { listChildren } from '@/lib/children/service'
+import { childAidsEnabled } from '@/lib/children/aids'
 import ChildrenManager, { type ChildView } from './ChildrenManager'
 
 export const metadata: Metadata = { title: 'Children — StoryTime' }
@@ -21,7 +22,10 @@ export default async function ChildrenPage() {
     likes: c.likes ?? [],
     notes: c.notes,
     reading_level: c.reading_level,
+    aids: c.aids,
+    aid_other: c.aid_other,
   }))
+  const aidsEnabled = childAidsEnabled()
 
   return (
     <main className="mx-auto w-full max-w-2xl px-5 py-10">
@@ -35,7 +39,7 @@ export default async function ChildrenPage() {
         First name, age and a few likes are all a story needs. Nothing here is shared with
         anyone.
       </p>
-      <ChildrenManager initial={view} />
+      <ChildrenManager initial={view} aidsEnabled={aidsEnabled} />
     </main>
   )
 }

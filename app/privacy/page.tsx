@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PrivacyPromises } from '@/components/PrivacyCopy'
+import { childAidsEnabled } from '@/lib/children/aids'
 
 export const metadata: Metadata = {
   title: 'Privacy — StoryTime',
@@ -27,6 +28,9 @@ export const metadata: Metadata = {
  * two hand-written copies of a privacy promise will eventually disagree.
  */
 export default function PrivacyPage() {
+  // Issue #155: the things a child uses appear here only while the feature is switched on.
+  // The wording is pending the owner's lawyer (see DEPLOY.md).
+  const aids = childAidsEnabled()
   return (
     <main className="mx-auto w-full max-w-2xl px-5 py-12">
       <p className="m-0 text-sm">
@@ -57,7 +61,7 @@ export default function PrivacyPage() {
       <section className="mb-8">
         <h2 className="mb-2 text-lg font-semibold">What we store about a child</h2>
         <p className="mt-0 text-[0.95rem] leading-relaxed">
-          Exactly five things, and there is no database column for anything else:
+          Exactly {aids ? 'six' : 'five'} things, and there is no database column for anything else:
         </p>
         <ul className="m-0 list-disc space-y-1.5 pl-5 text-[0.95rem] leading-relaxed">
           <li>
@@ -77,6 +81,14 @@ export default function PrivacyPage() {
           <li>
             <strong>An optional reading level</strong> — younger, typical or older than their age.
           </li>
+          {aids ? (
+            <li data-testid="privacy-aids">
+              <strong>Optionally, things they use</strong> — such as a wheelchair, glasses or
+              hearing aids, ticked from a list, and one short thing you type. Only if you tick a box
+              to agree. We use it only so their stories fit them, never store a diagnosis or the
+              reason, and you can remove it at any time.
+            </li>
+          ) : null}
         </ul>
         <p className="mb-0 text-[0.95rem] leading-relaxed">
           Please keep the note about the story, not about the child&apos;s life: it is the one
@@ -135,6 +147,7 @@ export default function PrivacyPage() {
           <li>the first name you gave each child, so they can be the hero;</li>
           <li>their age, so the words and the adventure suit them;</li>
           <li>their likes, any note you added, and their reading level;</li>
+          {aids ? <li>if you added them, the things they use, such as a wheelchair;</li> : null}
           <li>the topic you typed.</li>
         </ul>
         <p className="text-[0.95rem] leading-relaxed">

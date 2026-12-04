@@ -38,6 +38,12 @@ export interface UpdateBibleOptions {
   signal?: AbortSignal
   /** Characters borrowed for this one story (issue #27): kept out of the series memory. */
   excludeCharacters?: readonly string[]
+  /**
+   * Issue #155: the words for what a child uses ("wheelchair", "hearing aids"). Never a
+   * recurring element, a catchphrase or a role note: the profile is read fresh for every
+   * story, so the series memory never needs it and must not turn it into a running gag.
+   */
+  excludeAidWords?: readonly string[]
 }
 
 export interface UpdateBibleResult {
@@ -161,6 +167,7 @@ export async function updateBibleFromStory(
     usedFallback = true
   }
   proposal = withoutCharacters(proposal, opts.excludeCharacters ?? [])
+  proposal = withoutCharacters(proposal, opts.excludeAidWords ?? [])
 
   // ---- phase 2: the write ----
   for (let writeAttempt = 1; writeAttempt <= maxAttempts; writeAttempt += 1) {

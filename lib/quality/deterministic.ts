@@ -17,6 +17,7 @@ import { sentenceLengthFailure, sentenceStats, type SentenceStats } from '@/lib/
 import { OUTPUT_BLOCKLIST, findContactInfo, scanBlocklist, type BlocklistData } from './blocklist'
 import { factTermsMissingFromStory } from './facts-in-story'
 import { hasChildAction } from './actions'
+import { aidCheckFailures } from './aids'
 
 /**
  * Deterministic output checks (F7). These run FIRST and are FREE; a failure here skips the
@@ -30,7 +31,8 @@ import { hasChildAction } from './actions'
 export interface GateInput {
   /** The parsed story, or the raw unvalidated object when parsing is what we are checking. */
   story: unknown
-  children: readonly { name: string; age: number }[]
+  /** Issue #155: `aids` / `aid_other` are present only for a child who uses something. */
+  children: readonly { name: string; age: number; aids?: readonly string[] | null; aid_other?: string | null }[]
   band: AgeBand
   minutes: LengthMinutes
   targetWords: { min: number; max: number }
@@ -212,6 +214,9 @@ export function runDeterministicChecks(input: GateInput): DeterministicResult {
   for (const name of unknown) {
     failures.push({ check: 'unknown_child_name', detail: `unknown_child_name:${name}` })
   }
+
+  // ---- issue #155: what a child uses (only for a child with an aid) ----
+  failures.push(...aidCheckFailures(story, input.children))
 
   // ---- true facts ----
   if (

@@ -20,8 +20,10 @@ Read `storytime-plan/IMPLEMENTATION_PLAN.md` before changing anything. On confli
    `prompts/master.*.md`, `prompts/judge.*.md` or the guardrail classifier prompt requires
    re-running the affected eval and putting the before/after in the PR description.
 6. **Guardrail regressions block merge** (`GUARDRAILS.md` §6 pass criteria).
-7. **Children's data is minimal**: first name, age, likes, notes, reading level. Never add
-   a birthdate, surname, photo or location field. RLS on every family-scoped table.
+7. **Children's data is minimal**: first name, age, likes, notes, reading level, and - only
+   with the parent's agreement - the things they use from a closed list (issue #155: a
+   wheelchair, glasses..., never a diagnosis). Never add a birthdate, surname, photo or
+   location field. RLS on every family-scoped table.
 8. **Never put a previous story's text into a generation prompt.** Series memory is the
    ≤800-token Story Bible plus the shared Fact Pack. If you find yourself reaching for
    story history, stop — that is the exact cost problem this design exists to prevent.

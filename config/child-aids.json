@@ -1,0 +1,124 @@
+{
+  "$comment": "Issue #155 (owner's decisions, 2026-12-04): the closed list of things a child uses, shown as tick boxes on the child's profile. Only the aid is stored, never a diagnosis. `phrase` is what the writer is told ('Maya uses a wheelchair'). `avoid` are movement words the story must never use with this child as the subject; `instead` are words the writer is offered. `mentions` are the words that count as mentioning the aid (the gate's title and over-use checks). Keys are the stored values: never rename one, add a new key instead.",
+  "max_per_child": 4,
+  "other_max_chars": 40,
+  "aids": [
+    {
+      "key": "wheelchair",
+      "label": "Wheelchair",
+      "phrase": "uses a wheelchair",
+      "group": "mobility",
+      "avoid": ["run", "runs", "ran", "running", "jump", "jumps", "jumped", "jumping", "hop", "hops", "hopped", "hopping", "skip", "skips", "skipped", "skipping", "climb", "climbs", "climbed", "climbing", "walk", "walks", "walked", "walking", "tiptoe", "tiptoes", "tiptoed", "tiptoeing", "stomp", "stomps", "stomped", "stomping", "kick", "kicks", "kicked", "kicking", "stand up", "stands up", "stood up", "standing up", "step", "steps", "stepped", "stepping", "dance", "danced", "dancing", "march", "marched", "marching", "sprint", "sprinted", "sprinting", "jog", "jogged", "jogging", "crawl", "crawled", "crawling", "leap", "leaps", "leapt", "leaped", "leaping"],
+      "instead": ["rolled", "wheeled", "zoomed", "spun", "raced", "glided", "pushed off", "whizzed"],
+      "mentions": ["wheelchair", "wheelchairs", "chair", "wheels"]
+    },
+    {
+      "key": "walker",
+      "label": "Walker",
+      "phrase": "uses a walker",
+      "group": "mobility",
+      "avoid": ["run", "runs", "ran", "running", "jump", "jumps", "jumped", "jumping", "hop", "hops", "hopped", "hopping", "skip", "skips", "skipped", "skipping", "climb", "climbs", "climbed", "climbing", "sprint", "sprinted", "sprinting", "leap", "leaps", "leapt", "leaped", "leaping"],
+      "instead": ["walked", "stepped", "made her way", "set off", "hurried", "went"],
+      "mentions": ["walker", "walking frame", "frame"]
+    },
+    {
+      "key": "crutches",
+      "label": "Crutches",
+      "phrase": "uses crutches",
+      "group": "mobility",
+      "avoid": ["run", "runs", "ran", "running", "jump", "jumps", "jumped", "jumping", "hop", "hops", "hopped", "hopping", "skip", "skips", "skipped", "skipping", "sprint", "sprinted", "sprinting", "leap", "leaps", "leapt", "leaped", "leaping", "kick", "kicks", "kicked", "kicking"],
+      "instead": ["swung along", "walked", "set off", "hurried", "went"],
+      "mentions": ["crutches", "crutch"]
+    },
+    {
+      "key": "leg_braces",
+      "label": "Leg braces",
+      "phrase": "wears leg braces",
+      "group": "mobility",
+      "avoid": ["sprint", "sprinted", "sprinting", "leap", "leaps", "leapt", "leaped", "leaping"],
+      "instead": ["walked", "hurried", "set off", "went"],
+      "mentions": ["leg braces", "braces", "brace"]
+    },
+    {
+      "key": "prosthetic_leg",
+      "label": "Prosthetic leg",
+      "phrase": "has a prosthetic leg",
+      "group": "limb",
+      "avoid": [],
+      "instead": [],
+      "mentions": ["prosthetic leg", "prosthetic", "new leg", "robot leg"]
+    },
+    {
+      "key": "prosthetic_arm",
+      "label": "Prosthetic arm or hand",
+      "phrase": "has a prosthetic arm and hand",
+      "group": "limb",
+      "avoid": [],
+      "instead": [],
+      "mentions": ["prosthetic arm", "prosthetic hand", "prosthetic", "robot arm", "robot hand"]
+    },
+    {
+      "key": "glasses",
+      "label": "Glasses",
+      "phrase": "wears glasses",
+      "group": "sight",
+      "avoid": [],
+      "instead": [],
+      "mentions": ["glasses", "spectacles", "specs"]
+    },
+    {
+      "key": "eye_patch",
+      "label": "Eye patch",
+      "phrase": "wears an eye patch",
+      "group": "sight",
+      "avoid": [],
+      "instead": [],
+      "mentions": ["eye patch", "eyepatch", "patch"]
+    },
+    {
+      "key": "hearing_aids",
+      "label": "Hearing aids",
+      "phrase": "wears hearing aids",
+      "group": "hearing",
+      "avoid": [],
+      "instead": [],
+      "mentions": ["hearing aids", "hearing aid"]
+    },
+    {
+      "key": "cochlear_implant",
+      "label": "Cochlear implant",
+      "phrase": "has a cochlear implant",
+      "group": "hearing",
+      "avoid": [],
+      "instead": [],
+      "mentions": ["cochlear implant", "implant", "processor"]
+    },
+    {
+      "key": "white_cane",
+      "label": "White cane",
+      "phrase": "uses a white cane",
+      "group": "sight",
+      "avoid": [],
+      "instead": [],
+      "mentions": ["white cane", "cane"]
+    },
+    {
+      "key": "guide_dog",
+      "label": "Guide dog",
+      "phrase": "has a guide dog",
+      "group": "sight",
+      "avoid": [],
+      "instead": [],
+      "mentions": ["guide dog"]
+    },
+    {
+      "key": "talker",
+      "label": "Talker (communication device)",
+      "phrase": "talks with a talker (a communication device)",
+      "group": "communication",
+      "avoid": [],
+      "instead": [],
+      "mentions": ["talker", "communication device", "tablet"]
+    }
+  ]
+}

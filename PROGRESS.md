@@ -23,6 +23,7 @@ verification tests named in each feature's section (plus `GUARDRAILS.md` §7 and
 | F13 | Quality evaluation harness | 3 | 2 | ⏸ calibration 6/6; live adapter built. **Owner: no further eval spend** | 5 |
 | F14 | Model bake-off | 6 | 5 | ⏸ **Owner: not running** ($37.71). Writing model to be chosen by reading stories | 5 |
 | F15 | Guardrails | 10 | 10 | ✅ VTs green (fixture mode). Route wiring, event audit and 24h purge schedule were missing until 2026-09-28. Launch still needs a live corpus run within 7 days | 6 |
+| #155 | Things a child uses (aids) | 15 | 15 | 🟡 built behind `CHILD_AIDS_ENABLED` (off); draft PR, **not merged - owner decides**; evals in the PR | lead |
 
 Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
