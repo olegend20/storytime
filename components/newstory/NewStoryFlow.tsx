@@ -64,8 +64,8 @@ const CHIPS_SHOWN = 3
  *
  * This is the one creator: `/` (signed in), `/dashboard` and `/new` all mount it (issue #17).
  *
- * Tap budget (AC: "≤3 taps before typing the topic on a phone"). Children and length are restored
- * from the last story, tones default to funny + exciting, every child is selected on a first
+ * Tap budget (AC: "≤3 taps before typing the topic on a phone"). Children, length and tones are
+ * restored from the last story (tones start as funny + exciting), every child is selected on a first
  * visit, and tone and length sit behind "Story options" with their values in view — so reaching
  * the topic costs one tap at most. With a mouse the field is focused for you; on a touch screen
  * it is not, so the keyboard does not jump up before the parent has looked at the page.
@@ -247,8 +247,12 @@ export function NewStoryFlow({
       return
     }
     setShowTopicError(false)
-    // F10 AC: "the form remembers the last-used children and length".
-    saveFormMemory({ childIds: effectiveForm.childIds, lengthMinutes: effectiveForm.lengthMinutes })
+    // F10 AC: "the form remembers the last-used children and length" - and the feelings too.
+    saveFormMemory({
+      childIds: effectiveForm.childIds,
+      lengthMinutes: effectiveForm.lengthMinutes,
+      tones: effectiveForm.tones,
+    })
 
     // Before 'start': nothing here may throw once the page shows it is connecting.
     const generationId = newGenerationId()

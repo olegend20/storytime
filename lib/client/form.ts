@@ -36,12 +36,18 @@ export interface StoryFormState {
  * Defaults chosen so a returning parent can tap the topic field and start typing:
  *  - length 10 (§0, the product default),
  *  - funny + exciting, the pairing all four reference stories were written with.
- * Children come from the remembered selection, so the common case is zero taps before typing.
+ * Children, length and feelings come from the last story, so the common case is zero taps
+ * before typing - and a family that picked "Calm & sleepy" last night gets it again tonight.
  */
 export const DEFAULT_TONES: Tone[] = ['funny', 'exciting']
 
 export function initialFormState(
-  remembered: { childIds: readonly string[]; lengthMinutes: LengthMinutes },
+  remembered: {
+    childIds: readonly string[]
+    lengthMinutes: LengthMinutes
+    /** The last-chosen feelings; missing or empty means "never chosen", so the defaults apply. */
+    tones?: readonly Tone[]
+  },
   /** Every child in the family, used only for the first-ever visit. */
   allChildIds: readonly string[] = [],
 ): StoryFormState {
@@ -61,7 +67,10 @@ export function initialFormState(
   return {
     childIds,
     topic: '',
-    tones: [...DEFAULT_TONES],
+    tones:
+      remembered.tones && remembered.tones.length > 0
+        ? remembered.tones.slice(0, MAX_TONES)
+        : [...DEFAULT_TONES],
     lengthMinutes: remembered.lengthMinutes,
   }
 }

@@ -85,6 +85,20 @@ describe('defaults', () => {
     expect(state.childIds).toEqual([CHILD_A, CHILD_B])
     expect(state.lengthMinutes).toBe(15)
     expect(state.topic).toBe('')
+    // Memory written before feelings were remembered has none: the defaults apply.
+    expect(state.tones).toEqual(DEFAULT_TONES)
+  })
+
+  it('restores the remembered feelings, so calm at bedtime is picked once, not nightly', () => {
+    const state = initialFormState({ childIds: [CHILD_A], lengthMinutes: 10, tones: ['calm'] })
+    expect(state.tones).toEqual(['calm'])
+    expect(initialFormState({ childIds: [], lengthMinutes: 10, tones: [] }).tones).toEqual(DEFAULT_TONES)
+  })
+
+  it('a restored feelings list is a copy, so toggling never edits the remembered one', () => {
+    const remembered = { childIds: [CHILD_A], lengthMinutes: 10 as const, tones: ['calm' as Tone] }
+    toggleTone(initialFormState(remembered), 'silly')
+    expect(remembered.tones).toEqual(['calm'])
   })
 })
 
