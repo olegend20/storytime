@@ -34,6 +34,16 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-04 — fewer stories swapped while the parent reads (issue #149, DECISIONS #270-275)
+
+Owner's goal: fewer stories replaced by a rewrite after streaming began; target 3 or fewer of 32, mean at least 4.26, 0 disqualified, no guardrail loosened.
+
+- **Measured first** (`pnpm eval:swaps`, no judge, GLM 5.3 Flash): 5, 6 and 7 of 32 replaced. Causes: band B sad history (Titanic, volcanoes, Apollo 1), facts, big words, revisions that ran out of tokens, a liked water pistol, a year range read as a phone number.
+- **Fixes:** a revision that ran out of tokens is retried once with thinking off; a banned word from a child's like is renamed ("water squirter"), not rewritten; a year range is not a phone number; the reviewer names the scary moment (quality-review v5); the GLM writer no longer says anyone died in a band B story (master.glm v2); a renamed heading word counts as edited, not swapped.
+- **After:** swap bench 1 and 5 of 32; judged F13 runs mean 4.40 and 4.41, 0 disqualified, replaced 3 and 4 of 32, first drafts untouched 17 and 14. Target met on average (3.25 over four runs, down from 6), not on every run. Band B sad history is still the largest remaining cause.
+- Both judged runs print FAIL for a pre-existing check: titanic-band-b's delivered story above band B's scary limit (7 of the last 11 evals), and once sleep-band-a-5min-dark at level 1 against its scenario's 0 (also seen 2026-10-21 to 10-23).
+- Spend: about $32 of the $40 approved.
+
 ### 2026-12-03 — three tiers: Free (3 a month + fairy tales), 15 for $5, 35 for $10 (issue #152, DECISIONS #269)
 
 Owner's decision: the free tier is a marketing cost, three new stories every month (no rollover)

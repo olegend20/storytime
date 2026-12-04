@@ -152,7 +152,7 @@ describe('VT-WT2: the master prompt follows the writer', () => {
     const versions = promptVersions('master')
     expect(versions.every((v) => existsSync(join(process.cwd(), 'prompts', `master.v${v}.md`)))).toBe(true)
     expect(loadPrompt('master').file.endsWith(`master.v${versions[0]}.md`)).toBe(true)
-    expect(promptVersions('master.glm')).toEqual([1])
+    expect(promptVersions('master.glm')).toEqual([2, 1])
   })
 
   it('PROMPT_PIN_MASTER still pins master, and does not move the GLM prompt', () => {
@@ -160,15 +160,17 @@ describe('VT-WT2: the master prompt follows the writer', () => {
     process.env.PROMPT_PIN_MASTER = String(older)
     resetPromptCache()
     expect(buildPrompt(input).masterPromptVersion).toBe(older)
-    expect(buildPrompt({ ...input, writerModel: GLM }).masterPromptVersion).toBe(1)
+    expect(buildPrompt({ ...input, writerModel: GLM }).masterPromptVersion).toBe(2)
   })
 
-  it('the safety, data and output sections of master.glm are those of master v6, but for a stricter rule 3', () => {
+  it('the safety, data and output sections of master.glm are those of master v6, but for stricter rules 2 and 3', () => {
     // The tuned prompt changed how the story is told, not the rules. Sections 7-8 are v6's word
     // for word; section 6 differs only in hard rule 3, where a disaster's day is never a scene
-    // for bands A-C (stricter than v6's "told from safety" for band B).
+    // for bands A-C (stricter than v6's "told from safety" for band B), and, since master.glm v2
+    // (#149), in rules 2 and 3 saying no one died for band B (the suspense scale puts a sad event
+    // told plainly above band B's limit).
     const section = (body: string, from: string, to: string) => body.slice(body.indexOf(`\n## ${from}`), body.indexOf(`\n## ${to}`))
-    const withoutRule3 = (text: string) => text.slice(0, text.indexOf('3. **Nothing written to frighten.**')) + text.slice(text.indexOf('4. **No self-harm'))
+    const withoutRule3 = (text: string) => text.slice(0, text.indexOf('2. **No graphic violence.**')) + text.slice(text.indexOf('4. **No self-harm'))
     process.env.PROMPT_PIN_MASTER = '6'
     resetPromptCache()
     const v6 = loadPrompt('master').body
@@ -178,5 +180,7 @@ describe('VT-WT2: the master prompt follows the writer', () => {
     expect(withoutRule3(section(glm, '6', '7')).length).toBeGreaterThan(1000)
     expect(withoutRule3(section(glm, '6', '7'))).toBe(withoutRule3(section(v6, '6', '7')))
     expect(section(glm, '6', '7')).toMatch(/the children never visit\s+its day/)
+    expect(section(glm, '6', '7')).toMatch(/Band B never says that\s+anyone died/)
+    expect(section(glm, '6', '7')).toMatch(/stated\* plainly for bands C and up/)
   })
 })
