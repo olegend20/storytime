@@ -1,6 +1,9 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
+import { ArrowRight } from '@/components/Icons'
+import { chooseForTonight } from '@/lib/client/storage'
 import { MAX_CHILDREN_PER_FAMILY, type ReadingLevel } from '@/lib/schemas'
 import ChildForm, {
   draftFromChild,
@@ -54,6 +57,8 @@ export default function ChildrenManager({ initial }: { initial: ChildView[] }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  /** The child just added: the page then offers one clear way on to tonight's story with them. */
+  const [justAdded, setJustAdded] = useState<ChildView | null>(null)
 
   const atLimit = children.length >= MAX_CHILDREN_PER_FAMILY
 
@@ -77,6 +82,7 @@ export default function ChildrenManager({ initial }: { initial: ChildView[] }) {
     setChildren((current) => [...current, child])
     setAddDraft(EMPTY_DRAFT)
     setAdding(false)
+    setJustAdded(child)
     setNotice(name_generated ? generatedNameNotice(child.first_name) : `${child.first_name} added.`)
   }
 
@@ -99,6 +105,7 @@ export default function ChildrenManager({ initial }: { initial: ChildView[] }) {
     }
     setChildren((current) => current.map((c) => (c.id === id ? child : c)))
     setEditingId(null)
+    setJustAdded(null)
     setNotice(name_generated ? generatedNameNotice(child.first_name) : `${child.first_name} updated.`)
   }
 
@@ -118,6 +125,7 @@ export default function ChildrenManager({ initial }: { initial: ChildView[] }) {
     const body = (await response.json()) as { affected_series?: number }
     setChildren((current) => current.filter((c) => c.id !== child.id))
     setEditingId(null)
+    setJustAdded(null)
     setNotice(
       body.affected_series
         ? `${child.first_name} removed. Past stories they appear in are still in your library.`
@@ -131,6 +139,19 @@ export default function ChildrenManager({ initial }: { initial: ChildView[] }) {
         <p role="status" className="mb-4 mt-0 text-sm opacity-75">
           {notice}
         </p>
+      ) : null}
+
+      {justAdded ? (
+        // /dashboard, not /new: it is the same creator, but it reads the children on the server,
+        // so the parent lands on a page that already shows their child as tonight's hero.
+        <Link
+          href="/dashboard"
+          onClick={() => chooseForTonight(justAdded.id)}
+          className="btn mb-6 w-full no-underline"
+          data-testid="make-story-with-child"
+        >
+          Make tonight’s story with {justAdded.first_name} <ArrowRight />
+        </Link>
       ) : null}
 
       {children.length > 0 ? (
@@ -220,6 +241,7 @@ export default function ChildrenManager({ initial }: { initial: ChildView[] }) {
             type="button"
             onClick={() => {
               setAdding(true)
+              setJustAdded(null)
               setError(null)
             }}
             disabled={atLimit}

@@ -27,7 +27,7 @@ export default async function ChildrenPage() {
     <main className="mx-auto w-full max-w-2xl px-5 py-10">
       <p className="m-0 text-sm">
         <Link href="/dashboard" className="underline underline-offset-2 opacity-70 hover:opacity-100">
-          Dashboard
+          Tonight’s book
         </Link>
       </p>
       <h1 className="mt-3 mb-1 text-2xl font-semibold tracking-tight">Children</h1>

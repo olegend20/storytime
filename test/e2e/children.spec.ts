@@ -32,6 +32,8 @@ test.describe('F3 children profiles', () => {
       await page.getByLabel('Notes', { exact: false }).fill('Loves goalkeeping')
       await page.getByRole('button', { name: 'Add child' }).click()
       await expect(page.getByTestId('child-row')).toHaveCount(1)
+      // After adding a child there is one clear way on to tonight's story with them.
+      await expect(page.getByRole('link', { name: /Make tonight’s story with Milo/ })).toBeVisible()
 
       await page.getByRole('button', { name: 'Add a child' }).click()
       await page.getByLabel('First name').fill('Juno')
@@ -45,10 +47,14 @@ test.describe('F3 children profiles', () => {
       await expect(rows.nth(1)).toContainText('Juno')
 
       // ---------------------------------------------------------- both in the picker
-      await page.goto('/dashboard')
+      // The button names the child just added, and the creator opens with just them chosen.
+      await page.getByRole('link', { name: /Make tonight’s story with Juno/ }).click()
+      await expect(page).toHaveURL(/\/dashboard$/)
+      await expect(page.getByTestId('heroes')).toHaveText('Juno')
+      // Both are still in the family, even though only Juno is chosen for tonight.
       await expect(page.getByText('2 children')).toBeVisible()
-      await expect(page.getByText('Milo', { exact: false }).first()).toBeVisible()
-      await expect(page.getByText('Juno', { exact: false }).first()).toBeVisible()
+      await expect(page.getByText('2 children')).toContainText('Milo')
+      await expect(page.getByText('2 children')).toContainText('Juno')
 
       // ---------------------------------------------------------------- edit one
       await page.goto('/children')
