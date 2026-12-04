@@ -80,6 +80,8 @@ test.describe('VT-AID4: the things a child uses, on the profile', () => {
       await editing.getByLabel('Wheelchair').uncheck()
       await editing.getByLabel('Something else').fill('')
       await page.getByRole('button', { name: 'Save changes' }).click()
+      // The Uses line is gone the moment the form opens, so wait for the save itself.
+      await expect(page.getByRole('status')).toHaveText('Maya updated.')
       await expect(page.getByTestId('child-aids')).toHaveCount(0)
       row = await storedChild(email)
       expect(row).toMatchObject({ aids: [], aid_other: null, aids_consent_at: null })
