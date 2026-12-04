@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/brand'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -5,7 +6,7 @@ import { currentFamily } from '@/lib/auth/session'
 import { listChildren } from '@/lib/children/service'
 import ChildrenManager, { type ChildView } from './ChildrenManager'
 
-export const metadata: Metadata = { title: 'Children — StoryTime' }
+export const metadata: Metadata = { title: `Children — ${BRAND.app}` }
 
 /** F11 AC: every page that shows child data is behind auth. `proxy.ts` redirects
  * first; this second check means the page is safe even if the matcher ever changes. */

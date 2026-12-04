@@ -522,7 +522,7 @@ test('installable: a manifest, icons, and full-screen on iOS', async ({ page, re
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', /manifest\.webmanifest/)
   // Next emits the current name; iOS 16.4+ honours it, older iOS reads the apple- prefix.
   await expect(page.locator('meta[name="mobile-web-app-capable"], meta[name="apple-mobile-web-app-capable"]').first()).toHaveAttribute('content', 'yes')
-  await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content', 'StoryTime')
+  await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content', 'The Last Ten')
   await expect(page.locator('meta[name="viewport"]')).toHaveAttribute('content', /viewport-fit=cover/)
   const manifest = await request.get('/manifest.webmanifest')
   expect(manifest.ok()).toBe(true)

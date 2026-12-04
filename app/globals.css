@@ -550,13 +550,17 @@ body > main {
 @media (max-width: 480px) {
   .st-header-app .st-byline { display: none; }
   .st-header-app .st-nav { gap: 0; }
+  /* "The Last Ten" is longer than the old working name: one line, a little smaller. */
+  .st-header-app .st-wordmark { font-size: 20px; white-space: nowrap; }
+  .st-header-app .st-navlink { padding: 0 7px; }
+  .st-header-app .st-navlink[aria-current='page']::after { left: 7px; right: 7px; }
 }
 /* At 320px all of it still fits on one line, with every target kept at 44px tall. */
 @media (max-width: 360px) {
   .st-header-app .st-header-in { padding: 0 10px; gap: 4px; }
-  .st-header-app .st-wordmark { font-size: 21px; }
-  .st-header-app .st-navlink { padding: 0 6px; font-size: 13.5px; }
-  .st-header-app .st-navlink[aria-current='page']::after { left: 6px; right: 6px; }
+  .st-header-app .st-wordmark { font-size: 17px; }
+  .st-header-app .st-navlink { padding: 0 5px; font-size: 13.5px; }
+  .st-header-app .st-navlink[aria-current='page']::after { left: 5px; right: 5px; }
   .st-header-app .st-avatar { margin-left: 0; }
   /* Two long feelings and a length still read in two lines beside "Change". */
   .st-options-value { font-size: 17px; }

@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/brand'
 import { notFound } from 'next/navigation'
 import { TaleReader } from '@/components/fairytales/TaleReader'
 import { getTale, illustration, TALES, taleIllustrations, type Illustration, type SceneId } from '@/lib/fairytales'
@@ -12,7 +13,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const tale = getTale((await params).slug)
-  return { title: tale ? `${tale.title} · StoryTime` : 'Fairy tales · StoryTime' }
+  return { title: tale ? `${tale.title} · ${BRAND.app}` : `Fairy tales · ${BRAND.app}` }
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {

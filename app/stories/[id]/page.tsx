@@ -1,6 +1,7 @@
+import { BRAND } from '@/lib/brand'
 import { StoryPage } from '@/components/StoryPage'
 
-export const metadata = { title: 'Story · StoryTime' }
+export const metadata = { title: `Story · ${BRAND.app}` }
 
 /**
  * F9 reader. `params` is a promise in Next 16.

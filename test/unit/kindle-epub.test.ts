@@ -65,7 +65,7 @@ describe('the EPUB', () => {
 
   it('names the file after the story, safely', () => {
     expect(epubFilename('Milo & Juno: The Brick That Clicked!')).toBe('Milo-Juno-The-Brick-That-Clicked.epub')
-    expect(epubFilename('???')).toBe('storytime.epub')
+    expect(epubFilename('???')).toBe('the-last-ten.epub')
   })
 })
 

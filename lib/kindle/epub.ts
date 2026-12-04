@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/brand'
 import JSZip from 'jszip'
 import { parseParagraphs, type Inline } from '@/lib/client/markdown'
 import { joinNames } from '@/lib/client/reader'
@@ -115,7 +116,7 @@ export function epubFiles(input: EpubInput): { path: string; content: string }[]
       [
         `<h1>${xml(title)}</h1>`,
         story.subtitle ? `<p class="subtitle">${xml(story.subtitle)}</p>` : '',
-        input.childNames.length > 0 ? `<p>A StoryTime story for ${xml(joinNames(input.childNames))}.</p>` : '',
+        input.childNames.length > 0 ? `<p>A ${xml(BRAND.app)} story for ${xml(joinNames(input.childNames))}.</p>` : '',
         input.notice ? `<p class="notice">${xml(input.notice)}</p>` : '',
       ]
         .filter((s) => s !== '')
@@ -145,7 +146,7 @@ export function epubFiles(input: EpubInput): { path: string; content: string }[]
     <dc:identifier id="bookid">urn:uuid:${xml(input.id)}</dc:identifier>
     <dc:title>${xml(title)}</dc:title>
     <dc:language>${xml(lang)}</dc:language>
-    <dc:creator>StoryTime</dc:creator>
+    <dc:creator>${xml(BRAND.app)}</dc:creator>
     <meta property="dcterms:modified">${new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')}</meta>
   </metadata>
   <manifest>
@@ -202,5 +203,5 @@ export function epubFilename(title: string): string {
     .trim()
     .replace(/\s+/g, '-')
     .slice(0, 60)
-  return `${slug || 'storytime'}.epub`
+  return `${slug || 'the-last-ten'}.epub`
 }

@@ -38,7 +38,7 @@ export const QUESTIONS: readonly Question[] = [
   {
     kind: 'one',
     key: 'enjoyment',
-    label: 'How has StoryTime gone for your family so far?',
+    label: 'How has The Last Ten gone for your family so far?',
     choices: [
       { value: 'loved', label: 'We love it' },
       { value: 'liked', label: 'We like it' },
@@ -84,13 +84,13 @@ export const QUESTIONS: readonly Question[] = [
   {
     kind: 'text',
     key: 'wish',
-    label: 'What would make StoryTime easier for your family to use?',
+    label: 'What would make The Last Ten easier for your family to use?',
     hint: 'For example reading on an e-reader, bigger text, or any accessibility needs.',
   },
   {
     kind: 'one',
     key: 'keep_using',
-    label: 'Would you keep using StoryTime at bedtime?',
+    label: 'Would you keep using The Last Ten at bedtime?',
     choices: [
       { value: 'most_nights', label: 'Yes, most nights' },
       { value: 'sometimes', label: 'Sometimes' },
@@ -110,7 +110,7 @@ export const FEEDBACK_COPY = {
   eyebrow: 'Tester feedback',
   title: 'Thank you for reading with us',
   lead:
-    'Whenever you are ready, tell us how StoryTime has gone. Answer as many or as few questions as you like. Every question is optional.',
+    'Whenever you are ready, tell us how The Last Ten has gone. Answer as many or as few questions as you like. Every question is optional.',
   childNote: 'No need to share your child’s name or any other details about them.',
   nameLabel: 'Your name',
   emailLabel: 'Your email, if you would like a reply',

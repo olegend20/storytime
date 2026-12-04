@@ -191,7 +191,7 @@ export default function LoginForm({
           <>
             <p className="mt-2 mb-0 text-sm leading-relaxed text-muted">
               If <strong>{email.trim()}</strong> has a place, a sign-in link is on its way. It
-              opens StoryTime on this device and expires shortly.
+              opens The Last Ten on this device and expires shortly.
             </p>
             <p className="mt-3 mb-0 text-sm leading-relaxed text-muted">
               No email in a few minutes? We are opening places a few families at a time, so you
@@ -203,7 +203,7 @@ export default function LoginForm({
           </>
         ) : (
           <p className="mt-2 mb-0 text-sm leading-relaxed text-muted">
-            We sent a sign-in link to <strong>{email.trim()}</strong>. It opens StoryTime on this
+            We sent a sign-in link to <strong>{email.trim()}</strong>. It opens The Last Ten on this
             device and expires shortly.
           </p>
         )}

@@ -284,7 +284,7 @@ export async function startGeneration(
       stream: null,
       error: fallbackError(
         'network_error',
-        "We couldn't reach StoryTime just now. Check your connection and try again.",
+        "We couldn't reach The Last Ten just now. Check your connection and try again.",
       ),
     }
   }
