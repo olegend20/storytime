@@ -6,12 +6,18 @@ import type { SeriesSummary } from '@/lib/newstory/series'
  * for the creator's series line. Two light selects on the CALLER's RLS client (`series` and
  * `stories` are family-scoped by policy); no story text is read.
  */
-export async function listSeriesSummaries(db: SupabaseClient): Promise<SeriesSummary[]> {
+export async function listSeriesSummaries(
+  db: SupabaseClient,
+  familyId: string,
+): Promise<SeriesSummary[]> {
+  // Filtered by family as well as by RLS, like findSeries: a role that can read more than one
+  // family must still only ever see its own series here.
   const [series, stories] = await Promise.all([
-    db.from('series').select('id, child_ids'),
+    db.from('series').select('id, child_ids').eq('family_id', familyId),
     db
       .from('stories')
       .select('id, series_id, title, created_at')
+      .eq('family_id', familyId)
       .in('status', ['ready', 'flagged'])
       .order('created_at', { ascending: false }),
   ])

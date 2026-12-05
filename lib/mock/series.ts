@@ -14,7 +14,14 @@ export function mockSeries(stories: readonly LibraryStory[]): SeriesSummary[] {
     const sorted = [...group].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
     const newest = sorted[0]!
     return {
-      child_ids: newest.child_names.map((n) => idOf.get(n) ?? n).sort(),
+      child_ids: newest.child_names
+        .map((n) => {
+          const id = idOf.get(n)
+          // Loud, so fixture drift cannot quietly turn every line into "Tonight starts".
+          if (!id) throw new Error(`mockSeries: no fixture child named ${n}`)
+          return id
+        })
+        .sort(),
       story_count: group.length,
       last: { id: newest.id, title: newest.title },
     }

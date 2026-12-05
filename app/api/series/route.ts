@@ -12,7 +12,7 @@ export async function GET() {
   const ctx = await currentFamilyIfAny()
   if (!ctx) return apiError('unauthorized', 'Please sign in.')
   try {
-    return apiOk({ series: await listSeriesSummaries(ctx.db) })
+    return apiOk({ series: await listSeriesSummaries(ctx.db, ctx.family.id) })
   } catch (err) {
     console.error('[series] list failed:', err)
     return apiError('server_error', 'We could not load your series.')

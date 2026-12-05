@@ -27,15 +27,17 @@ function keyOf(ids: readonly string[]): string {
   return [...new Set(ids.map((id) => id.trim().toLowerCase()))].sort().join(',')
 }
 
-/** The series these exact children are in, if it has any story to show for it. */
+/**
+ * The series these exact children are in, or null for a new group. A series whose stories
+ * were all deleted is still returned: its Story Bible lives on, so tonight carries it on.
+ */
 export function seriesFor(
   all: readonly SeriesSummary[],
   selectedIds: readonly string[],
 ): SeriesSummary | null {
   if (selectedIds.length === 0) return null
   const key = keyOf(selectedIds)
-  const match = all.find((s) => keyOf(s.child_ids) === key)
-  return match && match.story_count > 0 && match.last ? match : null
+  return all.find((s) => keyOf(s.child_ids) === key) ?? null
 }
 
 /** "Milo's" / "Milo & Juno's" - the names as the heroes card shows them. */
@@ -46,6 +48,8 @@ export function possessive(namesJoined: string): string {
 export type SeriesLine =
   | { kind: 'continues'; prefix: string; last: { id: string; title: string } }
   | { kind: 'starts'; text: string }
+  /** The series exists but every story in it was deleted: the characters still carry on. */
+  | { kind: 'resumes'; text: string }
 
 export function seriesLine(series: SeriesSummary | null, namesJoined: string): SeriesLine | null {
   if (!namesJoined) return null
@@ -54,6 +58,12 @@ export function seriesLine(series: SeriesSummary | null, namesJoined: string): S
       kind: 'continues',
       prefix: `Story ${series.story_count + 1} in ${possessive(namesJoined)} adventures · last time: `,
       last: series.last,
+    }
+  }
+  if (series) {
+    return {
+      kind: 'resumes',
+      text: `Tonight carries on ${possessive(namesJoined)} series. The characters and jokes carry on each night.`,
     }
   }
   return {

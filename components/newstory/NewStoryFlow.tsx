@@ -139,11 +139,18 @@ export function NewStoryFlow({
       })
   }, [])
 
+  /** Only the newest series request may set the line: an older answer must not overwrite it. */
+  const seriesRequest = useRef(0)
   const refreshSeries = useCallback((signal?: AbortSignal) => {
+    const request = ++seriesRequest.current
     return fetchSeries(signal)
-      .then((res) => setSeries(res.series))
+      .then((res) => {
+        if (request === seriesRequest.current) setSeries(res.series)
+      })
       .catch(() => {
-        /* the series line simply stays hidden */
+        // Unknown means silent: a line that may be out of date (a story made or deleted
+        // elsewhere) is hidden rather than shown with the wrong number or a dead link.
+        if (request === seriesRequest.current && !signal?.aborted) setSeries(null)
       })
   }, [])
 
@@ -221,10 +228,14 @@ export function NewStoryFlow({
 
   // The quota the server rendered can go stale: a tab left open past the nightly reset, or a
   // page restored from the back/forward cache after a story was made elsewhere. Ask again
-  // whenever the page comes back into view.
+  // whenever the page comes back into view. The series line too (issue #163): a story made or
+  // deleted in another tab changes its number and its "last time" link.
   useEffect(() => {
     const revalidate = () => {
-      if (document.visibilityState === 'visible') void refreshQuota()
+      if (document.visibilityState === 'visible') {
+        void refreshQuota()
+        void refreshSeries()
+      }
     }
     document.addEventListener('visibilitychange', revalidate)
     window.addEventListener('pageshow', revalidate)
@@ -232,7 +243,7 @@ export function NewStoryFlow({
       document.removeEventListener('visibilitychange', revalidate)
       window.removeEventListener('pageshow', revalidate)
     }
-  }, [refreshQuota])
+  }, [refreshQuota, refreshSeries])
 
   // ------------------------------------------------------------------ submit
   /** The form as it will actually be submitted: stated intent minus children that are gone. */

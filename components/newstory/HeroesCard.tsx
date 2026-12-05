@@ -121,7 +121,8 @@ export function HeroesCard({
         </dialog>
       </div>
       {line && (
-        <p className="st-series-line" data-testid="series-line">
+        // Polite: a screen reader hears the new line when the heroes change.
+        <p className="st-series-line" data-testid="series-line" aria-live="polite">
           {line.kind === 'continues' ? (
             <>
               {line.prefix}

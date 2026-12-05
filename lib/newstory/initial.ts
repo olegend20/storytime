@@ -29,7 +29,7 @@ export async function creatorInitial(ctx: FamilyContext): Promise<CreatorInitial
     soft(listChildren(ctx.db, ctx.family.id).then((rows) => rows.map((row) => Child.parse(row)))),
     soft(quotaResponseFor({ id: ctx.family.id, timezone: ctx.family.timezone })),
     soft(suggestedTopics(ctx.db).then((res) => res.topics)),
-    soft(listSeriesSummaries(ctx.db)),
+    soft(listSeriesSummaries(ctx.db, ctx.family.id)),
   ])
   return { children, quota, topics, series }
 }

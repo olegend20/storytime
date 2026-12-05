@@ -32,8 +32,8 @@ describe('seriesFor', () => {
     expect(seriesFor(all, [MILO, JUNO, THEO])).toBeNull()
   })
 
-  it('VT-SL1: a series with no stories left reads as new, and nobody selected is nothing', () => {
-    expect(seriesFor(all, [THEO])).toBeNull()
+  it('VT-SL1: a series with no stories left is still that series, and nobody selected is nothing', () => {
+    expect(seriesFor(all, [THEO])).toEqual(all[1])
     expect(seriesFor(all, [])).toBeNull()
   })
 })
@@ -44,6 +44,13 @@ describe('seriesLine', () => {
       kind: 'continues',
       prefix: 'Story 3 in Milo & Juno’s adventures · last time: ',
       last: { id: 's2', title: 'The Shark Submarine' },
+    })
+  })
+
+  it('VT-SL2: a series whose stories were all deleted carries on, never "starts"', () => {
+    expect(seriesLine(all[1]!, 'Theo')).toEqual({
+      kind: 'resumes',
+      text: 'Tonight carries on Theo’s series. The characters and jokes carry on each night.',
     })
   })
 
@@ -97,12 +104,21 @@ describe('listSeriesSummaries', () => {
         { id: 's1', series_id: 'A', title: 'First', created_at: '2026-09-20' },
       ],
     }
+    const eqs: string[] = []
     const chain = (data: unknown) => {
-      const q = { select: () => q, in: () => q, order: () => q, then: (r: (v: unknown) => void) => r({ data, error: null }) }
+      const q = {
+        select: () => q,
+        eq: (col: string, val: string) => (eqs.push(`${col}=${val}`), q),
+        in: () => q,
+        order: () => q,
+        then: (r: (v: unknown) => void) => r({ data, error: null }),
+      }
       return q
     }
     const db = { from: (t: 'series' | 'stories') => chain(rows[t]) }
-    const out = await listSeriesSummaries(db as never)
+    const out = await listSeriesSummaries(db as never, 'fam-1')
+    // Both reads are filtered to the family, not left to RLS alone.
+    expect(eqs).toEqual(['family_id=fam-1', 'family_id=fam-1'])
     expect(out).toEqual([
       { child_ids: [MILO, JUNO].sort(), story_count: 2, last: { id: 's2', title: 'Second' } },
       { child_ids: [THEO], story_count: 0, last: null },
