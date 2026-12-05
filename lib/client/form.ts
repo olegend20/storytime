@@ -35,11 +35,12 @@ export interface StoryFormState {
 /**
  * Defaults chosen so a returning parent can tap the topic field and start typing:
  *  - length 10 (§0, the product default),
- *  - funny + exciting, the pairing all four reference stories were written with.
+ *  - calm & sleepy (owner, 2026-12-04): 60% of stories are made between 8 and 11pm, so a new
+ *    family starts with a story that winds down. Funny + exciting is one tap away.
  * Children, length and feelings come from the last story, so the common case is zero taps
  * before typing - and a family that picked "Calm & sleepy" last night gets it again tonight.
  */
-export const DEFAULT_TONES: Tone[] = ['funny', 'exciting']
+export const DEFAULT_TONES: Tone[] = ['calm']
 
 export function initialFormState(
   remembered: {

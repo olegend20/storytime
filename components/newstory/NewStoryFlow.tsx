@@ -476,8 +476,6 @@ export function NewStoryFlow({
               {/*
                 Laid out like the heroes card above it - a small label, what will be used in the
                 story's own type, and "Change" - so it reads as something to tap, not fine print.
-                The hint names calm only while calm is not chosen: most stories are made between
-                8 and 11pm, and few parents found calm behind the old one-line summary.
               */}
               <summary>
                 <span className="st-options-head">
@@ -485,9 +483,6 @@ export function NewStoryFlow({
                   <span className="st-options-value" data-testid="options-summary">
                     {optionsSummary}
                   </span>
-                  {form.tones.includes('calm') ? null : (
-                    <span className="st-options-hint">Try Calm &amp; sleepy.</span>
-                  )}
                 </span>
                 <span className="st-options-summary">
                   <span className="st-options-change">Change</span>

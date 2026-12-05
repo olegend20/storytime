@@ -75,8 +75,8 @@ describe('defaults', () => {
     expect(initialFormState(DEFAULT_FORM_MEMORY).lengthMinutes).toBe(10)
   })
 
-  it('starts with two tones so a returning parent can type and go', () => {
-    expect(DEFAULT_TONES).toHaveLength(2)
+  it('starts with calm & sleepy, so a new family gets a story that winds down (owner, 2026-12-04)', () => {
+    expect(DEFAULT_TONES).toEqual(['calm'])
     expect(initialFormState(DEFAULT_FORM_MEMORY).tones).toEqual(DEFAULT_TONES)
   })
 
