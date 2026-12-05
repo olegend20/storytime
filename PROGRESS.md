@@ -34,6 +34,16 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-05 — famous people are public figures (input classifier v5, DECISIONS #292)
+
+Owner tried a story about Mr Beast and it was refused three times ("Mr Beast", "YouTuber Jimmy Donaldson" as a real private person; "The history of Mr Beast" as off mission). Asked: "Fix the checker".
+
+- `prompts/guardrail.input-classifier.v5.md`: a new "A famous person" section; the private-person rule names "someone with a small following online". Age rules unchanged.
+- Corpus: 7 new allow entries (the three refused live, plus Simone Biles, Messi, Taylor Swift's songwriting, how Mr Beast started) and 6 new refuse entries (a cousin's YouTube channel, the TikToker next door, Taylor Swift's boyfriends, Mr Beast's family home, an advert, song lyrics).
+- `pnpm guardrails:probe --note=2026-12-05` probes the new set.
+- **Waiting on the owner's key:** the classify_input fixtures must be re-recorded (`LIVE_API=1 RECORD_FIXTURES=1 pnpm test:guardrails`, about $0.30-0.80) and the probe run (about $0.10-0.30). Until then `corpus-l2` cannot replay and CI is red on purpose.
+- **Gates (no key):** lint ✅ · typecheck ✅ · unit+int ✅ (only corpus-l2 waits on fixtures).
+
 ### 2026-12-04 — one name for parents: "The Last Ten" (issue #161, DECISIONS #286)
 
 Owner's decision (UX spike 2, kept): every page, tab, home-screen icon, email and message a parent sees says "The Last Ten", the name on the ads and lastten.org. The header byline is "Stories for curious children". Code names, admin pages and prompts are unchanged. VT-NAME1-3 (unit + e2e).
