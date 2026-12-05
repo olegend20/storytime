@@ -1,6 +1,6 @@
 import { DAILY_STORY_LIMIT } from '@/lib/schemas'
 import { LibraryStory } from '@/lib/client/types'
-import type { StoryReaction } from '@/lib/stories/reaction'
+import type { StoryReaction } from '@/lib/stories/reaction-schema'
 import fixtures from './fixture-stories.json'
 
 /**

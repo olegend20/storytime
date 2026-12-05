@@ -27,13 +27,23 @@ create policy story_reactions_select on story_reactions for select
 create policy story_reactions_insert on story_reactions for insert
   with check (
     family_id in (select owned_family_ids())
-    and exists (select 1 from stories s where s.id = story_id and s.family_id = story_reactions.family_id)
+    and exists (
+      select 1 from stories s
+      where s.id = story_id and s.family_id = story_reactions.family_id
+        -- only a story the family can read (the library's statuses) can be answered for
+        and s.status in ('ready', 'flagged')
+    )
   );
 create policy story_reactions_update on story_reactions for update
   using (family_id in (select owned_family_ids()))
   with check (
     family_id in (select owned_family_ids())
-    and exists (select 1 from stories s where s.id = story_id and s.family_id = story_reactions.family_id)
+    and exists (
+      select 1 from stories s
+      where s.id = story_id and s.family_id = story_reactions.family_id
+        -- only a story the family can read (the library's statuses) can be answered for
+        and s.status in ('ready', 'flagged')
+    )
   );
 
 revoke all on story_reactions from anon;

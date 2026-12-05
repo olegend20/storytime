@@ -392,6 +392,7 @@ export function NewStoryFlow({
         <StoryReader
           story={readerStory}
           streaming={stream.phase !== 'done' && stream.phase !== 'error'}
+          askReaction={stream.phase === 'done'}
           progress={streamProgress(stream)}
           flagged={stream.quality?.outcome === 'flagged'}
           footer={

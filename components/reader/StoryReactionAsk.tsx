@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { fetchStoryReaction, saveStoryReaction } from '@/lib/client/api'
-import type { StoryReaction } from '@/lib/stories/reaction'
+import type { StoryReaction } from '@/lib/stories/reaction-schema'
 
 /**
  * "Did they enjoy it?" (issue #165): one calm, optional question at the end of a story.
@@ -30,10 +30,17 @@ export function StoryReactionAsk({ storyId }: { storyId: string }) {
   const [loaded, setLoaded] = useState(false)
   const [unavailable, setUnavailable] = useState(false)
 
+  /** The last answer the server confirmed, and the newest save: only that one may report back. */
+  const saved = useRef<StoryReaction | null>(null)
+  const latestSave = useRef(0)
+
   useEffect(() => {
     const controller = new AbortController()
     fetchStoryReaction(storyId, controller.signal)
-      .then((saved) => setReaction(saved))
+      .then((answer) => {
+        saved.current = answer
+        setReaction(answer)
+      })
       .catch(() => {
         // Offline, or the server cannot answer: an answer could not be saved either, so the
         // question stays out of the way. Not a fault the parent needs to hear about.
@@ -46,14 +53,17 @@ export function StoryReactionAsk({ storyId }: { storyId: string }) {
   }, [storyId])
 
   const choose = async (next: StoryReaction) => {
-    const previous = reaction
+    const save = ++latestSave.current
     setReaction(next)
     setChanging(false)
     setFailed(false)
     try {
       await saveStoryReaction(storyId, next)
+      if (save === latestSave.current) saved.current = next
     } catch {
-      setReaction(previous)
+      // A newer tap is already on its way: its outcome, not this one's, is what the parent sees.
+      if (save !== latestSave.current) return
+      setReaction(saved.current)
       setChanging(true) // keep the buttons up, under the one-line error
       setFailed(true)
     }

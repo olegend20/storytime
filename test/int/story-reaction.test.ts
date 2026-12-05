@@ -59,6 +59,7 @@ describe.runIf(dbUp)('story reactions with RLS', () => {
   let familyId: string
   let strangerFamilyId: string
   let storyId: string
+  let seriesId: string
 
   beforeAll(async () => {
     parent = await createTestUser('reaction')
@@ -90,6 +91,7 @@ describe.runIf(dbUp)('story reactions with RLS', () => {
       .select('id')
       .single()
     storyId = story!.id as string
+    seriesId = series!.id as string
   })
 
   afterAll(async () => {
@@ -128,5 +130,33 @@ describe.runIf(dbUp)('story reactions with RLS', () => {
     expect(seen).toEqual([])
     const { data } = await serviceClient().from('story_reactions').select('reaction').eq('story_id', storyId)
     expect(data).toEqual([{ reaction: 'not_for_us' }])
+  })
+
+  it('VT-RX8: a story the family cannot read (status failed) cannot be answered for', async () => {
+    const { data: failed } = await serviceClient()
+      .from('stories')
+      .insert({
+        family_id: familyId,
+        series_id: seriesId,
+        topic_input: 'volcanoes',
+        topic_key: 'volcanoes',
+        tones: ['funny'],
+        length_minutes: 10,
+        age_band: 'B',
+        title: 'A story that never finished',
+        content: stubStory(),
+        word_count: 1500,
+        status: 'failed',
+      })
+      .select('id')
+      .single()
+    const failedId = failed!.id as string
+    expect((await handleGetReaction(parent.client, failedId)).status).toBe(404)
+    expect((await handleSetReaction(parent.client, failedId, { reaction: 'loved' })).status).toBe(404)
+    // Straight through the REST API, RLS refuses it too.
+    const direct = await parent.client
+      .from('story_reactions')
+      .insert({ story_id: failedId, family_id: familyId, reaction: 'loved' })
+    expect(direct.error).not.toBeNull()
   })
 })

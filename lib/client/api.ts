@@ -1,6 +1,6 @@
 import { QuotaResponse, SuggestedTopicsResponse } from '@/lib/schemas'
 import { SeriesResponse } from '@/lib/newstory/series'
-import { StoryReactionResponse, type StoryReaction } from '@/lib/stories/reaction'
+import { StoryReactionResponse, type StoryReaction } from '@/lib/stories/reaction-schema'
 import { GenerationProgress } from './resume'
 import { ChildrenResponse, LibraryResponse, StoryResponse } from './types'
 

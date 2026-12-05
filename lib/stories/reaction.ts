@@ -1,5 +1,4 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { z } from 'zod'
 import { apiError, apiOk } from '@/lib/http/responses'
 import { zodErrorResponse } from '@/lib/http/validation'
 
@@ -12,20 +11,28 @@ import { zodErrorResponse } from '@/lib/http/validation'
  * like reading that story.
  */
 
-export const StoryReaction = z.enum(['loved', 'fine', 'not_for_us'])
-export type StoryReaction = z.infer<typeof StoryReaction>
+import {
+  StoryReactionBody,
+  type StoryReaction,
+  type StoryReactionResponse,
+} from './reaction-schema'
 
-export const StoryReactionBody = z.object({ reaction: StoryReaction }).strict()
-
-export const StoryReactionResponse = z.object({ reaction: StoryReaction.nullable() })
-export type StoryReactionResponse = z.infer<typeof StoryReactionResponse>
+export { StoryReaction, StoryReactionBody, StoryReactionResponse } from './reaction-schema'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-/** The story's family, or null when it does not exist or is not the caller's. */
+/** Only a story the family can read can be answered for: the library's readable statuses. */
+const READABLE = ['ready', 'flagged']
+
+/** The story's family, or null when it does not exist, is not readable, or is not the caller's. */
 async function ownStoryFamily(db: SupabaseClient, storyId: string): Promise<string | null> {
   if (!UUID.test(storyId)) return null
-  const { data, error } = await db.from('stories').select('family_id').eq('id', storyId).maybeSingle()
+  const { data, error } = await db
+    .from('stories')
+    .select('family_id')
+    .eq('id', storyId)
+    .in('status', READABLE)
+    .maybeSingle()
   if (error) throw new Error(`ownStoryFamily: ${error.message}`)
   return (data?.family_id as string | undefined) ?? null
 }
