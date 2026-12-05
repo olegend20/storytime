@@ -558,6 +558,8 @@ body > main {
   .st-header-app .st-navlink { padding: 0 6px; font-size: 13.5px; }
   .st-header-app .st-navlink[aria-current='page']::after { left: 6px; right: 6px; }
   .st-header-app .st-avatar { margin-left: 0; }
+  /* Two long feelings and a length still read in two lines beside "Change". */
+  .st-options-value { font-size: 17px; }
 }
 
 /* ------------------------------------------------------------------ the creator (#17) */

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { __clearLocalStoreCache, readRaw, subscribeKey, writeRaw } from '@/lib/client/localStore'
-import { DEFAULT_TONES } from '@/lib/client/form'
+import { DEFAULT_TONES, LEGACY_TONES } from '@/lib/client/form'
 import {
   CheckedFacts,
   DEFAULT_FORM_MEMORY,
@@ -159,13 +159,14 @@ describe('form memory (F10 AC)', () => {
     expect(loadFormMemory()).toEqual({ childIds: ['a', 'b'], lengthMinutes: 15, tones: ['calm'] })
   })
 
-  it('VT-FE2: reads memory saved before feelings were remembered, keeping children and length', () => {
+  it('VT-FE2: a family whose memory predates feelings keeps funny + exciting, and its children and length', () => {
     writeRaw(FORM_KEY, JSON.stringify({ childIds: ['a'], lengthMinutes: 15 }))
-    expect(loadFormMemory()).toEqual({ childIds: ['a'], lengthMinutes: 15, tones: DEFAULT_TONES })
+    expect(loadFormMemory()).toEqual({ childIds: ['a'], lengthMinutes: 15, tones: LEGACY_TONES })
+    expect(LEGACY_TONES).toEqual(['funny', 'exciting'])
   })
 
   it('VT-FE2: a malformed feelings list falls back to the default without forgetting the rest', () => {
-    for (const tones of [['calm', 'funny', 'silly'], ['sleepy-ish'], [], 'calm', null]) {
+    for (const tones of [['calm', 'funny', 'silly'], ['sleepy-ish'], [], 'calm', null, ['calm', 'calm']]) {
       writeRaw(FORM_KEY, JSON.stringify({ childIds: ['a'], lengthMinutes: 5, tones }))
       expect(loadFormMemory(), JSON.stringify(tones)).toEqual({
         childIds: ['a'],

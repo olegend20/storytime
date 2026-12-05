@@ -1,6 +1,6 @@
 import { LengthMinutes, Tone } from '@/lib/schemas'
 import { z } from 'zod'
-import { DEFAULT_TONES, MAX_TONES } from './form'
+import { DEFAULT_TONES, LEGACY_TONES, MAX_TONES } from './tones'
 import { readRaw, removeRaw, writeRaw } from './localStore'
 
 /**
@@ -82,14 +82,17 @@ export const StoryFormMemory = z.object({
   lengthMinutes: LengthMinutes.default(10),
   /**
    * The last-chosen feelings, so a family that wants calm stories at bedtime picks it once, not
-   * every night. Saved data from before this field existed has no `tones`, and anything malformed
-   * (an unknown tone, too many) falls back to the default on its own - `.catch` rather than letting
-   * the whole object fail, which would also forget the remembered children and length.
+   * every night. Memory saved before this field existed has no `tones`: that family has been
+   * getting funny + exciting, and keeps it (`LEGACY_TONES`). Anything malformed (an unknown tone,
+   * too many, the same one twice) falls back to the new-family default on its own - `.catch`
+   * rather than letting the whole object fail, which would also forget the children and length.
    */
   tones: z
     .array(Tone)
     .min(1)
     .max(MAX_TONES)
+    .refine((tones) => new Set(tones).size === tones.length)
+    .default(() => [...LEGACY_TONES])
     .catch(() => [...DEFAULT_TONES]),
 })
 export type StoryFormMemory = z.infer<typeof StoryFormMemory>

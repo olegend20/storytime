@@ -8,12 +8,9 @@ import { checkTopic } from './validate'
  * what counts as submittable - are unit-testable without a DOM.
  */
 
-/**
- * §6 F10: "tones multi-select (... max 2)". The contract enforces it too
- * (`GenerateStoryBody.tones` is `.max(2)`), and a unit test asserts the two agree, so this
- * constant cannot drift away from the schema unnoticed.
- */
-export const MAX_TONES = 2
+import { DEFAULT_TONES, MAX_TONES } from './tones'
+
+export { DEFAULT_TONES, LEGACY_TONES, MAX_TONES } from './tones'
 
 /** The plan writes the calm tone as "calm/sleepy"; the enum value is `calm`. */
 export const TONE_LABELS: Record<Tone, string> = {
@@ -32,15 +29,13 @@ export interface StoryFormState {
   lengthMinutes: LengthMinutes
 }
 
-/**
+/*
  * Defaults chosen so a returning parent can tap the topic field and start typing:
  *  - length 10 (§0, the product default),
- *  - calm & sleepy (owner, 2026-12-04): 60% of stories are made between 8 and 11pm, so a new
- *    family starts with a story that winds down. Funny + exciting is one tap away.
+ *  - feelings: calm & sleepy for a new family (owner, 2026-12-04; `DEFAULT_TONES` in ./tones).
  * Children, length and feelings come from the last story, so the common case is zero taps
  * before typing - and a family that picked "Calm & sleepy" last night gets it again tonight.
  */
-export const DEFAULT_TONES: Tone[] = ['calm']
 
 export function initialFormState(
   remembered: {
