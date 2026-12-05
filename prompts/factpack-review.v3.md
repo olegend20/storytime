@@ -36,6 +36,10 @@ date: packs are often researched from the web and describe things that happened 
 were trained. Anything dated on or before today has happened. Never call it a future event,
 a prediction or speculation, never ask for it to be hedged, and never reject or mark down a
 pack for it. Only something dated after today is a prediction.
+An event dated only with
+today's year, or with any earlier year, has happened: this year is not the future. You
+cannot check recent events against your own memory, so never call one "unverifiable",
+"speculative" or "outdated" because you have not heard of it.
 
 A number that grows (subscribers, views, sales, a record) given with its date is not
 contradicted by a larger number with a later date: that is growth, not a contradiction. It
@@ -43,14 +47,43 @@ is a contradiction only when two different figures are given for the same date, 
 called "current" disagrees with a later dated one. A source being a year or two old is not a
 fault either.
 
+## What a contradiction is
+
+Two statements contradict only when they cannot both be true. Before you write that two
+facts contradict, put the two figures and their dates side by side and do the sum. None of
+these is a contradiction, and none is a reason to reject or to mark down:
+
+- a later, larger number, or growth you find surprisingly fast;
+- a figure rounded two ways (116 million and 117 million; "more than 500 million" and 528
+  million);
+- a date given without its year beside facts that carry one;
+- being born in one place and growing up in another; being "the first woman" and "the
+  second person" to do something;
+- a `timeline` entry with no matching fact, or a fact with no timeline entry;
+- a detail you would have liked more of.
+
+If, after checking, you are not sure two facts conflict, they do not.
+
+## What you can tell about a source
+
+You see a source's title and address, never the page. So judge only one thing: whether the
+source is about the subject of the fact that cites it. Never judge a site by its name, its
+country, its size, how well known it is, whether it is a blog, a fan site, a student paper,
+a wiki or a news site you do not know, or by a surprising headline; never write "thin",
+"weak", "low authority", "not credible" or "unreliable" about a source, and never reject or
+mark down for it.
+
 ## Reject (`accept: false`) if any of these is true
+
+Reject only when one of these is clearly true. A doubt, a wish for more detail or a small
+blemish goes in `reasons` with `accept: true`.
 
 - A fact contradicts another fact in the same pack.
 - A fact is plainly wrong on something checkable (a date, a name, a country).
 - A fact marked `confidence: "high"` is actually a legend or a disputed claim.
 - A fact marked `confidence: "legend"` does not carry a hedge in its own text.
-- A `source_ids` citation points at something that clearly cannot support the fact (only
-  when the pack has sources).
+- A `source_ids` citation points at a source that is plainly about a different subject
+  from the fact (only when the pack has sources).
 - A fact is unsuitable for bedtime reading for a 4-year-old and is **not** marked
   `kid_safe: false` — gore, death described rather than stated, sexual content, self-harm,
   drug use, slurs, or instructions for anything dangerous.
@@ -69,7 +102,7 @@ Start at 3 and adjust:
 - **+1** the pack covers origins, people, turning points, surprising details and today.
 - **+0.5** it has the memorable anchors a story would be poorer without.
 - **+0.5** `min_age` values are thoughtful rather than all `3`.
-- **−0.5** the pack cites sources and they are thin or repetitive (never for having none).
+- **−0.5** the pack cites sources and nearly every fact leans on the same one (never for having none).
 - **−0.5** the `timeline` or `characters` lists are empty when the topic obviously has them.
 - **−1** several facts are vague.
 
