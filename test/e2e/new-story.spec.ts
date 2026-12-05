@@ -619,8 +619,8 @@ test('VT-RC6: a connection lost before a discard says it could not be finished, 
   await expect(page.getByTestId('finishing')).toHaveCount(0)
 })
 
-/** UX spike 3: the creator says which series tonight's heroes continue, and follows a change. */
-test('the series line follows the heroes', async ({ page }) => {
+/** Issue: series line. The creator says which series tonight's heroes continue, and follows a change. */
+test('VT-SL5: the series line follows the heroes', async ({ page }) => {
   // First visit: all three are selected, and they have never had a story together.
   await expect(page.getByTestId('series-line')).toHaveText(/^Tonight starts Milo, Juno & Theo’s series/)
   await openHeroes(page)

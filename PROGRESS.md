@@ -34,6 +34,10 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-04 — the creator says which series tonight continues (issue #163, DECISIONS #288)
+
+Owner's decision (UX spike 3, kept): a quiet line under "Tonight's heroes" says "Story 3 in Milo & Juno's adventures · last time: <title>" or "Tonight starts Maya's series". New `GET /api/series`, no migration, no story text read. VT-SL1-6 (unit, e2e mock + real).
+
 ### 2026-12-04 — remembered feelings, tappable Story options, Calm & sleepy to start (issue #164, DECISIONS #289)
 
 Owner's decision (UX spike 5, kept): the creator remembers the feelings like the length; Story options reads as a control; new families start on Calm & sleepy (default length unchanged). VT-FE1-5 (unit + e2e).

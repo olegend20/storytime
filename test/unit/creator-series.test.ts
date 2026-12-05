@@ -20,26 +20,26 @@ const all: SeriesSummary[] = [
 ]
 
 describe('seriesFor', () => {
-  it('matches the exact set, in any order', () => {
+  it('VT-SL1: matches the exact set, in any order', () => {
     expect(seriesFor(all, [JUNO, MILO])?.story_count).toBe(2)
     expect(seriesFor(all, [MILO, JUNO])?.story_count).toBe(2)
     // The match agrees with the key generation files the story under.
     expect(childKey([JUNO, MILO])).toBe(childKey([MILO, JUNO]))
   })
 
-  it('a subset or superset is a different series', () => {
+  it('VT-SL1: a subset or superset is a different series', () => {
     expect(seriesFor(all, [MILO])).toBeNull()
     expect(seriesFor(all, [MILO, JUNO, THEO])).toBeNull()
   })
 
-  it('a series with no stories left reads as new, and nobody selected is nothing', () => {
+  it('VT-SL1: a series with no stories left reads as new, and nobody selected is nothing', () => {
     expect(seriesFor(all, [THEO])).toBeNull()
     expect(seriesFor(all, [])).toBeNull()
   })
 })
 
 describe('seriesLine', () => {
-  it('names the next story number and the last story', () => {
+  it('VT-SL2: names the next story number and the last story', () => {
     expect(seriesLine(all[0]!, 'Milo & Juno')).toEqual({
       kind: 'continues',
       prefix: 'Story 3 in Milo & Juno’s adventures · last time: ',
@@ -47,7 +47,7 @@ describe('seriesLine', () => {
     })
   })
 
-  it('says a new group starts its own series', () => {
+  it('VT-SL2: says a new group starts its own series', () => {
     expect(seriesLine(null, 'Maya')).toEqual({
       kind: 'starts',
       text: 'Tonight starts Maya’s series. The characters and jokes carry on each night.',
@@ -58,7 +58,7 @@ describe('seriesLine', () => {
     expect(seriesLine(null, '')).toBeNull()
   })
 
-  it('stays calm: no counts of nights, no streaks', () => {
+  it('VT-SL3: stays calm: no counts of nights, no streaks', () => {
     const text = [seriesLine(all[0]!, 'Milo & Juno'), seriesLine(null, 'Maya')]
       .map((l) => (l?.kind === 'continues' ? l.prefix : l?.text))
       .join(' ')
@@ -84,7 +84,7 @@ describe('mock series', () => {
 })
 
 describe('listSeriesSummaries', () => {
-  it('counts readable stories per series and picks the newest', async () => {
+  it('VT-SL4: counts readable stories per series and picks the newest', async () => {
     const { listSeriesSummaries } = await import('@/lib/stories/series')
     const rows = {
       series: [

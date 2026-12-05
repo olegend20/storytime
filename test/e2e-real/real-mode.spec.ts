@@ -104,12 +104,17 @@ test.describe('real mode: a parent’s first session, no model spend', () => {
       // forget them: this step is about the endpoint itself answering.
       await page.evaluate(() => sessionStorage.clear())
       const topicsResponse = page.waitForResponse((r) => r.url().includes('/api/topics/suggested'))
+      const seriesResponse = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/series')
       await page.goto('/new')
       // The form falls back to built-in ideas when this fails, which hid a broken endpoint.
       const topics = await topicsResponse
       expect(topics.status(), await topics.text()).toBe(200)
       // The one child of a new family is tonight's hero without a tap.
       await expect(page.getByTestId('heroes')).toHaveText('Milo')
+      // VT-SL6: the real /api/series answers, and a new family is told tonight starts a series.
+      const seriesRes = await seriesResponse
+      expect(seriesRes.status(), await seriesRes.text()).toBe(200)
+      await expect(page.getByTestId('series-line')).toHaveText(/^Tonight starts Milo’s series/)
       await expect(page.getByText('3 of 3 stories left today').first()).toBeVisible()
       await expect(page.getByRole('button', { name: /make tonight.s book/i })).toBeEnabled()
 
