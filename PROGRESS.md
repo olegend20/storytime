@@ -34,6 +34,10 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-04 — remembered feelings, tappable Story options, Calm & sleepy to start (issue #164, DECISIONS #289)
+
+Owner's decision (UX spike 5, kept): the creator remembers the feelings like the length; Story options reads as a control; new families start on Calm & sleepy (default length unchanged). VT-FE1-5 (unit + e2e).
+
 ### 2026-12-04 — after adding a child, one clear way on (issue #162, DECISIONS #287)
 
 Owner's decision (UX spike 1, kept): adding a child shows "Make tonight's story with <name>", which opens tonight's story with just that child chosen. The back link says "Tonight's book". VT-AC1-4 (e2e + unit).

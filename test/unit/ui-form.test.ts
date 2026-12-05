@@ -75,8 +75,8 @@ describe('defaults', () => {
     expect(initialFormState(DEFAULT_FORM_MEMORY).lengthMinutes).toBe(10)
   })
 
-  it('starts with two tones so a returning parent can type and go', () => {
-    expect(DEFAULT_TONES).toHaveLength(2)
+  it('VT-FE3: starts with calm & sleepy, so a new family gets a story that winds down (owner, 2026-12-04)', () => {
+    expect(DEFAULT_TONES).toEqual(['calm'])
     expect(initialFormState(DEFAULT_FORM_MEMORY).tones).toEqual(DEFAULT_TONES)
   })
 
@@ -85,6 +85,20 @@ describe('defaults', () => {
     expect(state.childIds).toEqual([CHILD_A, CHILD_B])
     expect(state.lengthMinutes).toBe(15)
     expect(state.topic).toBe('')
+    // Memory written before feelings were remembered has none: the defaults apply.
+    expect(state.tones).toEqual(DEFAULT_TONES)
+  })
+
+  it('VT-FE1: restores the remembered feelings, so calm at bedtime is picked once, not nightly', () => {
+    const state = initialFormState({ childIds: [CHILD_A], lengthMinutes: 10, tones: ['calm'] })
+    expect(state.tones).toEqual(['calm'])
+    expect(initialFormState({ childIds: [], lengthMinutes: 10, tones: [] }).tones).toEqual(DEFAULT_TONES)
+  })
+
+  it('a restored feelings list is a copy, so toggling never edits the remembered one', () => {
+    const remembered = { childIds: [CHILD_A], lengthMinutes: 10 as const, tones: ['calm' as Tone] }
+    toggleTone(initialFormState(remembered), 'silly')
+    expect(remembered.tones).toEqual(['calm'])
   })
 })
 

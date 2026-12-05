@@ -40,7 +40,7 @@ test('happy path streams a story and the quota indicator decrements', async ({ p
   await expect(page.getByText(/written for a 4-year-old \(band A\)/i)).toBeVisible()
   await closeHeroes(page)
   // Tone and length are tucked away, with what will be used in plain sight.
-  await expect(page.getByTestId('options-summary')).toHaveText('Funny + Exciting · 10 min')
+  await expect(page.getByTestId('options-summary')).toHaveText('Calm & sleepy · 10 min')
 
   await startStory(page, 'the history of soccer')
 
@@ -94,11 +94,15 @@ test('happy path streams a story and the quota indicator decrements', async ({ p
 /** VT: selecting 3 tones is prevented (max 2). */
 test('a third tone cannot be selected', async ({ page }) => {
   await openOptions(page)
+  const calm = page.getByRole('button', { name: 'Calm & sleepy', exact: true })
   const funny = page.getByRole('button', { name: 'Funny', exact: true })
   const exciting = page.getByRole('button', { name: 'Exciting', exact: true })
   const silly = page.getByRole('button', { name: 'Silly', exact: true })
 
-  // Two are selected by default, so the rest are already at the limit.
+  // Calm is the default; swap it for two others, and the rest are at the limit.
+  await calm.click()
+  await funny.click()
+  await exciting.click()
   await expect(funny).toHaveAttribute('aria-pressed', 'true')
   await expect(exciting).toHaveAttribute('aria-pressed', 'true')
   await expect(silly).toBeDisabled()
@@ -259,6 +263,37 @@ test('the client catches a topic that looks like instructions before making a re
   await expect(page).toHaveURL(/\/new$/)
   const after = await mockState(page)
   expect(after.model_calls).toBe(before.model_calls)
+})
+
+/** Issue: feelings. The feelings are remembered like the length, so calm at bedtime is picked once. */
+test('VT-FE3/VT-FE4: a new family starts with calm, and the form remembers the feelings chosen last time', async ({ page }) => {
+  test.slow()
+  // VT-FE3 - owner, 2026-12-04: calm & sleepy is the starting feeling.
+  await expect(page.getByTestId('options-summary')).toHaveText('Calm & sleepy · 10 min')
+  // VT-FE5: the closed row reads as something to tap - a label, the values, and "Change".
+  const summary = page.locator('details.st-options > summary')
+  await expect(summary.getByText('Story options')).toBeVisible()
+  await expect(summary.getByText('Change', { exact: true })).toBeVisible()
+  await openOptions(page)
+  await expect(summary.getByText('Change', { exact: true })).toBeHidden()
+  await page.getByRole('button', { name: 'Calm & sleepy', exact: true }).click()
+  await page.getByRole('button', { name: 'Funny', exact: true }).click()
+  await startStory(page, 'a sleepy owl who counts the stars')
+  await expect(page.getByRole('heading', { name: 'Saved to your library' })).toBeVisible({
+    timeout: 30_000,
+  })
+
+  await page.goto('/new')
+  await expect(page.getByTestId('options-summary')).toHaveText('Funny · 10 min')
+  await openOptions(page)
+  await expect(page.getByRole('button', { name: 'Funny', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(page.getByRole('button', { name: 'Calm & sleepy', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
 })
 
 /** F10 AC: the form remembers the last-used children and length. */
@@ -498,8 +533,7 @@ test('the creator has one headline, no leftover placeholder, and a labelled samp
 
 test('with no feeling chosen, Story options opens itself and says why the button is off', async ({ page }) => {
   await openOptions(page)
-  await page.getByRole('button', { name: 'Funny', exact: true }).click()
-  await page.getByRole('button', { name: 'Exciting', exact: true }).click()
+  await page.getByRole('button', { name: 'Calm & sleepy', exact: true }).click()
   await expect(page.getByRole('button', { name: MAKE_BOOK })).toBeDisabled()
   await expect(page.getByText('Pick at least one feeling in Story options.')).toBeVisible()
   await expect(page.locator('details.st-options')).toHaveAttribute('open', '')

@@ -64,8 +64,8 @@ const CHIPS_SHOWN = 3
  *
  * This is the one creator: `/` (signed in), `/dashboard` and `/new` all mount it (issue #17).
  *
- * Tap budget (AC: "≤3 taps before typing the topic on a phone"). Children and length are restored
- * from the last story, tones default to funny + exciting, every child is selected on a first
+ * Tap budget (AC: "≤3 taps before typing the topic on a phone"). Children, length and tones are
+ * restored from the last story (a new family's tones start as Calm & sleepy), every child is selected on a first
  * visit, and tone and length sit behind "Story options" with their values in view — so reaching
  * the topic costs one tap at most. With a mouse the field is focused for you; on a touch screen
  * it is not, so the keyboard does not jump up before the parent has looked at the page.
@@ -99,7 +99,7 @@ export function NewStoryFlow({
   const [loadAttempt, setLoadAttempt] = useState(0)
 
   /**
-   * The remembered children and length (F10 AC), read through the external store rather than a
+   * The remembered children, length and feelings (F10 AC), read through the external store rather than a
    * `useState` initializer.
    *
    * This matters and it cost a failing test to find: `/new` is statically prerendered, so the
@@ -247,8 +247,12 @@ export function NewStoryFlow({
       return
     }
     setShowTopicError(false)
-    // F10 AC: "the form remembers the last-used children and length".
-    saveFormMemory({ childIds: effectiveForm.childIds, lengthMinutes: effectiveForm.lengthMinutes })
+    // F10 AC: "the form remembers the last-used children and length" - and the feelings too.
+    saveFormMemory({
+      childIds: effectiveForm.childIds,
+      lengthMinutes: effectiveForm.lengthMinutes,
+      tones: effectiveForm.tones,
+    })
 
     // Before 'start': nothing here may throw once the page shows it is connecting.
     const generationId = newGenerationId()
@@ -469,10 +473,19 @@ export function NewStoryFlow({
               open={optionsOpen || blocker === 'no_tone'}
               onToggle={(event) => setOptionsOpen(event.currentTarget.open)}
             >
+              {/*
+                Laid out like the heroes card above it - a small label, what will be used in the
+                story's own type, and "Change" - so it reads as something to tap, not fine print.
+              */}
               <summary>
-                <span>Story options</span>
+                <span className="st-options-head">
+                  <span className="st-label-sm">Story options</span>
+                  <span className="st-options-value" data-testid="options-summary">
+                    {optionsSummary}
+                  </span>
+                </span>
                 <span className="st-options-summary">
-                  <span data-testid="options-summary">{optionsSummary}</span>
+                  <span className="st-options-change">Change</span>
                   <ChevronDown width={16} height={16} className="st-chev" />
                 </span>
               </summary>
