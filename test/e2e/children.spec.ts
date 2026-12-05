@@ -6,6 +6,7 @@ import {
   SKIP_REASON,
   uniqueEmail,
 } from './support/login'
+import { closeHeroes, openHeroes } from './helpers'
 
 /**
  * F3 e2e VT: "add two children, see both in the picker, edit one, delete one, confirm
@@ -36,6 +37,11 @@ test.describe('F3 children profiles', () => {
       await expect(page.getByTestId('child-row')).toHaveCount(1)
       // VT-AC1: after adding a child there is one clear way on to tonight's story with them.
       await expect(page.getByRole('link', { name: /Make tonight’s story with Milo/ })).toBeVisible()
+      // Starting to add another child hides it; cancelling brings it back.
+      await page.getByRole('button', { name: 'Add a child' }).click()
+      await expect(page.getByTestId('make-story-with-child')).toHaveCount(0)
+      await page.getByRole('button', { name: 'Cancel' }).click()
+      await expect(page.getByRole('link', { name: /Make tonight’s story with Milo/ })).toBeVisible()
 
       await page.getByRole('button', { name: 'Add a child' }).click()
       await page.getByLabel('First name').fill('Juno')
@@ -57,6 +63,12 @@ test.describe('F3 children profiles', () => {
       await expect(page.getByText('2 children')).toBeVisible()
       await expect(page.getByText('2 children')).toContainText('Milo')
       await expect(page.getByText('2 children')).toContainText('Juno')
+      // And both can be picked in the creator's own heroes selector, only Juno chosen.
+      await openHeroes(page)
+      const picker = page.getByRole('dialog', { name: /who.s in tonight.s story/i })
+      await expect(picker.getByRole('button', { name: /^Milo/ })).toHaveAttribute('aria-pressed', 'false')
+      await expect(picker.getByRole('button', { name: /^Juno/ })).toHaveAttribute('aria-pressed', 'true')
+      await closeHeroes(page)
 
       // ---------------------------------------------------------------- edit one
       await page.goto('/children')

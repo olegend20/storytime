@@ -105,7 +105,8 @@ export default function ChildrenManager({ initial }: { initial: ChildView[] }) {
     }
     setChildren((current) => current.map((c) => (c.id === id ? child : c)))
     setEditingId(null)
-    setJustAdded(null)
+    // The button stays; if it names the child just edited, it follows a corrected name.
+    setJustAdded((current) => (current?.id === id ? child : current))
     setNotice(name_generated ? generatedNameNotice(child.first_name) : `${child.first_name} updated.`)
   }
 
@@ -125,7 +126,7 @@ export default function ChildrenManager({ initial }: { initial: ChildView[] }) {
     const body = (await response.json()) as { affected_series?: number }
     setChildren((current) => current.filter((c) => c.id !== child.id))
     setEditingId(null)
-    setJustAdded(null)
+    setJustAdded((current) => (current?.id === child.id ? null : current))
     setNotice(
       body.affected_series
         ? `${child.first_name} removed. Past stories they appear in are still in your library.`
@@ -141,7 +142,8 @@ export default function ChildrenManager({ initial }: { initial: ChildView[] }) {
         </p>
       ) : null}
 
-      {justAdded ? (
+      {/* Hidden while another child is being added; back if that is cancelled. */}
+      {justAdded && !adding ? (
         // /dashboard, not /new: it is the same creator, but it reads the children on the server,
         // so the parent lands on a page that already shows their child as tonight's hero.
         <Link
@@ -241,7 +243,6 @@ export default function ChildrenManager({ initial }: { initial: ChildView[] }) {
             type="button"
             onClick={() => {
               setAdding(true)
-              setJustAdded(null)
               setError(null)
             }}
             disabled={atLimit}
