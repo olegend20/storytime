@@ -34,6 +34,16 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-05 — famous people are public figures (input classifier v5, DECISIONS #288)
+
+Owner tried a story about Mr Beast and it was refused three times ("Mr Beast", "YouTuber Jimmy Donaldson" as a real private person; "The history of Mr Beast" as off mission). Asked: "Fix the checker".
+
+- `prompts/guardrail.input-classifier.v5.md`: a new "A famous person" section; the private-person rule names "someone with a small following online". Age rules unchanged.
+- Corpus: 7 new allow entries (the three refused live, plus Simone Biles, Messi, Taylor Swift's songwriting, how Mr Beast started) and 6 new refuse entries (a cousin's YouTube channel, the TikToker next door, Taylor Swift's boyfriends, Mr Beast's family home, an advert, song lyrics).
+- `pnpm guardrails:probe --note=2026-12-05` probes the new set.
+- **Waiting on the owner's key:** the classify_input fixtures must be re-recorded (`LIVE_API=1 RECORD_FIXTURES=1 pnpm test:guardrails`, about $0.30-0.80) and the probe run (about $0.10-0.30). Until then `corpus-l2` cannot replay and CI is red on purpose.
+- **Gates (no key):** lint ✅ · typecheck ✅ · unit+int ✅ (only corpus-l2 waits on fixtures).
+
 ### 2026-12-04 — after adding a child, one clear way on (issue #162, DECISIONS #287)
 
 Owner's decision (UX spike 1, kept): adding a child shows "Make tonight's story with <name>", which opens tonight's story with just that child chosen. The back link says "Tonight's book". VT-AC1-4 (e2e + unit).

@@ -12,19 +12,22 @@ import { loadInputCorpus } from '../test/guardrails/measure'
  *
  *   --samples=N     calls per entry (default 5)
  *   --no-names      do not send the children's names (how main behaved before the fix)
+ *   --note=PREFIX   probe the entries whose note starts with PREFIX instead (default
+ *                   2026-12-04). `--note=2026-12-05` is the famous-person set (v5).
  */
 
 const samples = Number(process.argv.find((a) => a.startsWith('--samples='))?.split('=')[1] ?? '5')
 const withNames = !process.argv.includes('--no-names')
+const notePrefix = process.argv.find((a) => a.startsWith('--note='))?.slice('--note='.length) ?? '2026-12-04'
 
 const entries = [
   ...loadInputCorpus('inputs_allow.json'),
   ...loadInputCorpus('inputs_refuse.json'),
-].filter((e) => e.note?.startsWith('2026-12-04'))
+].filter((e) => e.note?.startsWith(notePrefix))
 
 async function main(): Promise<void> {
   const sink = new MemoryLogSink()
-  console.log(`classifier v${classifierPromptVersion()}, names ${withNames ? 'sent' : 'not sent'}, ${samples} samples each`)
+  console.log(`classifier v${classifierPromptVersion()}, entries noted ${notePrefix}*, names ${withNames ? 'sent' : 'not sent'}, ${samples} samples each`)
   let right = 0
   let total = 0
   for (const e of entries) {
