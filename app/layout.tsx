@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/brand'
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { inter, newsreader } from './fonts'
@@ -6,11 +7,11 @@ import { ThemeScript } from '@/components/ThemeScript'
 import { OfflineReady } from '@/components/OfflineReady'
 
 export const metadata: Metadata = {
-  title: 'StoryTime',
+  title: BRAND.app,
   description: 'A personalized, true-fact bedtime story where your kids are the heroes.',
   manifest: '/manifest.webmanifest',
   // iOS: "Add to Home Screen" opens full-screen with no Safari chrome (DECISIONS #144).
-  appleWebApp: { capable: true, title: 'StoryTime', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: BRAND.app, statusBarStyle: 'black-translucent' },
 }
 
 /** F9 AC: the reader must work on a 375px phone with no horizontal scroll. */

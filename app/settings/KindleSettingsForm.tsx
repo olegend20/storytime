@@ -35,7 +35,7 @@ export default function KindleSettingsForm({
     } catch {
       // Wi-Fi dropped mid-tap: say so and let them try again, never a stuck button.
       setStatus('idle')
-      setError('We could not reach StoryTime. Check the connection and try again.')
+      setError('We could not reach The Last Ten. Check the connection and try again.')
       return
     }
     if (!response.ok) {

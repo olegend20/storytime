@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/brand'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -9,7 +10,7 @@ import { kindleFromAddress } from '@/lib/kindle/send'
 import { billingEnabled } from '@/lib/billing/config'
 import DeleteAccountForm from './DeleteAccountForm'
 
-export const metadata: Metadata = { title: 'Settings — StoryTime' }
+export const metadata: Metadata = { title: `Settings — ${BRAND.app}` }
 
 export default async function SettingsPage() {
   const ctx = await currentFamily()

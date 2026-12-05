@@ -14,7 +14,7 @@ import './feedback.css'
 
 export const metadata: Metadata = {
   title: `Feedback — ${BRAND.wordmark}`,
-  description: 'Tell us how StoryTime has gone for your family.',
+  description: `Tell us how ${BRAND.app} has gone for your family.`,
   robots: { index: false, follow: false },
 }
 

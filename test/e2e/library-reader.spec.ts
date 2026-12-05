@@ -44,6 +44,8 @@ test('generate, open from the library, and the open costs zero model calls', asy
   await expect(page.getByRole('heading', { name: 'Saved to your library' })).toBeVisible({
     timeout: 30_000,
   })
+  // The "Did they enjoy it?" heading (issue #165) loads after the story; count it both times.
+  await expect(page.getByTestId('story-reaction')).toBeVisible()
   const title = (await page.getByRole('heading', { level: 1 }).innerText()).trim()
   const chapterCount = await page.getByRole('heading', { level: 2 }).count()
   const afterGenerate = await mockState(page)
@@ -59,6 +61,7 @@ test('generate, open from the library, and the open costs zero model calls', asy
 
   // Every chapter and the whole facts list are on the page.
   await expect(page.getByRole('heading', { name: 'True facts from the story' })).toBeVisible()
+  await expect(page.getByTestId('story-reaction')).toBeVisible()
   const facts = page.getByRole('checkbox')
   expect(await facts.count()).toBeGreaterThanOrEqual(8)
   const headings = await page.getByRole('heading', { level: 2 }).count()
@@ -516,16 +519,27 @@ test('a sideways swipe turns the chapter; a vertical one does not', async ({ pag
 
 test('installable: a manifest, icons, and full-screen on iOS', async ({ page, request }) => {
   await page.goto('/library')
+  // VT-NAME3 (issue: one name): the tab title says what the ads and lastten.org say.
+  await expect(page).toHaveTitle('Story library · The Last Ten')
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', /manifest\.webmanifest/)
   // Next emits the current name; iOS 16.4+ honours it, older iOS reads the apple- prefix.
   await expect(page.locator('meta[name="mobile-web-app-capable"], meta[name="apple-mobile-web-app-capable"]').first()).toHaveAttribute('content', 'yes')
-  await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content', 'StoryTime')
+  await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content', 'The Last Ten')
   await expect(page.locator('meta[name="viewport"]')).toHaveAttribute('content', /viewport-fit=cover/)
   const manifest = await request.get('/manifest.webmanifest')
   expect(manifest.ok()).toBe(true)
-  const body = (await manifest.json()) as { display: string; start_url: string; icons: { src: string }[] }
+  const body = (await manifest.json()) as {
+    name: string
+    short_name: string
+    display: string
+    start_url: string
+    icons: { src: string }[]
+  }
   expect(body.display).toBe('standalone')
   expect(body.start_url).toBe('/library')
+  // VT-NAME3: the home-screen icon is named The Last Ten, not the old working name.
+  expect(body.name).toBe('The Last Ten')
+  expect(body.short_name).toBe('The Last Ten')
   for (const icon of body.icons) {
     const res = await request.get(icon.src)
     expect(res.ok(), icon.src).toBe(true)
@@ -615,4 +629,37 @@ test('Send to Kindle is also a button at the end of the story, and reports besid
   // Reading mode hides the chrome, this button with it.
   await page.getByRole('button', { name: 'Read together' }).click()
   await expect(page.getByTestId('send-to-kindle-end')).toBeHidden()
+})
+
+/** Issue: "Did they enjoy it?" - optional, one tap, remembered, changeable. */
+test('VT-RX1: the end of a story asks once, thanks quietly, and remembers the answer', async ({ page }) => {
+  await openFirstStory(page)
+  const ask = page.getByTestId('story-reaction')
+  await expect(ask.getByRole('heading', { name: 'Did they enjoy it?' })).toBeVisible()
+  await ask.getByRole('button', { name: 'Loved it' }).click()
+  await expect(ask.getByText('Thank you. That helps us make better stories.')).toBeVisible()
+  await expect(ask.getByText(/You said: Loved it/)).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByTestId('story-reaction').getByText(/You said: Loved it/)).toBeVisible()
+  await page.getByTestId('story-reaction').getByRole('button', { name: 'Change' }).click()
+  await page.getByTestId('story-reaction').getByRole('button', { name: 'Not for us' }).click()
+  await expect(page.getByTestId('story-reaction').getByText(/You said: Not for us/)).toBeVisible()
+})
+
+/** VT-RX2: when the saved answer cannot be loaded, the question stays out of the way. */
+test.describe('VT-RX2', () => {
+  // In WebKit a page controlled by the app's service worker can slip past page.route, so the
+  // worker is kept out of this one test.
+  test.use({ serviceWorkers: 'block' })
+
+  test('VT-RX2: the question is not shown when the server cannot answer it', async ({ page }) => {
+    await page.route('**/reaction', (route) => route.fulfill({ status: 500, body: '{}' }))
+    const asked = page.waitForResponse((r) => r.url().endsWith('/reaction'))
+    await openFirstStory(page)
+    await asked
+    await expect(page.getByRole('heading', { name: 'True facts from the story' })).toBeVisible()
+    // The story, the facts and the footer are all there; only the question is left out.
+    await expect(page.getByTestId('story-reaction')).toHaveCount(0)
+  })
 })

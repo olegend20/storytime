@@ -28,6 +28,8 @@ export async function DELETE(req: Request, ctx: Ctx): Promise<Response> {
     if (!state.stories.delete(id)) {
       return json({ code: 'not_found', message: 'Story not found.' }, { status: 404 })
     }
+    // Like the real cascade: the story's "Did they enjoy it?" answer goes with it (issue #165).
+    state.reactions.delete(id)
     return new Response(null, { status: 204 })
   })
 }

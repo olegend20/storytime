@@ -34,7 +34,7 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
-### 2026-12-05 — famous people are public figures (input classifier v5, DECISIONS #288)
+### 2026-12-05 — famous people are public figures (input classifier v5, DECISIONS #292)
 
 Owner tried a story about Mr Beast and it was refused three times ("Mr Beast", "YouTuber Jimmy Donaldson" as a real private person; "The history of Mr Beast" as off mission). Asked: "Fix the checker".
 
@@ -43,6 +43,26 @@ Owner tried a story about Mr Beast and it was refused three times ("Mr Beast", "
 - `pnpm guardrails:probe --note=2026-12-05` probes the new set.
 - **Waiting on the owner's key:** the classify_input fixtures must be re-recorded (`LIVE_API=1 RECORD_FIXTURES=1 pnpm test:guardrails`, about $0.30-0.80) and the probe run (about $0.10-0.30). Until then `corpus-l2` cannot replay and CI is red on purpose.
 - **Gates (no key):** lint ✅ · typecheck ✅ · unit+int ✅ (only corpus-l2 waits on fixtures).
+
+### 2026-12-04 — one name for parents: "The Last Ten" (issue #161, DECISIONS #286)
+
+Owner's decision (UX spike 2, kept): every page, tab, home-screen icon, email and message a parent sees says "The Last Ten", the name on the ads and lastten.org. The header byline is "Stories for curious children". Code names, admin pages and prompts are unchanged. VT-NAME1-3 (unit + e2e).
+
+### 2026-12-04 — a story never names the app (issue #174, DECISIONS #291)
+
+Owner's decision: stories may not say "the Last Ten app", as they already may not say "the storytime app". Added to blocklist rule 12 and, whole-word, to the quality gate's meta check. VT-NB1 to NB3 cover the ban and that "the last ten apples" and "the last ten minutes" still pass.
+
+### 2026-12-04 — "Did they enjoy it?" at the end of a story (issue #165, DECISIONS #290)
+
+Owner's decision (UX spike 4, kept): one optional, changeable answer per story, stored in `story_reactions` (migration `20261204000101`, RLS). **Owner's step: apply the migration to production** (DEPLOY.md). Until then the question is not shown. VT-RX1-7 (e2e mock + real, int).
+
+### 2026-12-04 — the creator says which series tonight continues (issue #163, DECISIONS #288)
+
+Owner's decision (UX spike 3, kept): a quiet line under "Tonight's heroes" says "Story 3 in Milo & Juno's adventures · last time: <title>" or "Tonight starts Maya's series". New `GET /api/series`, no migration, no story text read. VT-SL1-6 (unit, e2e mock + real).
+
+### 2026-12-04 — remembered feelings, tappable Story options, Calm & sleepy to start (issue #164, DECISIONS #289)
+
+Owner's decision (UX spike 5, kept): the creator remembers the feelings like the length; Story options reads as a control; new families start on Calm & sleepy (default length unchanged). VT-FE1-5 (unit + e2e).
 
 ### 2026-12-04 — after adding a child, one clear way on (issue #162, DECISIONS #287)
 

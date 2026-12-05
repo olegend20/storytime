@@ -32,6 +32,13 @@ RUN_SCHEMA_TESTS=1 SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… SUPABASE_ANON_
   pnpm vitest run test/int/schema.test.ts           # RLS and column checks against production
 ```
 
+**Waiting for the owner to apply (owner's manual step):**
+
+- `20261204000101_story_reactions.sql` (issue #165, "Did they enjoy it?"). Additive: one new table,
+  nothing else changes, so apply it with the commands above before or right after that PR merges.
+  Until it is applied the reader simply does not show the question. Check afterwards: open a story
+  in production, tap "Loved it", reload, and see "You said: Loved it".
+
 ## Environment variables (Vercel → Settings → Environment Variables → Production)
 
 | Name | What it is |

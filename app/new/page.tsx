@@ -1,6 +1,7 @@
+import { BRAND } from '@/lib/brand'
 import { NewStoryFlow } from '@/components/newstory/NewStoryFlow'
 
-export const metadata = { title: 'Tonight’s book · StoryTime' }
+export const metadata = { title: `Tonight’s book · ${BRAND.app}` }
 
 /**
  * The creator, by its own address. `/` (signed in) and `/dashboard` mount the same flow.

@@ -1,11 +1,12 @@
-import { LengthMinutes } from '@/lib/schemas'
+import { LengthMinutes, Tone } from '@/lib/schemas'
 import { z } from 'zod'
+import { DEFAULT_TONES, LEGACY_TONES, MAX_TONES } from './tones'
 import { readRaw, removeRaw, writeRaw } from './localStore'
 
 /**
  * Everything the app remembers on the device, and nothing more:
  *  - reading preferences (theme, reading mode, text size),
- *  - the last-used children and length, so the nightly form is pre-filled (F10 AC),
+ *  - the last-used children, length and feelings, so the nightly form is pre-filled (F10 AC),
  *  - scroll position and ticked facts, per story (F9 AC).
  *
  * All of it goes through `localStore`, so a change made in one component re-renders the others
@@ -79,11 +80,29 @@ export function saveReadingPrefs(prefs: ReadingPrefs): void {
 export const StoryFormMemory = z.object({
   childIds: z.array(z.string()).default([]),
   lengthMinutes: LengthMinutes.default(10),
+  /**
+   * The last-chosen feelings, so a family that wants calm stories at bedtime picks it once, not
+   * every night. Memory saved before this field existed has no `tones`: that family has been
+   * getting funny + exciting, and keeps it (`LEGACY_TONES`). Anything malformed (an unknown tone,
+   * too many, the same one twice) falls back to the new-family default on its own - `.catch`
+   * rather than letting the whole object fail, which would also forget the children and length.
+   */
+  tones: z
+    .array(Tone)
+    .min(1)
+    .max(MAX_TONES)
+    .refine((tones) => new Set(tones).size === tones.length)
+    .default(() => [...LEGACY_TONES])
+    .catch(() => [...DEFAULT_TONES]),
 })
 export type StoryFormMemory = z.infer<typeof StoryFormMemory>
 
 /** §0: "Story length - parent picks 5 / 10 / 15. Default 10." */
-export const DEFAULT_FORM_MEMORY: StoryFormMemory = { childIds: [], lengthMinutes: 10 }
+export const DEFAULT_FORM_MEMORY: StoryFormMemory = {
+  childIds: [],
+  lengthMinutes: 10,
+  tones: [...DEFAULT_TONES],
+}
 
 export const FORM_KEY = `${NS}:form`
 

@@ -1,10 +1,11 @@
 /**
- * Names, in one place (issue #17). "StoryTime" is the app; "The Last Ten" is the project it
- * belongs to and the name on lastten.org. The project byline is provisional copy, not an
+ * Names, in one place (issue #17). Parents meet one name everywhere: "The Last Ten" - on
+ * lastten.org, the ads, the sign-in page, tab titles, the home-screen icon and email. ("StoryTime"
+ * was the app's working name and survives only in code identifiers, never on screen.) The project byline is provisional copy, not an
  * organisational claim: nothing here says "nonprofit" until that status is confirmed.
  */
 export const BRAND = {
-  app: 'StoryTime',
+  app: 'The Last Ten',
   project: 'The Last Ten Project',
   wordmark: 'The Last Ten',
   wordmarkByline: 'Stories for curious children',

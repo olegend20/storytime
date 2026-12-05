@@ -1,5 +1,6 @@
 import { DAILY_STORY_LIMIT } from '@/lib/schemas'
 import { LibraryStory } from '@/lib/client/types'
+import type { StoryReaction } from '@/lib/stories/reaction-schema'
 import fixtures from './fixture-stories.json'
 
 /**
@@ -44,6 +45,8 @@ export interface MockState {
   generated: number
   /** How each request ended, by the page's `x-generation-id` (issue #59). */
   generations: Map<string, MockGeneration>
+  /** "Did they enjoy it?" (issue #165), by story id. */
+  reactions: Map<string, StoryReaction>
 }
 
 export interface MockGeneration {
@@ -99,6 +102,7 @@ function freshState(): MockState {
     generationEnabled: true,
     generated: 0,
     generations: new Map(),
+    reactions: new Map(),
   }
 }
 

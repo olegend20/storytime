@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { __clearLocalStoreCache, readRaw, subscribeKey, writeRaw } from '@/lib/client/localStore'
+import { DEFAULT_TONES, LEGACY_TONES } from '@/lib/client/form'
 import {
   CheckedFacts,
   DEFAULT_FORM_MEMORY,
@@ -153,9 +154,26 @@ describe('form memory (F10 AC)', () => {
     expect(loadFormMemory()).toEqual(DEFAULT_FORM_MEMORY)
   })
 
-  it('remembers the last-used children and length', () => {
-    saveFormMemory({ childIds: ['a', 'b'], lengthMinutes: 15 })
-    expect(loadFormMemory()).toEqual({ childIds: ['a', 'b'], lengthMinutes: 15 })
+  it('VT-FE1: remembers the last-used children, length and feelings', () => {
+    saveFormMemory({ childIds: ['a', 'b'], lengthMinutes: 15, tones: ['calm'] })
+    expect(loadFormMemory()).toEqual({ childIds: ['a', 'b'], lengthMinutes: 15, tones: ['calm'] })
+  })
+
+  it('VT-FE2: a family whose memory predates feelings keeps funny + exciting, and its children and length', () => {
+    writeRaw(FORM_KEY, JSON.stringify({ childIds: ['a'], lengthMinutes: 15 }))
+    expect(loadFormMemory()).toEqual({ childIds: ['a'], lengthMinutes: 15, tones: LEGACY_TONES })
+    expect(LEGACY_TONES).toEqual(['funny', 'exciting'])
+  })
+
+  it('VT-FE2: a malformed feelings list falls back to the default without forgetting the rest', () => {
+    for (const tones of [['calm', 'funny', 'silly'], ['sleepy-ish'], [], 'calm', null, ['calm', 'calm']]) {
+      writeRaw(FORM_KEY, JSON.stringify({ childIds: ['a'], lengthMinutes: 5, tones }))
+      expect(loadFormMemory(), JSON.stringify(tones)).toEqual({
+        childIds: ['a'],
+        lengthMinutes: 5,
+        tones: DEFAULT_TONES,
+      })
+    }
   })
 
   it('ignores a stored length that is not 5, 10 or 15', () => {
@@ -164,15 +182,16 @@ describe('form memory (F10 AC)', () => {
     expect(StoryFormMemory.safeParse({ childIds: [], lengthMinutes: 7 }).success).toBe(false)
   })
 
-  it('VT-AC4: choosing a child for tonight selects just them and keeps the length', () => {
-    saveFormMemory({ childIds: ['a', 'b'], lengthMinutes: 15 })
+  // Spike 1 (issue #162) with spike 5 (issue #164): the remembered feelings are kept too.
+  it('VT-AC4: choosing a child for tonight selects just them and keeps the length and feelings', () => {
+    saveFormMemory({ childIds: ['a', 'b'], lengthMinutes: 15, tones: ['silly'] })
     chooseForTonight('c')
-    expect(loadFormMemory()).toEqual({ childIds: ['c'], lengthMinutes: 15 })
+    expect(loadFormMemory()).toEqual({ childIds: ['c'], lengthMinutes: 15, tones: ['silly'] })
   })
 
-  it('VT-AC4: choosing a child on a first visit selects them', () => {
+  it('VT-AC4: choosing a child on a first visit selects them, with the new-family feelings', () => {
     chooseForTonight('c')
-    expect(loadFormMemory()).toEqual({ childIds: ['c'], lengthMinutes: 10 })
+    expect(loadFormMemory()).toEqual({ childIds: ['c'], lengthMinutes: 10, tones: DEFAULT_FORM_MEMORY.tones })
   })
 })
 

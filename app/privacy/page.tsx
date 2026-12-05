@@ -1,10 +1,11 @@
+import { BRAND } from '@/lib/brand'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PrivacyPromises } from '@/components/PrivacyCopy'
 
 export const metadata: Metadata = {
-  title: 'Privacy — StoryTime',
-  description: 'What StoryTime stores about your children, and how to delete all of it.',
+  title: `Privacy — ${BRAND.app}`,
+  description: `What ${BRAND.app} stores about your children, and how to delete all of it.`,
 }
 
 /**
@@ -31,7 +32,7 @@ export default function PrivacyPage() {
     <main className="mx-auto w-full max-w-2xl px-5 py-12">
       <p className="m-0 text-sm">
         <Link href="/" className="underline underline-offset-2 opacity-70 hover:opacity-100">
-          StoryTime
+          {BRAND.app}
         </Link>
       </p>
       <h1 className="mt-3 mb-1 text-3xl font-semibold tracking-tight">Privacy</h1>
@@ -90,7 +91,9 @@ export default function PrivacyPage() {
           Your email address, so you can sign in — there is no password to lose. A family name
           and a timezone, both of which you choose. If you add one, your Kindle&rsquo;s
           Send-to-Kindle address, used only to email you a story you ask for. And the stories we made for you, with what
-          each one cost us to generate.
+          each one cost us to generate. If you answer &ldquo;Did they enjoy it?&rdquo; at the end of a story, we
+          keep that one answer (loved it, fine, or not for us) with the story; it goes when the story or your
+          account does.
         </p>
         <p className="mt-3 mb-0 text-[0.95rem] leading-relaxed">
           If you join the waitlist, we keep the email address you give us, when you joined, when
@@ -101,7 +104,7 @@ export default function PrivacyPage() {
         </p>
         <p className="mt-3 mb-0 text-[0.95rem] leading-relaxed">
           If you send us feedback, we keep your answers, and your name and email only if you add
-          them, so we can improve StoryTime and reply to you. We delete your name and email 90 days
+          them, so we can improve The Last Ten and reply to you. We delete your name and email 90 days
           after you send it, and keep the answers without them. The form asks nothing about your
           child. Ask us and we will delete your feedback sooner.
         </p>
@@ -182,7 +185,7 @@ export default function PrivacyPage() {
       <section>
         <h2 className="mb-2 text-lg font-semibold">Children&apos;s privacy</h2>
         <p className="mt-0 mb-0 text-[0.95rem] leading-relaxed">
-          StoryTime is for a parent to use with their children. The account belongs to the
+          The Last Ten is for a parent to use with their children. The account belongs to the
           parent, children never sign in themselves, and we do not knowingly collect anything
           from a child directly.
         </p>

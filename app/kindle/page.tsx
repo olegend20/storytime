@@ -19,7 +19,7 @@ import './kindle.css'
 
 export const metadata: Metadata = {
   title: `Send to Kindle — ${BRAND.app}`,
-  description: 'How to have a StoryTime book sent to your Kindle.',
+  description: `How to have a ${BRAND.app} book sent to your Kindle.`,
 }
 
 // The sending address is server configuration: read it per request, not at build time.

@@ -70,8 +70,8 @@ const MESSAGES: Record<string, string> = {
   quota_exceeded:
     "That's all three stories for today. Your next one unlocks at midnight — sleep well!",
   out_of_stories: "You've used this month's free stories. New ones arrive on the 1st, and the fairy tales are free any time.",
-  service_paused: 'StoryTime is taking a short break tonight. Please try again tomorrow.',
-  budget_exceeded: 'StoryTime is taking a short break tonight. Please try again tomorrow.',
+  service_paused: 'The Last Ten is taking a short break tonight. Please try again tomorrow.',
+  budget_exceeded: 'The Last Ten is taking a short break tonight. Please try again tomorrow.',
   generation_failed: "We couldn't make a story we're happy with tonight. Try a different angle.",
 }
 

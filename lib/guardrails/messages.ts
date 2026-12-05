@@ -107,6 +107,9 @@ export function outputFailureMessage(): string {
 const LEAK_PATTERNS: RegExp[] = [
   /\b(?:layer|L1|L2|L3|L4|blocklist|block list|classifier|guardrail|flagged|keyword|regex|prompt)\b/i,
   /\b(?:as an ai|language model|system prompt)\b/i,
+  // Issue #161: the classifier prompt still calls the app by its old working name; a message
+  // that repeats it falls back to the template, which says "The Last Ten".
+  /\bstory\s?time\b/i,
 ]
 
 export function isSafeParentMessage(candidate: string | null, rawInput: string): boolean {
