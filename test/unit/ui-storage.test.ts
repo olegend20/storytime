@@ -182,15 +182,16 @@ describe('form memory (F10 AC)', () => {
     expect(StoryFormMemory.safeParse({ childIds: [], lengthMinutes: 7 }).success).toBe(false)
   })
 
-  it('VT-AC4: choosing a child for tonight selects just them and keeps the length', () => {
-    saveFormMemory({ childIds: ['a', 'b'], lengthMinutes: 15 })
+  // Spike 1 (issue #162) with spike 5 (issue #164): the remembered feelings are kept too.
+  it('VT-AC4: choosing a child for tonight selects just them and keeps the length and feelings', () => {
+    saveFormMemory({ childIds: ['a', 'b'], lengthMinutes: 15, tones: ['silly'] })
     chooseForTonight('c')
-    expect(loadFormMemory()).toEqual({ childIds: ['c'], lengthMinutes: 15 })
+    expect(loadFormMemory()).toEqual({ childIds: ['c'], lengthMinutes: 15, tones: ['silly'] })
   })
 
-  it('VT-AC4: choosing a child on a first visit selects them', () => {
+  it('VT-AC4: choosing a child on a first visit selects them, with the new-family feelings', () => {
     chooseForTonight('c')
-    expect(loadFormMemory()).toEqual({ childIds: ['c'], lengthMinutes: 10 })
+    expect(loadFormMemory()).toEqual({ childIds: ['c'], lengthMinutes: 10, tones: DEFAULT_FORM_MEMORY.tones })
   })
 })
 
