@@ -92,6 +92,9 @@ test.describe('the app shell', () => {
     await page.getByRole('link', { name: /read/i }).first().click()
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(page.locator('[data-reader]')).toBeVisible()
+    // The end of the story is complete once "Did they enjoy it?" (issue #165) has loaded: it
+    // arrives after the story, so scrolling earlier measured a page that was still growing.
+    await expect(page.getByTestId('story-reaction')).toBeVisible()
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
     const bar = (await page.getByTestId('chapters-bar').boundingBox())!
     for (const name of ['Privacy', 'Our mission']) {

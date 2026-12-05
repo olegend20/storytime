@@ -637,12 +637,18 @@ test('VT-RX1: the end of a story asks once, thanks quietly, and remembers the an
 })
 
 /** VT-RX2: when the saved answer cannot be loaded, the question stays out of the way. */
-test('VT-RX2: the question is not shown when the server cannot answer it', async ({ page }) => {
-  await page.route('**/reaction', (route) => route.fulfill({ status: 500, body: '{}' }))
-  const asked = page.waitForResponse((r) => r.url().endsWith('/reaction'))
-  await openFirstStory(page)
-  await asked
-  await expect(page.getByRole('heading', { name: 'True facts from the story' })).toBeVisible()
-  // The story, the facts and the footer are all there; only the question is left out.
-  await expect(page.getByTestId('story-reaction')).toHaveCount(0)
+test.describe('VT-RX2', () => {
+  // In WebKit a page controlled by the app's service worker can slip past page.route, so the
+  // worker is kept out of this one test.
+  test.use({ serviceWorkers: 'block' })
+
+  test('VT-RX2: the question is not shown when the server cannot answer it', async ({ page }) => {
+    await page.route('**/reaction', (route) => route.fulfill({ status: 500, body: '{}' }))
+    const asked = page.waitForResponse((r) => r.url().endsWith('/reaction'))
+    await openFirstStory(page)
+    await asked
+    await expect(page.getByRole('heading', { name: 'True facts from the story' })).toBeVisible()
+    // The story, the facts and the footer are all there; only the question is left out.
+    await expect(page.getByTestId('story-reaction')).toHaveCount(0)
+  })
 })
