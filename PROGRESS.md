@@ -34,6 +34,10 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-04 — a story never names the app (issue #174, DECISIONS #291)
+
+Owner's decision: stories may not say "the Last Ten app", as they already may not say "the storytime app". Added to blocklist rule 12 and, whole-word, to the quality gate's meta check. VT-NB1 to NB3 cover the ban and that "the last ten apples" and "the last ten minutes" still pass.
+
 ### 2026-12-04 — "Did they enjoy it?" at the end of a story (issue #165, DECISIONS #290)
 
 Owner's decision (UX spike 4, kept): one optional, changeable answer per story, stored in `story_reactions` (migration `20261204000101`, RLS). **Owner's step: apply the migration to production** (DEPLOY.md). Until then the question is not shown. VT-RX1-7 (e2e mock + real, int).

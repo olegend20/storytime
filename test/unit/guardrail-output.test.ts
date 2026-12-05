@@ -257,3 +257,12 @@ describe('s4.1 output gate outcomes', () => {
     expect(rules).toContain(14)
   })
 })
+
+describe('issue #174: a story never names the app', () => {
+  it('VT-NB3: rule 12 fails "the Last Ten app" and lets apples and minutes through', () => {
+    const named = scanStoryText('Mum opened the Last Ten app and began to read.')
+    expect(named.hardViolations.map((v) => v.rule)).toContain(12)
+    const fine = scanStoryText('She picked the last ten apples in the last ten minutes of the day.')
+    expect(fine.hardViolations.map((v) => v.rule)).not.toContain(12)
+  })
+})

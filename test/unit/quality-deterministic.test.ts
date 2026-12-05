@@ -319,6 +319,22 @@ describe('meta_content', () => {
     expect(details(result)).toContain('meta_content:as an ai')
   })
 
+  it('VT-NB1: fails a story that names the app, in any letter case (issue #174)', () => {
+    for (const said of ['the Last Ten app', 'THE LAST TEN APP', 'The last ten\napp']) {
+      const story = goodStory()
+      story.chapters[0]!.text += ` Mum read it in ${said} before bed.`
+      const result = check(story)
+      expect(codes(result)).toContain('meta_content')
+      expect(details(result)).toContain('meta_content:the last ten app')
+    }
+  })
+
+  it('VT-NB2: does not flag apples or the last ten minutes (issue #174)', () => {
+    const story = goodStory()
+    story.chapters[0]!.text += ' She picked the last ten apples in the last ten minutes of the day.'
+    expect(codes(check(story))).not.toContain('meta_content')
+  })
+
   it('does not flag a real person who happens to be called Claude', () => {
     const story = goodStory()
     story.chapters[0]!.text += ' Claude Monet painted the water lilies in his own garden.'
