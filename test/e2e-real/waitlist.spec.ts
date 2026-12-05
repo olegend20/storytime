@@ -72,13 +72,20 @@ test.describe('issue #92: the coming-soon page and the approved waitlist', () =>
   test('the coming-soon page: the message, one action, accessible, fits a phone', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
     await page.goto('/')
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('last ten minutes of the day')
-    await expect(page.getByRole('heading', { name: /encyclopedia/i })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('starring your child')
+    await expect(page.getByText('Opening to a few families at a time')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'What happens after you join.' })).toBeVisible()
+    await expect(page.getByText('An example story', { exact: false }).first()).toBeVisible()
     await expect(page.getByRole('button', { name: 'Join the waitlist' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Sign in' }).first()).toBeVisible()
 
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-    expect(overflow, 'no horizontal scroll at 375px').toBeLessThanOrEqual(0)
+    // VT-L7 (issue #160): no sideways scrolling at any width, from the smallest phone up.
+    for (const width of [320, 375, 768, 1440]) {
+      await page.setViewportSize({ width, height: 812 })
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      expect(overflow, `no horizontal scroll at ${width}px`).toBeLessThanOrEqual(0)
+    }
+    await page.setViewportSize({ width: 375, height: 812 })
 
     const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
     const serious = scan.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
@@ -87,7 +94,10 @@ test.describe('issue #92: the coming-soon page and the approved waitlist', () =>
     // The full homepage is one link away, and its buttons lead back to the waitlist.
     await page.getByRole('link', { name: 'Read more about the project' }).click()
     await expect(page).toHaveURL(/\/about$/)
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('last ten minutes of the day')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('starring your child')
+    // Issue #160: /about draws its own header and footer, so the app's must step aside.
+    await expect(page.getByRole('banner')).toHaveCount(1)
+    await expect(page.getByRole('contentinfo')).toHaveCount(1)
     await expect(page.getByRole('link', { name: /Join the waitlist/ }).first()).toHaveAttribute('href', '/#join')
   })
 

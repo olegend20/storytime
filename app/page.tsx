@@ -12,9 +12,9 @@ import TimezoneSync from './dashboard/TimezoneSync'
 import './landing.css'
 
 export const metadata: Metadata = {
-  title: 'The Last Ten — bedtime stories for curious children',
+  title: 'The Last Ten — bedtime stories starring your child',
   description:
-    'Make the last ten minutes of the day the ones they remember: a bedtime story where your child is the hero, with something true to learn.',
+    'Tonight’s bedtime story, starring your child: a story about whatever they’re curious about, with real facts woven in, for you to read aloud together.',
 }
 
 

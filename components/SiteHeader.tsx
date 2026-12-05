@@ -18,7 +18,8 @@ const LINKS = [
  * `LandingFooter`). The app's own header and footer step aside there, or the page shows two
  * of each.
  */
-const OWN_CHROME = new Set(['/', '/feedback', '/waitlist/confirm'])
+// '/about' is the homepage while the waitlist is on (issue #92); it showed two headers until issue #160.
+const OWN_CHROME = new Set(['/', '/about', '/feedback', '/waitlist/confirm'])
 
 export function drawsOwnChrome(pathname: string | null): boolean {
   // An open fairy tale is a full-screen book with its own bar, like an e-reader.

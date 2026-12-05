@@ -1,17 +1,23 @@
 import { expect, test } from '@playwright/test'
 
 /**
- * VT-R1 (issue #17): lastten.org's landing page. One headline, the mission, one action that
- * leads to the creator, no child data, and questions that work from the keyboard.
+ * VT-R1 (issue #17), VT-L1 and VT-L2 (issue #160): lastten.org's landing page. One headline
+ * that says what it is, why the name, one action that leads to the creator, no child data, and
+ * questions that work from the keyboard.
  */
 
 test.describe('landing page', () => {
-  test('one headline, the mission, and one primary action that leads to the creator', async ({ page }) => {
+  test('one headline that says what it is, why the name, and one primary action that leads to the creator', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
-    await expect(page.getByRole('heading', { level: 1, name: /last ten minutes of the day/i })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Our mission' })).toBeVisible()
-    await expect(page.getByText(/stay curious about the world/i)).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /bedtime story, starring your child/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Why “The Last Ten”?' })).toBeVisible()
+    await expect(page.getByText(/more curious about the world/i)).toBeVisible()
+    // Billing is off in this suite: one Free card, and no price but $0.
+    const price = page.locator('#price')
+    await expect(price.getByRole('heading', { name: 'Free for families.' })).toBeVisible()
+    await expect(price.locator('.ln-plan')).toHaveCount(1)
+    await expect(price).not.toContainText(/\$[1-9]/)
 
     // The same action at the top and at the bottom; nothing else is styled as primary.
     const actions = page.locator('a.st-primary')
@@ -26,7 +32,8 @@ test.describe('landing page', () => {
 
   test('the sample is labelled as a sample and no account data is on the page', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByText('A sample of a bedtime book').first()).toBeVisible()
+    await expect(page.getByText('An example story', { exact: false }).first()).toBeVisible()
+    await expect(page.locator('.st-sample')).toHaveCount(1)
     // The mock backend's family is Milo, Juno and Theo; only the labelled sample may name anyone.
     await expect(page.getByText('Theo')).toHaveCount(0)
     // Visible text only: `textContent` would also read Next's inline data scripts.
@@ -55,11 +62,18 @@ test.describe('landing page', () => {
     await expect(answer).toBeHidden()
   })
 
-  test('the in-page links reach the mission and the steps', async ({ page }) => {
+  test('the in-page links reach the steps and the price', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('link', { name: 'Read our mission' }).click()
-    await expect(page).toHaveURL(/#mission$/)
-    await expect(page.locator('#mission')).toBeInViewport()
+    await page.getByRole('link', { name: 'See how it works' }).click()
+    await expect(page).toHaveURL(/#how$/)
+    await expect(page.locator('#how')).toBeInViewport()
+    // The header's section links are hidden on a phone, where the page is one column anyway.
+    const price = page.getByRole('link', { name: 'Price', exact: true })
+    if (await price.isVisible()) {
+      await price.click()
+      await expect(page).toHaveURL(/#price$/)
+      await expect(page.locator('#price')).toBeInViewport()
+    }
   })
 })
 

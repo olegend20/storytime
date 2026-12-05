@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ArrowRight } from '@/components/Icons'
+import { ArrowRight, Check } from '@/components/Icons'
 import { COMING_SOON } from '@/lib/landing/copy'
 import { normalizeEmail } from '@/lib/waitlist/email'
 
@@ -69,9 +69,9 @@ export function WaitlistForm() {
           placeholder="you@example.com"
           className="field lt-join-field"
           aria-invalid={error === COMING_SOON.badEmail ? true : undefined}
-          aria-describedby={error ? 'join-error' : undefined}
+          aria-describedby={error ? 'join-error join-fine' : 'join-fine'}
         />
-        <button type="submit" className="st-primary lt-primary" disabled={status === 'sending'}>
+        <button type="submit" className="st-primary lt-primary ln-moon-button" disabled={status === 'sending'}>
           {status === 'sending' ? COMING_SOON.joining : COMING_SOON.joinButton} <ArrowRight />
         </button>
       </div>
@@ -92,6 +92,14 @@ export function WaitlistForm() {
           {error}
         </p>
       ) : null}
+      {/* Issue #160: what the address is for, said before it is given. */}
+      <ul id="join-fine" className="ln-fine">
+        {COMING_SOON.fine.map((line) => (
+          <li key={line}>
+            <Check width={14} height={14} /> {line}
+          </li>
+        ))}
+      </ul>
     </form>
   )
 }
