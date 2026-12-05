@@ -13,7 +13,7 @@ import {
 } from './support/lane1-db'
 
 /**
- * "Did they enjoy it?" (UX spike 4): a family answers for its own stories only, the answer
+ * "Did they enjoy it?" (issue #165): a family answers for its own stories only, the answer
  * can be changed, and the mock backend behaves the same way.
  */
 
@@ -38,7 +38,7 @@ describe('mock reaction route', () => {
       body: body === undefined ? null : JSON.stringify(body),
     })
 
-  it('starts empty, saves, changes, and refuses junk and unknown stories', async () => {
+  it('VT-RX6: the mock route starts empty, saves, changes, and refuses junk and unknown stories', async () => {
     const { allFixtureStories } = await import('@/lib/mock/store')
     const id = allFixtureStories()[0]!.id
     expect(await (await GET(req(id), ctx(id))).json()).toEqual({ reaction: null })
@@ -97,7 +97,7 @@ describe.runIf(dbUp)('story reactions with RLS', () => {
     await cleanupUser(stranger)
   })
 
-  it('a family answers for its own story, and can change the answer', async () => {
+  it('VT-RX3: a family answers for its own story, and can change the answer', async () => {
     expect(await (await handleGetReaction(parent.client, storyId)).json()).toEqual({ reaction: null })
     expect((await handleSetReaction(parent.client, storyId, { reaction: 'loved' })).status).toBe(200)
     expect((await handleSetReaction(parent.client, storyId, { reaction: 'not_for_us' })).status).toBe(200)
@@ -106,13 +106,13 @@ describe.runIf(dbUp)('story reactions with RLS', () => {
     expect(data).toEqual([{ family_id: familyId, reaction: 'not_for_us' }])
   })
 
-  it('refuses anything but the three answers', async () => {
+  it('VT-RX4: refuses anything but the three answers', async () => {
     expect((await handleSetReaction(parent.client, storyId, { reaction: 'meh' })).status).toBe(400)
     expect((await handleSetReaction(parent.client, storyId, { reaction: 'loved', note: 'x' })).status).toBe(400)
     expect((await handleSetReaction(parent.client, storyId, undefined)).status).toBe(400)
   })
 
-  it("another family can neither see nor write a reaction on someone else's story", async () => {
+  it("VT-RX5: another family can neither see nor write a reaction on someone else's story", async () => {
     expect((await handleGetReaction(stranger.client, storyId)).status).toBe(404)
     expect((await handleSetReaction(stranger.client, storyId, { reaction: 'fine' })).status).toBe(404)
     // Straight through the REST API, skipping the route: RLS refuses both shapes.

@@ -34,6 +34,10 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-04 — "Did they enjoy it?" at the end of a story (issue #165, DECISIONS #290)
+
+Owner's decision (UX spike 4, kept): one optional, changeable answer per story, stored in `story_reactions` (migration `20261204000101`, RLS). **Owner's step: apply the migration to production** (DEPLOY.md). Until then the question is not shown. VT-RX1-7 (e2e mock + real, int).
+
 ### 2026-12-04 — the creator says which series tonight continues (issue #163, DECISIONS #288)
 
 Owner's decision (UX spike 3, kept): a quiet line under "Tonight's heroes" says "Story 3 in Milo & Juno's adventures · last time: <title>" or "Tonight starts Maya's series". New `GET /api/series`, no migration, no story text read. VT-SL1-6 (unit, e2e mock + real).

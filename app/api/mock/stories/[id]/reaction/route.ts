@@ -6,7 +6,7 @@ export const runtime = 'nodejs'
 
 type Ctx = { params: Promise<{ id: string }> }
 
-/** Mock `GET /api/stories/:id/reaction` (UX spike 4). */
+/** Mock `GET /api/stories/:id/reaction` (issue #165). */
 export async function GET(req: Request, ctx: Ctx): Promise<Response> {
   const { id } = await ctx.params
   return withSession(req, ({ state }) => {
@@ -15,7 +15,7 @@ export async function GET(req: Request, ctx: Ctx): Promise<Response> {
   })
 }
 
-/** Mock `PUT /api/stories/:id/reaction` (UX spike 4). */
+/** Mock `PUT /api/stories/:id/reaction` (issue #165). */
 export async function PUT(req: Request, ctx: Ctx): Promise<Response> {
   const { id } = await ctx.params
   let body: unknown

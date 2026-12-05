@@ -756,7 +756,7 @@ li[data-state='active'] .st-stage-dot::after { content: ''; width: 8px; height: 
 .st-fact { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 10px; margin: 0 -10px; border-radius: 8px; cursor: pointer; }
 .st-fact:hover, .st-fact[data-checked='true'] { background: var(--accent-soft); }
 
-/* "Did they enjoy it?" (UX spike 4): small and quiet, between the facts and the footer. */
+/* "Did they enjoy it?" (issue #165): small and quiet, between the facts and the footer. */
 .st-react { margin-top: 44px; padding-top: 26px; border-top: 1px solid var(--border); text-align: center; }
 .st-react h2 { margin: 0; font-size: 22px; font-weight: 400; }
 .st-react p { margin: 6px 0 0; font-size: 14.5px; color: var(--fg-muted); }

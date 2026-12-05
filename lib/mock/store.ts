@@ -45,7 +45,7 @@ export interface MockState {
   generated: number
   /** How each request ended, by the page's `x-generation-id` (issue #59). */
   generations: Map<string, MockGeneration>
-  /** "Did they enjoy it?" (UX spike 4), by story id. */
+  /** "Did they enjoy it?" (issue #165), by story id. */
   reactions: Map<string, StoryReaction>
 }
 

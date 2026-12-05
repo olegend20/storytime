@@ -119,7 +119,7 @@ export async function deleteStory(id: string): Promise<void> {
   if (!res.ok) throw new ApiError(res.status, path)
 }
 
-/** "Did they enjoy it?" (UX spike 4): the family's answer for one story, or null. */
+/** "Did they enjoy it?" (issue #165): the family's answer for one story, or null. */
 export async function fetchStoryReaction(
   id: string,
   signal?: AbortSignal,

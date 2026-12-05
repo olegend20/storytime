@@ -3,7 +3,7 @@ import { apiError, readJsonBody } from '@/lib/http/responses'
 import { handleGetReaction, handleSetReaction } from '@/lib/stories/reaction'
 
 /**
- * "Did they enjoy it?" (UX spike 4).
+ * "Did they enjoy it?" (issue #165).
  *
  * GET /api/stories/:id/reaction -> { reaction: 'loved' | 'fine' | 'not_for_us' | null }
  * PUT /api/stories/:id/reaction { reaction } -> { reaction }

@@ -1,4 +1,4 @@
--- "Did they enjoy it?" (UX spike 4): one optional, changeable answer per story.
+-- "Did they enjoy it?" (issue #165): one optional, changeable answer per story.
 --
 -- A table of its own rather than a column on `stories`: stories are written only by the
 -- generation pipeline (security hardening, 2026-09-29, revoked UPDATE from signed-in users),

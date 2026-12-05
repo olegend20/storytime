@@ -5,11 +5,12 @@ import { fetchStoryReaction, saveStoryReaction } from '@/lib/client/api'
 import type { StoryReaction } from '@/lib/stories/reaction'
 
 /**
- * "Did they enjoy it?" (UX spike 4): one calm, optional question at the end of a story.
+ * "Did they enjoy it?" (issue #165): one calm, optional question at the end of a story.
  *
  * Three one-tap answers, then a quiet thank-you with a way to change the answer. Never a
- * popup, never blocks anything: if loading the saved answer fails the question is simply
- * asked, and if saving fails the parent is told in one line and can tap again.
+ * popup, never blocks anything: if the saved answer cannot be loaded (no signal, or the
+ * server cannot answer) the question is not shown at all, rather than asked and then failing
+ * to save; if saving fails the parent is told in one line and can tap again.
  */
 export const REACTION_LABELS: Record<StoryReaction, string> = {
   loved: 'Loved it',
@@ -27,13 +28,16 @@ export function StoryReactionAsk({ storyId }: { storyId: string }) {
   // Hidden until the saved answer is known, so a returning parent never sees the buttons
   // flash before their thank-you.
   const [loaded, setLoaded] = useState(false)
+  const [unavailable, setUnavailable] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
     fetchStoryReaction(storyId, controller.signal)
       .then((saved) => setReaction(saved))
       .catch(() => {
-        /* Not knowing the old answer only means the question is asked again. */
+        // Offline, or the server cannot answer: an answer could not be saved either, so the
+        // question stays out of the way. Not a fault the parent needs to hear about.
+        if (!controller.signal.aborted) setUnavailable(true)
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoaded(true)
@@ -55,7 +59,7 @@ export function StoryReactionAsk({ storyId }: { storyId: string }) {
     }
   }
 
-  if (!loaded) return null
+  if (!loaded || unavailable) return null
   const answered = reaction !== null && !changing
 
   return (

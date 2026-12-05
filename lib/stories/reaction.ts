@@ -4,7 +4,7 @@ import { apiError, apiOk } from '@/lib/http/responses'
 import { zodErrorResponse } from '@/lib/http/validation'
 
 /**
- * "Did they enjoy it?" (UX spike 4): one optional, changeable answer per story, so the owner
+ * "Did they enjoy it?" (issue #165): one optional, changeable answer per story, so the owner
  * can see which stories families liked. Stored in `story_reactions`, whose RLS lets a family
  * write only on its own stories.
  *

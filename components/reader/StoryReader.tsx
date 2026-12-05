@@ -203,7 +203,7 @@ export function StoryReader({
 
       <TrueFactsChecklist storyId={streaming ? null : story.id} facts={story.trueFacts} />
 
-      {/* UX spike 4: asked only once the story is whole and saved. */}
+      {/* Issue #165: asked only once the story is whole and saved. */}
       {!streaming && story.id && <StoryReactionAsk storyId={story.id} />}
 
       {footer && (
