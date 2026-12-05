@@ -7,6 +7,7 @@ import {
   CANCEL_QUESTION,
   EMAIL,
   heroChips,
+  HOW,
   INVITE_PROMISES,
   KINDLE,
   nightsLabel,
@@ -18,7 +19,9 @@ import {
   questionsFor,
   type PromiseFeature,
 } from '@/lib/landing/copy'
+import { TONE_LABELS } from '@/lib/client/form'
 import { ChildInput } from '@/lib/schemas/child'
+import { LengthMinutes } from '@/lib/schemas/common'
 
 /**
  * VT-R3 (issue #17), VT-L3 to VT-L6 and VT-L9 (issue #160): what lastten.org is allowed to say.
@@ -166,6 +169,18 @@ describe('price', () => {
     if (billing.monthly_rollover_months === 1) expect(perks).toMatch(/carry over to the next month/)
     const topUp = copy.find((line) => /extra stories/.test(line))!
     expect(topUp).toContain(`${billing.top_up.stories} extra stories for $${billing.top_up.usd}`)
+  })
+})
+
+/** The step pictures show only choices the creator really offers (code review on PR #168). */
+describe('the step pictures', () => {
+  it('use the creator’s own feeling labels and story lengths', () => {
+    for (const feel of HOW.picture.feels) expect(Object.values(TONE_LABELS)).toContain(feel)
+    expect([...HOW.picture.lengths]).toEqual(LengthMinutes.options.map((o) => o.value))
+  })
+
+  it('the hero chips name no single thing as all the app keeps about a child', () => {
+    for (const chip of [...heroChips(false), ...heroChips(true)]) expect(chip).not.toMatch(/only/i)
   })
 })
 

@@ -12,7 +12,14 @@ import { WaitlistForm } from './WaitlistForm'
  * do - join the waitlist. Same header, footer, book page, steps and promises as the homepage,
  * which waits at /about ("Read more about the project") until the public launch.
  */
-export function ComingSoon({ justDeleted }: { justDeleted: boolean }) {
+export function ComingSoon({
+  justDeleted,
+  kindle,
+}: {
+  justDeleted: boolean
+  /** This server can send to a Kindle, so the shared promise may say so, as on the homepage. */
+  kindle: boolean
+}) {
   return (
     <div className="lt">
       <LandingHeader sections={false} />
@@ -79,7 +86,7 @@ export function ComingSoon({ justDeleted }: { justDeleted: boolean }) {
             <h2 className="ln-h2" id="promise-h">
               {PROMISES_HEADLINE}
             </h2>
-            <Promises kindle={false} />
+            <Promises kindle={kindle} />
           </div>
         </section>
 

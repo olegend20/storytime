@@ -63,17 +63,17 @@ test.describe('landing page', () => {
   })
 
   test('the in-page links reach the steps and the price', async ({ page }) => {
+    // The header's section links show from tablet width up; on a phone the page is one column.
+    await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
     await page.getByRole('link', { name: 'See how it works' }).click()
     await expect(page).toHaveURL(/#how$/)
     await expect(page.locator('#how')).toBeInViewport()
-    // The header's section links are hidden on a phone, where the page is one column anyway.
     const price = page.getByRole('link', { name: 'Price', exact: true })
-    if (await price.isVisible()) {
-      await price.click()
-      await expect(page).toHaveURL(/#price$/)
-      await expect(page.locator('#price')).toBeInViewport()
-    }
+    await expect(price).toBeVisible()
+    await price.click()
+    await expect(page).toHaveURL(/#price$/)
+    await expect(page.locator('#price')).toBeInViewport()
   })
 })
 

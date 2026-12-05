@@ -49,6 +49,6 @@ export default async function HomePage({
     )
   }
   const justDeleted = params.deleted === '1'
-  if (waitlistEnabled()) return <ComingSoon justDeleted={justDeleted} />
+  if (waitlistEnabled()) return <ComingSoon justDeleted={justDeleted} kindle={canSendToKindle()} />
   return <Landing justDeleted={justDeleted} kindle={canSendToKindle()} paid={billingEnabled()} />
 }

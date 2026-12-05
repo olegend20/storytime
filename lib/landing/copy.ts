@@ -14,7 +14,6 @@
  */
 import { BRAND } from '@/lib/brand'
 import billing from '@/config/billing.json'
-import { TONE_LABELS } from '@/lib/client/form'
 
 export const HERO = {
   /** [before, the emphasised words] - a tuple, so an edit cannot silently lose the split. */
@@ -44,9 +43,10 @@ export const SAMPLE = {
 } as const
 
 /**
- * The three steps, each drawn as a small picture of the real story screen. The feelings shown
- * are the creator's own labels, and the lengths are its own, so the picture cannot promise a
- * choice the app does not offer.
+ * The three steps, each drawn as a small picture of the real story screen. The feelings and
+ * lengths are copies of the creator's own (`TONE_LABELS`, `LengthMinutes`), written out here so
+ * the waitlist page's browser bundle does not carry the story form's code; a test keeps them
+ * equal, so the picture cannot promise a choice the app does not offer.
  */
 export const HOW = {
   headline: 'Three steps, then the best part: reading.',
@@ -71,7 +71,7 @@ export const HOW = {
     add: 'Add',
     topic: 'Why does the Moon glow?',
     ideas: ['The deep sea', 'Volcanoes', 'How bees make honey'],
-    feels: [TONE_LABELS.calm, TONE_LABELS.funny],
+    feels: ['Calm & sleepy', 'Funny'],
     lengths: [5, 10, 15] as const,
     lengthUnit: 'min',
     reading: '…and the Moon smiled down, borrowing the Sun’s light for one more night.',
@@ -120,7 +120,7 @@ export const PROMISES: ReadonlyArray<LandingPromise & { icon: 'shield' | 'bulb' 
 
 export const PROMISES_HEADLINE = 'Made for bedtime, and for young children.'
 
-const SCREEN_QUESTION = 'Do we need a phone in the bedroom?'
+const SCREEN_QUESTION = 'Do we need a screen at bedtime?'
 
 /** Said only when this server can actually send to a Kindle (`kindleConfigured()`). */
 export const KINDLE = {
@@ -260,7 +260,8 @@ export function priceHeadline(paid: boolean): { headline: string; lead: string }
 
 /** The three short lines under the hero's button. */
 export function heroChips(paid: boolean): string[] {
-  return [paid ? `${FREE_PER_MONTH} free stories a month` : 'Free for families', 'No adverts', 'First name only']
+  const free = `${FREE_PER_MONTH} free ${FREE_PER_MONTH === 1 ? 'story' : 'stories'} a month`
+  return [paid ? free : 'Free for families', 'No adverts', 'No surnames or photos']
 }
 
 /** Once plans are on sale, "Is it really free?" becomes the question a subscriber asks. */

@@ -162,7 +162,8 @@
 .ln-promises p { font-size: 15.5px; line-height: 1.55; color: var(--fg-soft); }
 
 /* Price */
-.ln-plans { margin-top: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+/* As many columns as there are cards in config/billing.json, down to one on a phone. */
+.ln-plans { margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
 .ln-plans-one { grid-template-columns: minmax(0, 400px); }
 .ln-plan { display: flex; flex-direction: column; gap: 6px; padding: 26px 24px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg-raised); }
 .ln-plan-main { border: 2px solid var(--accent); }
