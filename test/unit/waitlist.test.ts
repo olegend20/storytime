@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parseEnv, resetEnvCache } from '@/lib/env'
+import { drawsOwnChrome } from '@/components/SiteHeader'
 import { allLandingCopy, COMING_SOON } from '@/lib/landing/copy'
-import { confirmMail, hashConfirmToken, isConfirmToken, newConfirmToken } from '@/lib/waitlist/confirm'
+import { CONFIRM_TTL_MS, confirmMail, hashConfirmToken, isConfirmToken, newConfirmToken } from '@/lib/waitlist/confirm'
 import { MAX_EMAIL_LENGTH, normalizeEmail } from '@/lib/waitlist/email'
 import { handlePrepareSignIn, type PrepareDeps } from '@/lib/waitlist/handlers'
 import { inviteMail } from '@/lib/waitlist/invite'
@@ -74,17 +75,36 @@ describe('WAITLIST_ENABLED (VT-W1)', () => {
 describe('the coming-soon page copy (VT-W2)', () => {
   it('is held to the landing copy rules, by being in allLandingCopy()', () => {
     const copy = allLandingCopy()
-    for (const line of [COMING_SOON.headline.join(''), COMING_SOON.lead, COMING_SOON.shelf.body, COMING_SOON.note]) {
+    for (const line of [
+      COMING_SOON.headline.join(''),
+      COMING_SOON.lead,
+      ...COMING_SOON.fine,
+      ...COMING_SOON.next.stops.flatMap((s) => [s.title, s.body]),
+    ]) {
       expect(copy).toContain(line)
     }
   })
 
-  it('says what the owner asked it to say', () => {
-    expect(COMING_SOON.headline.join('')).toMatch(/last ten minutes of the day/)
-    expect(COMING_SOON.headline.join('')).toMatch(/you both love/)
+  // Issue #160: the page says what it is before asking for an address, and what the address is for.
+  it('says what the product is, that places open a few at a time, and what the email is for', () => {
+    expect(COMING_SOON.headline.join('')).toMatch(/bedtime stor(y|ies)/i)
+    expect(COMING_SOON.headline.join('')).toMatch(/starring your child/)
     expect(COMING_SOON.lead).toMatch(/curious/)
-    expect(COMING_SOON.shelf.headline.join('')).toMatch(/encyclopedia/i)
-    expect(COMING_SOON.shelf.body).toMatch(/anything their mind can imagine/)
+    expect(COMING_SOON.soon).toMatch(/a few families at a time/)
+    expect(COMING_SOON.fine.join(' ')).toMatch(/only use it to tell you when your place is ready/)
+  })
+
+  it('explains the confirm step, with the confirm link’s real lifetime', () => {
+    const link = COMING_SOON.next.stops.find((s) => /link/i.test(s.title))!
+    expect(link.body).toContain(`${CONFIRM_TTL_MS / (24 * 60 * 60 * 1000)} days`)
+  })
+
+  it('the homepage at /about draws its own header, so the app header steps aside (issue #160)', () => {
+    expect(drawsOwnChrome('/about')).toBe(true)
+  })
+
+  it('promises no order of invitation, because places are approved by hand', () => {
+    expect(allLandingCopy().filter((line) => /order (they|you) joined|first come/i.test(line))).toEqual([])
   })
 })
 

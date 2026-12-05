@@ -17,11 +17,11 @@ export function LandingHeader({ sections }: { sections: boolean }) {
         <nav className="st-nav" aria-label="Main">
           {sections ? (
             <>
-              <a href="#mission" className="st-navlink st-hide-sm">
-                Our mission
-              </a>
               <a href="#how" className="st-navlink st-hide-sm">
                 How it works
+              </a>
+              <a href="#price" className="st-navlink st-hide-sm">
+                Price
               </a>
             </>
           ) : null}
@@ -39,7 +39,7 @@ export function LandingFooter({ missionHref }: { missionHref: string }) {
     <footer className="st-footer">
       <div className="st-footer-in">
         <span>
-          {BRAND.project} · {BRAND.app} is our bedtime story app.
+          {BRAND.project} · Bedtime stories for curious children.
         </span>
         <span className="st-footer-links">
           <a href={missionHref}>Our mission</a>

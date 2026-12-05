@@ -1,31 +1,32 @@
 import Link from 'next/link'
 import { ArrowRight, Check, ChevronDown } from '@/components/Icons'
-import { Phase } from '@/components/Phase'
 import { BRAND } from '@/lib/brand'
 import { LandingFooter, LandingHeader } from './Chrome'
+import { HowSteps, Moons, Promises, SampleBook } from './Parts'
 import {
-  BELIEFS,
-  CLOSING,
   COMING_SOON,
   HERO,
-  heroNote,
+  heroChips,
   HOW,
   KINDLE,
-  MISSION,
-  PROMISES,
-  promisesFor,
+  PRICE,
+  priceCards,
+  priceHeadline,
+  PROMISES_HEADLINE,
   questionsFor,
-  SAMPLE,
+  QUESTIONS_HEADLINE,
+  WHY,
 } from '@/lib/landing/copy'
 
 /**
- * lastten.org (issue #17): the mission in one screen, and one thing to do about it.
+ * lastten.org (issue #17, redesigned in issue #160): what it is, what a story looks like, how
+ * easy it is, why it is safe, what it costs, and one thing to do about it.
  *
- * A server component with no client JavaScript of its own: the ten moons arrive with a CSS
- * stagger, the questions are native <details>, and every link is a real link. The action
- * points at the creator: the proxy sends a signed-out visitor through sign-in and back
- * (`/login?next=/new`), so there is one path and no auth logic here. While the waitlist is on
- * (issue #92) this page is /about and the action is the coming-soon page's waitlist.
+ * A server component with no client JavaScript of its own: the moons arrive with a CSS stagger,
+ * the questions are native <details>, and every link is a real link. The action points at the
+ * creator: the proxy sends a signed-out visitor through sign-in and back (`/login?next=/new`), so
+ * there is one path and no auth logic here. While the waitlist is on (issue #92) this page is
+ * /about and every action is the coming-soon page's waitlist.
  */
 export function Landing({
   justDeleted,
@@ -36,184 +37,138 @@ export function Landing({
   justDeleted: boolean
   /** This server can send to a Kindle, so the page may say so. */
   kindle: boolean
-  /**
-   * Issue #92: places open a few at a time, so this page lives at /about and its buttons
-   * join the waitlist on the coming-soon page instead of opening the creator.
-   */
+  /** Issue #92: places open a few at a time, so every action joins the waitlist instead. */
   waitlist?: boolean
-  /** Issue #135: plans are on sale (BILLING_ENABLED), so the page must not say it is free. */
+  /** Issue #135: plans are on sale (BILLING_ENABLED), so the page shows them and never says "free for families". */
   paid?: boolean
 }) {
   const start = waitlist ? '/#join' : '/new'
   const cta = waitlist ? COMING_SOON.joinButton : HERO.cta
+  const price = priceHeadline(paid)
 
   return (
     <div className="lt">
       <LandingHeader sections />
 
       <main id="main">
-        <section className="lt-hero">
-          {justDeleted ? (
-            <p role="status" className="lt-notice">
-              Your account and everything in it has been deleted. Thank you for trying {BRAND.app}.
-            </p>
-          ) : null}
-          <p className="st-eyebrow">{HERO.eyebrow}</p>
-          <h1 className="lt-h1">
-            {HERO.headline[0]}
-            <em>{HERO.headline[1]}</em>
-          </h1>
-          <p className="lt-lead">{HERO.lead}</p>
-          <div className="lt-cta">
-            <Link href={start} className="st-primary lt-primary">
-              {cta} <ArrowRight />
-            </Link>
-            <a href="#mission" className="st-textlink">
-              {HERO.secondary}
-            </a>
-          </div>
-          <p className="st-note">{heroNote(paid)}</p>
-          <figure className="lt-moons">
-            <div
-              className="lt-moons-row"
-              role="img"
-              aria-label="Ten moons, waxing from new to full: one for each of the last ten minutes of the day"
-            >
-              {Array.from({ length: 10 }, (_, i) => (
-                <span key={i} style={{ animationDelay: `${300 + i * 140}ms` }}>
-                  <Phase lit={(i + 1) / 10} size={36} />
-                </span>
-              ))}
+        <section className="ln-hero">
+          <div className="ln-hero-in">
+            <div className="ln-hero-text">
+              {justDeleted ? (
+                <p role="status" className="lt-notice ln-notice">
+                  Your account and everything in it has been deleted. Thank you for trying {BRAND.wordmark}.
+                </p>
+              ) : null}
+              <h1 className="lt-h1 ln-h1">
+                {HERO.headline[0]}
+                <em>{HERO.headline[1]}</em>
+              </h1>
+              <p className="lt-lead ln-lead">{HERO.lead}</p>
+              <div className="lt-cta ln-cta">
+                <Link href={start} className="st-primary lt-primary ln-moon-button">
+                  {cta} <ArrowRight />
+                </Link>
+                <a href="#how" className="st-textlink">
+                  {HERO.secondary}
+                </a>
+              </div>
+              <ul className="ln-chips" aria-label="At a glance">
+                {heroChips(paid).map((chip) => (
+                  <li key={chip}>
+                    <Check width={14} height={14} /> {chip}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <figcaption>{HERO.moons}</figcaption>
-          </figure>
-        </section>
-
-        <section className="lt-section" id="mission" aria-labelledby="mission-h">
-          <div className="lt-mission">
-            <h2 className="st-eyebrow" id="mission-h">
-              Our mission
-            </h2>
-            <p className="lt-statement">
-              {MISSION[0]}
-              <em>{MISSION[1]}</em>
-              {MISSION[2]}
-            </p>
+            <SampleBook />
           </div>
-          <ol className="lt-beliefs">
-            {BELIEFS.map((b) => (
-              <li key={b.n}>
-                <span className="lt-num" aria-hidden>
-                  {b.n}
-                </span>
-                <h3>{b.title}</h3>
-                <p>{b.body}</p>
-              </li>
-            ))}
-          </ol>
         </section>
 
-        <section className="lt-section lt-how" id="how" aria-labelledby="how-h">
-          <div>
-            <p className="st-eyebrow">{HOW.eyebrow}</p>
-            <h2 className="lt-h2" id="how-h">
+        <section className="ln-band" id="how" aria-labelledby="how-h">
+          <div className="ln-in">
+            <h2 className="ln-h2" id="how-h">
               {HOW.headline}
             </h2>
-            <ol className="lt-steps">
-              {HOW.steps.map((s, i) => (
-                <li key={s.title}>
-                  <span className="lt-step-n" aria-hidden>
-                    {i + 1}
-                  </span>
-                  <div>
-                    <h3>{s.title}</h3>
-                    <p>{s.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <p className="lt-aside">{HOW.aside}</p>
+            <p className="ln-sub">{HOW.lead}</p>
+            <HowSteps />
+            <p className="ln-aside">{HOW.aside}</p>
           </div>
-          <aside className="st-sample" aria-label={SAMPLE.label}>
-            <p className="st-sample-label">{SAMPLE.label}</p>
-            <div className="st-book">
-              <p className="st-book-by">{SAMPLE.byline}</p>
-              <p className="st-book-title">{SAMPLE.title}</p>
-              <div className="st-ornament" aria-hidden>
-                <i />
-                <Phase lit={0.28} size={13} />
-                <i />
-              </div>
-              <div className="st-book-prose">
-                <p className="st-dropcap">{SAMPLE.paragraphs[0]}</p>
-                <p>{SAMPLE.paragraphs[1]}</p>
-              </div>
-              <span className="st-book-folio" aria-hidden>
-                1
-              </span>
-            </div>
-            <div className="lt-fact">
-              <span className="lt-fact-label">{SAMPLE.factLabel}</span>
-              <p>{SAMPLE.fact}</p>
-            </div>
-          </aside>
         </section>
 
-        <section className="lt-band" aria-labelledby="promise-h">
-          <div className="lt-band-in">
-            <p className="st-eyebrow">What we promise families</p>
-            <h2 className="lt-h2" id="promise-h">
-              Quiet, honest, and on your side.
+        <section className="ln-band ln-raised" aria-labelledby="promise-h">
+          <div className="ln-in">
+            <h2 className="ln-h2" id="promise-h">
+              {PROMISES_HEADLINE}
             </h2>
-            <ul className="lt-promises">
-              {promisesFor(paid, PROMISES).map((p) => (
-                <li key={p.title}>
-                  <span className="lt-tick" aria-hidden>
-                    <Check width={13} height={13} />
+            <Promises kindle={kindle} />
+          </div>
+        </section>
+
+        <section className="ln-band" id="price" aria-labelledby="price-h">
+          <div className="ln-in">
+            <h2 className="ln-h2" id="price-h">
+              {price.headline}
+            </h2>
+            <p className="ln-sub">{price.lead}</p>
+            <ul className={paid ? 'ln-plans' : 'ln-plans ln-plans-one'}>
+              {priceCards(paid).map((card) => (
+                <li key={card.key} className={card.main ? 'ln-plan ln-plan-main' : 'ln-plan'}>
+                  <span className="ln-plan-name">{card.name}</span>
+                  <span className="ln-plan-price">
+                    {card.price}
+                    {card.per ? <small> {card.per}</small> : null}
                   </span>
-                  <div>
-                    <h3>{p.title}</h3>
-                    <p>
-                      {p.body}
-                      {kindle && p.title === KINDLE.promiseTitle ? KINDLE.promise : ''}
-                    </p>
-                  </div>
+                  <span className="ln-plan-what">{card.what}</span>
+                  <ul className="ln-plan-perks">
+                    {card.perks.map((perk) => (
+                      <li key={perk}>
+                        <Check width={14} height={14} /> {perk}
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    href={waitlist ? '/#join' : card.key === 'free' ? '/new' : '/plans'}
+                    className={card.main ? 'ln-plan-button ln-plan-button-main' : 'ln-plan-button'}
+                  >
+                    {waitlist ? COMING_SOON.joinButton : card.button}
+                  </Link>
                 </li>
               ))}
             </ul>
+            {paid ? <p className="ln-topup">{PRICE.paid.topUp}</p> : null}
           </div>
         </section>
 
-        <section className="lt-section lt-faq" aria-labelledby="faq-h">
-          <p className="st-eyebrow">Good to know</p>
-          <h2 className="lt-h2" id="faq-h">
-            The questions parents ask first.
-          </h2>
-          <div className="lt-qs">
-            {questionsFor(paid).map((item, i) => (
-              <details key={item.q} className="lt-q" open={i === 0}>
-                <summary>
-                  <h3>{item.q}</h3>
-                  <ChevronDown width={18} height={18} className="st-chev" />
-                </summary>
-                <p className="lt-a">
-                  {item.a}
-                  {kindle && item.q === KINDLE.question ? KINDLE.answer : ''}
-                </p>
-              </details>
-            ))}
+        <section className="ln-band ln-raised" aria-labelledby="faq-h">
+          <div className="ln-in ln-faq">
+            <h2 className="ln-h2" id="faq-h">
+              {QUESTIONS_HEADLINE}
+            </h2>
+            <div className="lt-qs ln-qs">
+              {questionsFor(paid).map((item, i) => (
+                <details key={item.q} className="lt-q" open={i === 0}>
+                  <summary>
+                    <h3>{item.q}</h3>
+                    <ChevronDown width={18} height={18} className="st-chev" />
+                  </summary>
+                  <p className="lt-a">
+                    {item.a}
+                    {kindle && item.q === KINDLE.question ? KINDLE.answer : ''}
+                  </p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 
-        <section className="lt-close" aria-labelledby="close-h">
-          <Phase lit={1} size={34} className="lt-close-moon" />
-          <h2 className="lt-h1 lt-h1-close" id="close-h">
-            {CLOSING.headline[0]}
-            <em>{CLOSING.headline[1]}</em>
+        <section className="ln-why" id="mission" aria-labelledby="why-h">
+          <Moons />
+          <h2 className="ln-h2" id="why-h">
+            {WHY.headline}
           </h2>
-          <p className="lt-lead">{CLOSING.lead}</p>
+          <p className="ln-why-body">{WHY.body}</p>
           <div className="lt-cta">
-            <Link href={start} className="st-primary lt-primary">
+            <Link href={start} className="st-primary lt-primary ln-moon-button">
               {cta} <ArrowRight />
             </Link>
           </div>

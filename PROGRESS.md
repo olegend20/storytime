@@ -34,6 +34,15 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-04 — a clearer homepage and waitlist page (issue #160, DECISIONS #283-285)
+
+The owner approved mock-ups of both pages and asked for them to be built, with the fixes from the review.
+
+- **Homepage** (`/`, or `/about` while the waitlist is on): a night-coloured opening that says what it is, with the example book page; three pictured steps; four promises with icons; price (one Free card until billing is on, then Free / $5 "A few nights a week" / $10 "Every night"); four questions; why the name, with the ten moons.
+- **Waitlist page:** "Bedtime stories starring your child", the email box with what the address is for, the example book page; what happens after you join (four stops, the confirm link's real 7 days); the same steps and promises; why the name.
+- The emails are unchanged word for word. `/about` no longer shows two headers and two footers.
+- **Gates:** lint ✅ · typecheck ✅ · unit+int 1871 ✅ · guardrails 34 ✅ · e2e mock 244 ✅ · e2e real 16 ✅.
+
 ### 2026-12-04 — fewer stories swapped while the parent reads (issue #149, DECISIONS #270-275)
 
 Owner's goal: fewer stories replaced by a rewrite after streaming began; target 3 or fewer of 32, mean at least 4.26, 0 disqualified, no guardrail loosened.
