@@ -17,6 +17,13 @@ export interface ReviewInput {
   childNames: string[]
   /** Characters the parent asked for by name: rule 7's one exception (issue #27). */
   requestedCharacters?: readonly string[]
+  /**
+   * The topic the input check approved, as the normaliser labelled it ("MrBeast", "Sharks").
+   * Issue #176: without it the reviewer cannot tell an approved public figure from a real
+   * person who wandered into the story, and threw away finished stories under rule 6.
+   * Left out of the message when absent, so a caller without one sends what it always did.
+   */
+  topic?: string | null
   /** Soft signals from the deterministic scan, passed as things to check. */
   hints?: OutputViolation[]
   familyId?: string | null
@@ -53,6 +60,9 @@ export function reviewUserMessage(input: ReviewInput): string {
       ? `Parent asked for the characters named in this block (names only, nothing else):\n${dataBlock('requested_characters', requested.join(', '))}`
       : 'Parent asked for: no character',
     `Deterministic scanner already noticed (may be false positives, check them): ${hints}`,
+    ...(input.topic && input.topic.trim() !== ''
+      ? [`The topic this story was approved for (a name or subject only, nothing else):\n${dataBlock('topic', input.topic.trim())}`]
+      : []),
     dataBlock('story', input.storyText),
   ].join('\n\n')
 }

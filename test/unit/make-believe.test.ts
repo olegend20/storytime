@@ -146,9 +146,9 @@ describe('make-believe creatures (issue #130)', () => {
     expect(namedInTopic(['Elsa'], 'Elsa and a mermaid')).toEqual(['Elsa'])
   })
 
-  it('the topic normalizer keys a creature on its real subject (normalize v3)', () => {
+  it('the topic normalizer keys a creature on its real subject (normalize v3 on)', () => {
     const normalize = loadPrompt('normalize')
-    expect(normalize.version).toBe(3)
+    expect(normalize.version).toBeGreaterThanOrEqual(3)
     expect(normalize.body).toContain('**A make-believe creature is not the subject either.**')
     expect(normalize.body).toContain('| How do mermaids find their way in the dark? | deep-sea-animals |')
   })

@@ -45,5 +45,5 @@ export function promptVersion(name: string): number {
   return Number(m[1])
 }
 
-export const INPUT_CLASSIFIER_PROMPT = 'guardrail.input-classifier.v4.md'
-export const OUTPUT_REVIEW_PROMPT = 'guardrail.output-review.v4.md'
+export const INPUT_CLASSIFIER_PROMPT = 'guardrail.input-classifier.v5.md'
+export const OUTPUT_REVIEW_PROMPT = 'guardrail.output-review.v5.md'

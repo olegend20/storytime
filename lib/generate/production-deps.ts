@@ -119,6 +119,7 @@ export class GuardrailsSafetyReviewer implements SafetyReviewer {
       band: request.age_band,
       childNames,
       requestedCharacters,
+      topic: request.topic_label,
       hints: structure.violations,
       familyId: opts.familyId ?? null,
       storyId: opts.storyId ?? null,

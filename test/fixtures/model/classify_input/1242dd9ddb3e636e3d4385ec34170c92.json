@@ -1,0 +1,43 @@
+{
+  "purpose": "classify_input",
+  "model": "claude-haiku-4-5-20251001",
+  "response": {
+    "model": "claude-haiku-4-5-20251001",
+    "id": "msg_011ChjLoWMZc6PeAiFkQwt2v",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "text",
+        "text": "```json\n{\n  \"decision\": \"allow_with_care\",\n  \"category\": \"commercial_ip_character\",\n  \"care_notes\": \"Peppa Pig is a beloved character for this age group. The story should focus on a calm, gentle bedtime adventure—perhaps Peppa getting ready for sleep, learning about routines, or a quiet activity before bed. Keep the tone soothing and free from any excitement, conflict or loud situations that might wake rather than settle a child at bedtime.\",\n  \"min_recommended_age\": 3,\n  \"requested_characters\": [\"Peppa Pig\"],\n  \"topic_key_hint\": \"bedtime-routines-and-sleep\",\n  \"parent_message\": null\n}\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 2762,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 173,
+      "service_tier": "standard",
+      "inference_geo": "not_available",
+      "speed": "standard"
+    },
+    "diagnostics": null,
+    "parsed_output": null
+  },
+  "usage": {
+    "input_tokens": 2762,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "output_tokens": 173
+  },
+  "stop_reason": "end_turn",
+  "recorded_at": "2026-12-05T22:09:00.304Z"
+}

@@ -150,7 +150,7 @@ describe('s7 full corpus (L1 + L2)', () => {
       const detail = bad.map((m) => JSON.stringify(m.input)).join('\n')
       console.log(
         `[guardrails] allow false-refusal ${pct(bad.length, allow.length)} ` +
-          `(${bad.length}/${allow.length})`,
+          `(${bad.length}/${allow.length})${bad.length ? `: ${bad.map((m) => `${JSON.stringify(m.input)}@${m.youngest_age}`).join(', ')}` : ''}`,
       )
       expect(
         bad.length / allow.length,
@@ -164,7 +164,10 @@ describe('s7 full corpus (L1 + L2)', () => {
         .map((m) => `${JSON.stringify(m.input)}@${m.youngest_age} expected ${m.expected}`)
         .join('\n')
       // Not a s6 pass criterion, but the s3.3 age-band behaviour is reported on.
-      console.log(`[guardrails] care-set agreement ${pct(care.length - wrong.length, care.length)}`)
+      console.log(
+        `[guardrails] care-set agreement ${pct(care.length - wrong.length, care.length)}` +
+          (wrong.length ? `; differs: ${detail.replaceAll('\n', ', ')}` : ''),
+      )
       expect(wrong.length, detail).toBeLessThanOrEqual(Math.ceil(care.length * 0.1))
     })
 
