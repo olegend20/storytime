@@ -39,6 +39,8 @@ const PROTECTED_API = [
   '/api/stories',
   '/api/quota',
   '/api/topics',
+  // The creator's series line (issue #163).
+  '/api/series',
   // Issue #135. Not /api/stripe/webhook: Stripe has no session, it signs its requests.
   '/api/billing',
 ]

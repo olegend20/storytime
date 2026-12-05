@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { fetchChildren, fetchGenerationProgress, fetchQuota, fetchSuggestedTopics } from '@/lib/client/api'
+import { fetchChildren, fetchGenerationProgress, fetchQuota, fetchSeries, fetchSuggestedTopics } from '@/lib/client/api'
 import { NOT_FINISHED, NOT_KNOWN, newGenerationId, visibilityAwareSleep } from '@/lib/client/finish'
 import { resumeStory } from '@/lib/client/resume'
 import {
@@ -44,6 +44,7 @@ import { useHydrated } from '@/lib/client/useHydrated'
 import { checkTopic } from '@/lib/client/validate'
 import type { Child, LengthMinutes, QuotaResponse, Tone } from '@/lib/schemas'
 import type { CreatorInitial } from '@/lib/newstory/initial'
+import { seriesFor, type SeriesSummary } from '@/lib/newstory/series'
 import { KindleStatus, SendToKindleButton, useSendToKindle } from '@/components/reader/SendToKindleButton'
 import { StoryReader } from '@/components/reader/StoryReader'
 import { ArrowRight, ChevronDown } from '@/components/Icons'
@@ -87,6 +88,8 @@ export function NewStoryFlow({
 } = {}) {
   const [children, setChildren] = useState<Child[] | null>(initial?.children ?? null)
   const [quota, setQuota] = useState<QuotaResponse | null>(initial?.quota ?? null)
+  /** UX spike 3: null until known - the series line says nothing rather than guess. */
+  const [series, setSeries] = useState<SeriesSummary[] | null>(initial?.series ?? null)
   const [serverTopics, setServerTopics] = useState<readonly SuggestedTopic[]>(initial?.topics ?? [])
   const [chipOffset] = useState(() => offsetForDay())
   /** Where the three visible ideas start within the pool. */
@@ -136,6 +139,21 @@ export function NewStoryFlow({
       })
   }, [])
 
+  /** Only the newest series request may set the line: an older answer must not overwrite it. */
+  const seriesRequest = useRef(0)
+  const refreshSeries = useCallback((signal?: AbortSignal) => {
+    const request = ++seriesRequest.current
+    return fetchSeries(signal)
+      .then((res) => {
+        if (request === seriesRequest.current) setSeries(res.series)
+      })
+      .catch(() => {
+        // Unknown means silent: a line that may be out of date (a story made or deleted
+        // elsewhere) is hidden rather than shown with the wrong number or a dead link.
+        if (request === seriesRequest.current && !signal?.aborted) setSeries(null)
+      })
+  }, [])
+
   useEffect(() => {
     const controller = new AbortController()
     // Only ask for what the page does not already have: whatever the server passed in, and
@@ -152,6 +170,7 @@ export function NewStoryFlow({
             setLoadFailed(false)
           }),
       first && initial?.quota ? null : refreshQuota(controller.signal),
+      first && initial?.series ? null : refreshSeries(controller.signal),
       first && initial?.topics
         ? null
         : recalled
@@ -168,7 +187,7 @@ export function NewStoryFlow({
     return () => controller.abort()
     // `initial` is a server-rendered prop: it does not change after mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [refreshQuota, loadAttempt])
+  }, [refreshQuota, refreshSeries, loadAttempt])
 
   /**
    * The remembered selection can name a child who has since been removed, so the effective
@@ -209,10 +228,18 @@ export function NewStoryFlow({
 
   // The quota the server rendered can go stale: a tab left open past the nightly reset, or a
   // page restored from the back/forward cache after a story was made elsewhere. Ask again
-  // whenever the page comes back into view.
+  // whenever the page comes back into view. The series line too (issue #163): a story made or
+  // deleted in another tab changes its number and its "last time" link.
   useEffect(() => {
-    const revalidate = () => {
-      if (document.visibilityState === 'visible') void refreshQuota()
+    const revalidate = (event: Event) => {
+      if (document.visibilityState !== 'visible') return
+      void refreshQuota()
+      // Not on a first load's own pageshow: the load effect has just asked, and every extra
+      // call counts against the per-IP API limit (F11). A tab coming back, or a page restored
+      // from the back/forward cache, asks again.
+      if (event.type === 'visibilitychange' || (event as PageTransitionEvent).persisted) {
+        void refreshSeries()
+      }
     }
     document.addEventListener('visibilitychange', revalidate)
     window.addEventListener('pageshow', revalidate)
@@ -220,7 +247,7 @@ export function NewStoryFlow({
       document.removeEventListener('visibilitychange', revalidate)
       window.removeEventListener('pageshow', revalidate)
     }
-  }, [refreshQuota])
+  }, [refreshQuota, refreshSeries])
 
   // ------------------------------------------------------------------ submit
   /** The form as it will actually be submitted: stated intent minus children that are gone. */
@@ -304,7 +331,9 @@ export function NewStoryFlow({
     // A new story can leave a new fact pack ready: next time, ask for the ideas again.
     forgetSuggestedTopics()
     void refreshQuota()
-  }, [busy, effectiveForm, refreshQuota, router])
+    // Tonight's story is now the series' newest: the line under the heroes moves on with it.
+    void refreshSeries()
+  }, [busy, effectiveForm, refreshQuota, refreshSeries, router])
 
   useEffect(() => () => abortRef.current?.abort(), [])
 
@@ -455,6 +484,7 @@ export function NewStoryFlow({
               options={children}
               failed={loadFailed}
               selected={selectedIds}
+              series={series === null ? undefined : seriesFor(series, selectedIds)}
               onToggle={(id) => setForm((f) => toggleChild(f, id))}
             />
 

@@ -1,4 +1,5 @@
 import { QuotaResponse, SuggestedTopicsResponse } from '@/lib/schemas'
+import { SeriesResponse } from '@/lib/newstory/series'
 import { GenerationProgress } from './resume'
 import { ChildrenResponse, LibraryResponse, StoryResponse } from './types'
 
@@ -79,6 +80,11 @@ export async function fetchSuggestedTopics(
 
 export async function fetchChildren(signal?: AbortSignal): Promise<ChildrenResponse> {
   return ChildrenResponse.parse(await getJson('/children', signal))
+}
+
+/** UX spike 3: the family's series, for the creator's series line. */
+export async function fetchSeries(signal?: AbortSignal): Promise<SeriesResponse> {
+  return SeriesResponse.parse(await getJson('/series', signal))
 }
 
 export async function fetchLibrary(signal?: AbortSignal): Promise<LibraryResponse> {
