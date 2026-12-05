@@ -1,14 +1,15 @@
+import { BRAND } from '@/lib/brand'
 import type { MetadataRoute } from 'next'
 
 /**
- * Web app manifest (DECISIONS #144): "Add to Home Screen" gives StoryTime its own icon and a
+ * Web app manifest (DECISIONS #144): "Add to Home Screen" gives The Last Ten its own icon and a
  * full-screen window with no browser chrome around the story. `start_url` is the library,
  * because a returning parent at bedtime is there to read, not to sign in again.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'StoryTime',
-    short_name: 'StoryTime',
+    name: BRAND.app,
+    short_name: BRAND.app,
     description: 'A personalized, true-fact bedtime story where your kids are the heroes.',
     start_url: '/library',
     scope: '/',

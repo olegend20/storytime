@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/brand'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import nodemailer, { type Transporter } from 'nodemailer'
 import { serverEnv } from '@/lib/env'
@@ -208,7 +209,7 @@ export async function sendStoryToKindle(input: SendStoryInput): Promise<SendStor
       to,
       from,
       subject: input.story.title,
-      text: `${input.story.title}\n\nA StoryTime story, sent to your Kindle. Open it from your library on the device.${notice}`,
+      text: `${input.story.title}\n\nA ${BRAND.app} story, sent to your Kindle. Open it from your library on the device.${notice}`,
       attachment: { filename, content, contentType: EPUB_MIME },
     })
   } catch (err) {

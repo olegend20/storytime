@@ -1,3 +1,4 @@
+import { BRAND } from '@/lib/brand'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -6,7 +7,7 @@ import { currentFamily } from '@/lib/auth/session'
 import { creatorInitial } from '@/lib/newstory/initial'
 import TimezoneSync from './TimezoneSync'
 
-export const metadata: Metadata = { title: 'StoryTime' }
+export const metadata: Metadata = { title: BRAND.app }
 
 /**
  * F2: where a signed-in parent lands - on the creator itself (issue #17), with the family's

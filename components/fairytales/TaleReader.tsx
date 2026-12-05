@@ -282,7 +282,7 @@ function TitlePage({ tale }: { tale: Tale }) {
       <h2 className="ft-title">{tale.title}</h2>
       <p className="ft-rule" aria-hidden="true" />
       <p className="ft-origin">{tale.origin}</p>
-      <p className="ft-imprint">StoryTime · Fairy Tales</p>
+      <p className="ft-imprint">The Last Ten · Fairy Tales</p>
     </section>
   )
 }

@@ -605,7 +605,7 @@ test('VT-RC5: a connection lost mid-story carries on: the chapters keep coming, 
   await expect(page.getByRole('heading', { name: 'Saved to your library' })).toBeVisible({ timeout: 30_000 })
   expect(page.url()).toBe(url)
   expect(await page.locator('[data-chapter-index]').count()).toBeGreaterThan(2)
-  await expect(page.getByText(/lost the connection|couldn.t reach StoryTime/)).toHaveCount(0)
+  await expect(page.getByText(/lost the connection|couldn.t reach (StoryTime|The Last Ten)/)).toHaveCount(0)
   await expect(page.getByRole('button', { name: /try again/i })).toHaveCount(0)
 })
 

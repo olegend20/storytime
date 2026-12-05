@@ -628,3 +628,9 @@ Rows 242-257 are in the billing PRs (#138-#140), not yet merged when this was wr
 | # | Decision | Why |
 |---|---|---|
 | 291 | **"the last ten app" is banned in story text beside "storytime app": blocklist rule 12 (`meta`) and the quality gate's meta check (issue #174).** In the quality gate it is a whole-word pattern (`APP_NAME`), not a `META_TOKENS` entry. | Owner's yes, 2026-12-04, after the rename to The Last Ten (#161): the rule against a story mentioning the app it was made in should cover the public name too, not only the working one. `META_TOKENS` is a substring match, so as a token it would have failed "the last ten apples"; the blocklist matcher is already whole-word. Only tightens a rule; nothing loosened. |
+
+## 2026-12-04 — one name for parents
+
+| # | Decision | Why |
+|---|---|---|
+| 286 | **Parents see one name, "The Last Ten", everywhere (owner's decision, 2026-12-04, issue #161).** `BRAND.app` becomes "The Last Ten"; tab titles, the home-screen icon, sign-in, settings, privacy, feedback questions, Kindle books and mail, network-error and refusal copy follow it. The header byline becomes "Stories for curious children" and the landing footer drops "StoryTime is our bedtime story app". Code identifiers, the package, database and environment names, the owner-only admin pages and `prompts/*.md` keep "StoryTime". A unit test (VT-NAME2) keeps the old name out of parent-facing source. | The ads and lastten.org say "The Last Ten"; a parent who taps through and lands on "Sign in to StoryTime" may think they are in the wrong place. Prompts are left alone because changing one needs an eval run (CLAUDE.md rule 5). One model-written text can reach a parent: the classifier's "too mature" message, and its prompt still says "StoryTime", so a message naming the old name (`/story\s?time/i`) now falls back to the template (VT-NAME4; stricter only, no prompt change). |

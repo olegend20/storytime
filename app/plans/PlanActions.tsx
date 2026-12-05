@@ -31,7 +31,7 @@ export default function PlanActions(
       }
       setError(answer?.message ?? 'Something went wrong. Please try again.')
     } catch {
-      setError('We could not reach StoryTime. Check the connection and try again.')
+      setError('We could not reach The Last Ten. Check the connection and try again.')
     }
     setBusy(false)
   }

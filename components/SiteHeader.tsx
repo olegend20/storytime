@@ -46,7 +46,7 @@ export function AppHeader() {
       <div className="st-header-in">
         <Link href="/" className="st-brand" aria-label={`${BRAND.app}, home`}>
           <span className="st-wordmark">{BRAND.app}</span>
-          <span className="st-byline">{BRAND.project}</span>
+          <span className="st-byline">{BRAND.wordmarkByline}</span>
         </Link>
         <nav className="st-nav" aria-label="Main">
           {LINKS.map((link) => {

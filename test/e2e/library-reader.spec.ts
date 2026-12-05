@@ -519,16 +519,27 @@ test('a sideways swipe turns the chapter; a vertical one does not', async ({ pag
 
 test('installable: a manifest, icons, and full-screen on iOS', async ({ page, request }) => {
   await page.goto('/library')
+  // VT-NAME3 (issue: one name): the tab title says what the ads and lastten.org say.
+  await expect(page).toHaveTitle('Story library · The Last Ten')
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', /manifest\.webmanifest/)
   // Next emits the current name; iOS 16.4+ honours it, older iOS reads the apple- prefix.
   await expect(page.locator('meta[name="mobile-web-app-capable"], meta[name="apple-mobile-web-app-capable"]').first()).toHaveAttribute('content', 'yes')
-  await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content', 'StoryTime')
+  await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content', 'The Last Ten')
   await expect(page.locator('meta[name="viewport"]')).toHaveAttribute('content', /viewport-fit=cover/)
   const manifest = await request.get('/manifest.webmanifest')
   expect(manifest.ok()).toBe(true)
-  const body = (await manifest.json()) as { display: string; start_url: string; icons: { src: string }[] }
+  const body = (await manifest.json()) as {
+    name: string
+    short_name: string
+    display: string
+    start_url: string
+    icons: { src: string }[]
+  }
   expect(body.display).toBe('standalone')
   expect(body.start_url).toBe('/library')
+  // VT-NAME3: the home-screen icon is named The Last Ten, not the old working name.
+  expect(body.name).toBe('The Last Ten')
+  expect(body.short_name).toBe('The Last Ten')
   for (const icon of body.icons) {
     const res = await request.get(icon.src)
     expect(res.ok(), icon.src).toBe(true)

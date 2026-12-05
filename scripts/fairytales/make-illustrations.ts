@@ -92,7 +92,7 @@ async function main() {
         // GPT Image responses on fal leave width/height null; the requested size is what comes back.
         width: image.width ?? SIZE.width,
         height: image.height ?? SIZE.height,
-        credit: 'Pictures made for StoryTime in the manner of an antique storybook.',
+        credit: 'Pictures made for The Last Ten in the manner of an antique storybook.',
         kind: 'generated',
       }
       if (slot === 'scene-1') reference = image.url

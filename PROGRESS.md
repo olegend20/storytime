@@ -34,6 +34,10 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-04 — one name for parents: "The Last Ten" (issue #161, DECISIONS #286)
+
+Owner's decision (UX spike 2, kept): every page, tab, home-screen icon, email and message a parent sees says "The Last Ten", the name on the ads and lastten.org. The header byline is "Stories for curious children". Code names, admin pages and prompts are unchanged. VT-NAME1-3 (unit + e2e).
+
 ### 2026-12-04 — a story never names the app (issue #174, DECISIONS #291)
 
 Owner's decision: stories may not say "the Last Ten app", as they already may not say "the storytime app". Added to blocklist rule 12 and, whole-word, to the quality gate's meta check. VT-NB1 to NB3 cover the ban and that "the last ten apples" and "the last ten minutes" still pass.
