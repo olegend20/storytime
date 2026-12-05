@@ -149,6 +149,15 @@ describe('s5 validation of the classifier-written message', () => {
     expect(isSafeParentMessage('As an AI, I cannot help.', 'x')).toBe(false)
   })
 
+  it('VT-NAME4: rejects a message that names the app by its old working name (issue #161)', () => {
+    for (const msg of [
+      'StoryTime stories for younger children stay gentle. How about how giant ships float?',
+      'At Story Time we keep it gentle for a 4-year-old. How about how bees make honey?',
+    ]) {
+      expect(isSafeParentMessage(msg, 'the Titanic'), msg).toBe(false)
+    }
+  })
+
   it('rejects an over-long or empty message', () => {
     expect(isSafeParentMessage('', 'x')).toBe(false)
     expect(isSafeParentMessage('a'.repeat(401), 'x')).toBe(false)
