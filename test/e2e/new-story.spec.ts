@@ -265,12 +265,17 @@ test('the client catches a topic that looks like instructions before making a re
   expect(after.model_calls).toBe(before.model_calls)
 })
 
-/** Spike 5: the feelings are remembered like the length, so calm at bedtime is picked once. */
-test('a new family starts with calm, and the form remembers the feelings chosen last time', async ({ page }) => {
+/** Issue: feelings. The feelings are remembered like the length, so calm at bedtime is picked once. */
+test('VT-FE3/VT-FE4: a new family starts with calm, and the form remembers the feelings chosen last time', async ({ page }) => {
   test.slow()
-  // Owner, 2026-12-04: calm & sleepy is the starting feeling.
+  // VT-FE3 - owner, 2026-12-04: calm & sleepy is the starting feeling.
   await expect(page.getByTestId('options-summary')).toHaveText('Calm & sleepy · 10 min')
+  // VT-FE5: the closed row reads as something to tap - a label, the values, and "Change".
+  const summary = page.locator('details.st-options > summary')
+  await expect(summary.getByText('Story options')).toBeVisible()
+  await expect(summary.getByText('Change', { exact: true })).toBeVisible()
   await openOptions(page)
+  await expect(summary.getByText('Change', { exact: true })).toBeHidden()
   await page.getByRole('button', { name: 'Calm & sleepy', exact: true }).click()
   await page.getByRole('button', { name: 'Funny', exact: true }).click()
   await startStory(page, 'a sleepy owl who counts the stars')

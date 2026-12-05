@@ -75,7 +75,7 @@ describe('defaults', () => {
     expect(initialFormState(DEFAULT_FORM_MEMORY).lengthMinutes).toBe(10)
   })
 
-  it('starts with calm & sleepy, so a new family gets a story that winds down (owner, 2026-12-04)', () => {
+  it('VT-FE3: starts with calm & sleepy, so a new family gets a story that winds down (owner, 2026-12-04)', () => {
     expect(DEFAULT_TONES).toEqual(['calm'])
     expect(initialFormState(DEFAULT_FORM_MEMORY).tones).toEqual(DEFAULT_TONES)
   })
@@ -89,7 +89,7 @@ describe('defaults', () => {
     expect(state.tones).toEqual(DEFAULT_TONES)
   })
 
-  it('restores the remembered feelings, so calm at bedtime is picked once, not nightly', () => {
+  it('VT-FE1: restores the remembered feelings, so calm at bedtime is picked once, not nightly', () => {
     const state = initialFormState({ childIds: [CHILD_A], lengthMinutes: 10, tones: ['calm'] })
     expect(state.tones).toEqual(['calm'])
     expect(initialFormState({ childIds: [], lengthMinutes: 10, tones: [] }).tones).toEqual(DEFAULT_TONES)

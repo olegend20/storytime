@@ -154,17 +154,17 @@ describe('form memory (F10 AC)', () => {
     expect(loadFormMemory()).toEqual(DEFAULT_FORM_MEMORY)
   })
 
-  it('remembers the last-used children, length and feelings', () => {
+  it('VT-FE1: remembers the last-used children, length and feelings', () => {
     saveFormMemory({ childIds: ['a', 'b'], lengthMinutes: 15, tones: ['calm'] })
     expect(loadFormMemory()).toEqual({ childIds: ['a', 'b'], lengthMinutes: 15, tones: ['calm'] })
   })
 
-  it('reads memory saved before feelings were remembered, keeping children and length', () => {
+  it('VT-FE2: reads memory saved before feelings were remembered, keeping children and length', () => {
     writeRaw(FORM_KEY, JSON.stringify({ childIds: ['a'], lengthMinutes: 15 }))
     expect(loadFormMemory()).toEqual({ childIds: ['a'], lengthMinutes: 15, tones: DEFAULT_TONES })
   })
 
-  it('a malformed feelings list falls back to the default without forgetting the rest', () => {
+  it('VT-FE2: a malformed feelings list falls back to the default without forgetting the rest', () => {
     for (const tones of [['calm', 'funny', 'silly'], ['sleepy-ish'], [], 'calm', null]) {
       writeRaw(FORM_KEY, JSON.stringify({ childIds: ['a'], lengthMinutes: 5, tones }))
       expect(loadFormMemory(), JSON.stringify(tones)).toEqual({
