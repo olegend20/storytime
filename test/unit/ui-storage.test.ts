@@ -164,13 +164,13 @@ describe('form memory (F10 AC)', () => {
     expect(StoryFormMemory.safeParse({ childIds: [], lengthMinutes: 7 }).success).toBe(false)
   })
 
-  it('choosing a child for tonight selects just them and keeps the length', () => {
+  it('VT-AC4: choosing a child for tonight selects just them and keeps the length', () => {
     saveFormMemory({ childIds: ['a', 'b'], lengthMinutes: 15 })
     chooseForTonight('c')
     expect(loadFormMemory()).toEqual({ childIds: ['c'], lengthMinutes: 15 })
   })
 
-  it('choosing a child on a first visit selects them', () => {
+  it('VT-AC4: choosing a child on a first visit selects them', () => {
     chooseForTonight('c')
     expect(loadFormMemory()).toEqual({ childIds: ['c'], lengthMinutes: 10 })
   })

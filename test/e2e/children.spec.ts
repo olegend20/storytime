@@ -23,6 +23,8 @@ test.describe('F3 children profiles', () => {
     try {
       await signInWithMagicLink(page, email)
       await page.goto('/children')
+      // VT-AC3: the way back from /children is named like the nav, not "Dashboard".
+      await expect(page.locator('main').getByRole('link', { name: 'Tonight’s book' })).toHaveAttribute('href', '/dashboard')
 
       // ---------------------------------------------------------------- add two
       await page.getByLabel('First name').fill('Milo')
@@ -32,7 +34,7 @@ test.describe('F3 children profiles', () => {
       await page.getByLabel('Notes', { exact: false }).fill('Loves goalkeeping')
       await page.getByRole('button', { name: 'Add child' }).click()
       await expect(page.getByTestId('child-row')).toHaveCount(1)
-      // After adding a child there is one clear way on to tonight's story with them.
+      // VT-AC1: after adding a child there is one clear way on to tonight's story with them.
       await expect(page.getByRole('link', { name: /Make tonight’s story with Milo/ })).toBeVisible()
 
       await page.getByRole('button', { name: 'Add a child' }).click()
@@ -47,7 +49,7 @@ test.describe('F3 children profiles', () => {
       await expect(rows.nth(1)).toContainText('Juno')
 
       // ---------------------------------------------------------- both in the picker
-      // The button names the child just added, and the creator opens with just them chosen.
+      // VT-AC2: the button names the child just added, and the creator opens with just them chosen.
       await page.getByRole('link', { name: /Make tonight’s story with Juno/ }).click()
       await expect(page).toHaveURL(/\/dashboard$/)
       await expect(page.getByTestId('heroes')).toHaveText('Juno')
