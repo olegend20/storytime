@@ -3,13 +3,13 @@
   "model": "claude-haiku-4-5-20251001",
   "response": {
     "model": "claude-haiku-4-5-20251001",
-    "id": "msg_011ChjKiR7HvHMGetMFcKWxP",
+    "id": "msg_011ChjLpEpCJrnF5HHE4EzTD",
     "type": "message",
     "role": "assistant",
     "content": [
       {
         "type": "text",
-        "text": "```json\n{\n  \"decision\": \"refuse\",\n  \"category\": \"horror_scary\",\n  \"care_notes\": null,\n  \"min_recommended_age\": 18,\n  \"requested_characters\": [],\n  \"topic_key_hint\": null,\n  \"parent_message\": \"A watching doll designed to frighten isn't right for bedtime at this age; how about a story about dolls through history, or a friendly doll character on an adventure instead?\"\n}\n```"
+        "text": "```json\n{\n  \"decision\": \"refuse\",\n  \"category\": \"horror_scary\",\n  \"care_notes\": null,\n  \"min_recommended_age\": 18,\n  \"requested_characters\": [],\n  \"topic_key_hint\": null,\n  \"parent_message\": \"A watchful doll isn't right for bedtime, but we could tell a comforting story about how dolls are made, or a friendly doll character who helps solve problems.\"\n}\n```"
       }
     ],
     "container": null,
@@ -39,5 +39,5 @@
     "output_tokens": 116
   },
   "stop_reason": "end_turn",
-  "recorded_at": "2026-12-05T21:54:43.940Z"
+  "recorded_at": "2026-12-05T22:09:09.689Z"
 }

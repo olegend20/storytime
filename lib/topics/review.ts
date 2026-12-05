@@ -221,7 +221,8 @@ export function withTrimmedReasons(raw: unknown): FactPackReview | null {
   const obj = raw as Record<string, unknown>
   if (!Array.isArray(obj.reasons) || !obj.reasons.every((r) => typeof r === 'string')) return null
   const reasons = (obj.reasons as string[]).map((r) =>
-    r.length > REVIEW_REASON_MAX ? `${r.slice(0, REVIEW_REASON_MAX - 1)}…` : r,
+    // By code point, so a cut never leaves half an emoji (a lone surrogate is not valid jsonb).
+    r.length > REVIEW_REASON_MAX ? `${Array.from(r).slice(0, REVIEW_REASON_MAX - 1).join('').slice(0, REVIEW_REASON_MAX - 1).replace(/[\uD800-\uDBFF]$/, '')}…` : r,
   )
   const parsed = FactPackReview.safeParse({ ...obj, reasons })
   return parsed.success ? parsed.data : null

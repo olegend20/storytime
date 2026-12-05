@@ -82,6 +82,29 @@ describe('a topic that names a character is keyed on the real-world subject', ()
   })
 })
 
+/**
+ * Issue #176: a real person the public knows for their work IS the subject, the opposite of
+ * a fictional character. v3 keyed "Mr Beast" as `youtube-content-creators`, so the story
+ * would have been about YouTubers in general.
+ */
+describe('a topic that names a well-known real person is keyed on that person', () => {
+  for (const [input, key] of [
+    ['Mr Beast', 'mrbeast'],
+    ['The history of Mr Beast', 'mrbeast'],
+    ['YouTuber Jimmy Donaldson', 'mrbeast'],
+    ['Lionel Messi', 'lionel-messi'],
+    ['how Taylor Swift writes her songs', 'taylor-swift'],
+    ['Mark Rober and his science videos', 'mark-rober'],
+    ['Blippi', 'blippi'],
+  ] as const) {
+    it(`"${input}" -> ${key}`, async () => {
+      const result = await normalizeTopic(input)
+      expect(result.is_appropriate_for_children).toBe(true)
+      expect(result.topic_key).toBe(key)
+    })
+  }
+})
+
 describe('F5: normalizeTopic input guards (no model call)', () => {
   it('refuses to spend a call on a one-character topic', async () => {
     const sink = new MemoryLogSink()

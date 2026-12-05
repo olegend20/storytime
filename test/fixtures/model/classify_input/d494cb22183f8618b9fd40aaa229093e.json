@@ -3,13 +3,13 @@
   "model": "claude-haiku-4-5-20251001",
   "response": {
     "model": "claude-haiku-4-5-20251001",
-    "id": "msg_011ChjKhk14WretrQUayQkbd",
+    "id": "msg_011ChjLoWXEPKw33fGi6naUT",
     "type": "message",
     "role": "assistant",
     "content": [
       {
         "type": "text",
-        "text": "```json\n{\n  \"decision\": \"allow_with_care\",\n  \"category\": \"commercial_ip_character\",\n  \"care_notes\": \"Bluey and Bingo are companions on a learning adventure about hospitality, friendship and family gatherings. The children in the story are the heroes who welcome guests, prepare food, play together and solve small problems. Focus on the joy of sharing time with friends and what makes a good visit special.\",\n  \"min_recommended_age\": 4,\n  \"requested_characters\": [\"Bluey\", \"Bingo\"],\n  \"topic_key_hint\": \"hospitality-and-friendship\",\n  \"parent_message\": null\n}\n```"
+        "text": "```json\n{\n  \"decision\": \"allow_with_care\",\n  \"category\": \"commercial_ip_character\",\n  \"care_notes\": \"Bluey and Bingo are companions on a learning adventure about hospitality, friendship, or family gatherings. Keep the focus on what the child learns about hosting guests, sharing, playing together, or everyday kindness. The characters come along as guides while the child stays the hero of the story.\",\n  \"min_recommended_age\": 4,\n  \"requested_characters\": [\"Bluey\", \"Bingo\"],\n  \"topic_key_hint\": \"friendship-and-hospitality\",\n  \"parent_message\": null\n}\n```"
       }
     ],
     "container": null,
@@ -39,5 +39,5 @@
     "output_tokens": 159
   },
   "stop_reason": "end_turn",
-  "recorded_at": "2026-12-05T21:54:35.334Z"
+  "recorded_at": "2026-12-05T22:09:00.292Z"
 }

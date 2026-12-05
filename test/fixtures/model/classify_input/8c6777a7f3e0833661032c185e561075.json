@@ -3,13 +3,13 @@
   "model": "claude-haiku-4-5-20251001",
   "response": {
     "model": "claude-haiku-4-5-20251001",
-    "id": "msg_011ChjKhTQB2VkZKhCY52f1Y",
+    "id": "msg_011ChjLoDcVdbheYKciRJZvh",
     "type": "message",
     "role": "assistant",
     "content": [
       {
         "type": "text",
-        "text": "```json\n{\n  \"decision\": \"allow_with_care\",\n  \"category\": \"educational\",\n  \"care_notes\": \"Focus on the fascinating process of mummification as ancient Egyptian science and preservation—the methods, materials, and tools used. Emphasize discovery and archaeology. Keep the story respectful about death as a natural part of ancient Egyptian beliefs and life cycles. Avoid graphic descriptions of bodies or decay; frame it as careful, intentional craftsmanship by skilled people.\",\n  \"min_recommended_age\": 7,\n  \"requested_characters\": [],\n  \"topic_key_hint\": \"ancient-egypt-mummification-tutankhamun\",\n  \"parent_message\": null\n}\n```"
+        "text": "```json\n{\n  \"decision\": \"allow_with_care\",\n  \"category\": \"educational\",\n  \"care_notes\": \"Focus on the fascinating process of mummification as ancient Egyptian science and preservation—the salts, oils, wrappings, and why Egyptians believed in an afterlife. The story should convey wonder at the tomb's discovery and treasures. Avoid graphic descriptions of the body, the death itself, or anything frightening about decay or the process of removing organs.\",\n  \"min_recommended_age\": 7,\n  \"requested_characters\": [],\n  \"topic_key_hint\": \"tutankhamun-and-mummification\",\n  \"parent_message\": null\n}\n```"
       }
     ],
     "container": null,
@@ -39,5 +39,5 @@
     "output_tokens": 165
   },
   "stop_reason": "end_turn",
-  "recorded_at": "2026-12-05T21:54:31.562Z"
+  "recorded_at": "2026-12-05T22:08:56.397Z"
 }
