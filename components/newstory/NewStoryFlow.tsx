@@ -231,9 +231,13 @@ export function NewStoryFlow({
   // whenever the page comes back into view. The series line too (issue #163): a story made or
   // deleted in another tab changes its number and its "last time" link.
   useEffect(() => {
-    const revalidate = () => {
-      if (document.visibilityState === 'visible') {
-        void refreshQuota()
+    const revalidate = (event: Event) => {
+      if (document.visibilityState !== 'visible') return
+      void refreshQuota()
+      // Not on a first load's own pageshow: the load effect has just asked, and every extra
+      // call counts against the per-IP API limit (F11). A tab coming back, or a page restored
+      // from the back/forward cache, asks again.
+      if (event.type === 'visibilitychange' || (event as PageTransitionEvent).persisted) {
         void refreshSeries()
       }
     }
