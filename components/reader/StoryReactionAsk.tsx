@@ -30,9 +30,14 @@ export function StoryReactionAsk({ storyId }: { storyId: string }) {
   const [loaded, setLoaded] = useState(false)
   const [unavailable, setUnavailable] = useState(false)
 
-  /** The last answer the server confirmed, and the newest save: only that one may report back. */
+  /**
+   * The last answer the server confirmed; the newest tap (only its outcome is shown); and the
+   * queue of saves. Saves go one after another, so the server ends on the parent's last tap and
+   * `saved` always follows the order of the taps.
+   */
   const saved = useRef<StoryReaction | null>(null)
   const latestSave = useRef(0)
+  const queue = useRef<Promise<unknown>>(Promise.resolve())
 
   useEffect(() => {
     const controller = new AbortController()
@@ -57,9 +62,11 @@ export function StoryReactionAsk({ storyId }: { storyId: string }) {
     setReaction(next)
     setChanging(false)
     setFailed(false)
+    const sent = queue.current.then(() => saveStoryReaction(storyId, next))
+    queue.current = sent.catch(() => undefined)
     try {
-      await saveStoryReaction(storyId, next)
-      if (save === latestSave.current) saved.current = next
+      await sent
+      saved.current = next
     } catch {
       // A newer tap is already on its way: its outcome, not this one's, is what the parent sees.
       if (save !== latestSave.current) return
