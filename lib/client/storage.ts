@@ -95,6 +95,15 @@ export function saveFormMemory(memory: StoryFormMemory): void {
   writeJson(FORM_KEY, memory)
 }
 
+/**
+ * "Make tonight's story with Maya" on /children: the creator should open with exactly the child
+ * the button named. A first-ever visit would select everyone anyway, but a family adding a
+ * second child has a remembered selection that does not include them yet. The length is kept.
+ */
+export function chooseForTonight(childId: string): void {
+  saveFormMemory({ ...loadFormMemory(), childIds: [childId] })
+}
+
 // ------------------------------------------------------------------ F9: scroll per story
 export const ScrollMemory = z.object({ y: z.number().nonnegative(), savedAt: z.string() })
 export type ScrollMemory = z.infer<typeof ScrollMemory>

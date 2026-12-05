@@ -10,6 +10,7 @@ import {
   ReadingPrefs,
   StoryFormMemory,
   TEXT_SCALES,
+  chooseForTonight,
   factsKey,
   forgetStory,
   loadCheckedFacts,
@@ -161,6 +162,17 @@ describe('form memory (F10 AC)', () => {
     writeRaw(FORM_KEY, JSON.stringify({ childIds: [], lengthMinutes: 7 }))
     expect(loadFormMemory()).toEqual(DEFAULT_FORM_MEMORY)
     expect(StoryFormMemory.safeParse({ childIds: [], lengthMinutes: 7 }).success).toBe(false)
+  })
+
+  it('VT-AC4: choosing a child for tonight selects just them and keeps the length', () => {
+    saveFormMemory({ childIds: ['a', 'b'], lengthMinutes: 15 })
+    chooseForTonight('c')
+    expect(loadFormMemory()).toEqual({ childIds: ['c'], lengthMinutes: 15 })
+  })
+
+  it('VT-AC4: choosing a child on a first visit selects them', () => {
+    chooseForTonight('c')
+    expect(loadFormMemory()).toEqual({ childIds: ['c'], lengthMinutes: 10 })
   })
 })
 

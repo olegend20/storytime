@@ -34,6 +34,10 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-04 — after adding a child, one clear way on (issue #162, DECISIONS #287)
+
+Owner's decision (UX spike 1, kept): adding a child shows "Make tonight's story with <name>", which opens tonight's story with just that child chosen. The back link says "Tonight's book". VT-AC1-4 (e2e + unit).
+
 ### 2026-12-04 — a clearer homepage and waitlist page (issue #160, DECISIONS #283-285)
 
 The owner approved mock-ups of both pages and asked for them to be built, with the fixes from the review.

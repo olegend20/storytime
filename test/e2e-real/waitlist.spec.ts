@@ -54,7 +54,18 @@ async function nextSignInLink(email: string): Promise<string> {
   }
 }
 
+/**
+ * The waitlist's visitors and owner are other people than the parent of the specs before this
+ * one, so they come from their own address. The whole real-mode suite runs against one server
+ * within about a minute, and on one shared address it used up the API's 30-requests-a-minute
+ * per-IP limit (F11) before this spec's owner could approve anyone (a 429). The limit is not
+ * what this spec tests; `real-mode.spec.ts` and the F11 tests cover it.
+ */
+const OWN_ADDRESS = { 'x-forwarded-for': '198.51.100.92' }
+
 test.describe('issue #92: the coming-soon page and the approved waitlist', () => {
+  test.use({ extraHTTPHeaders: OWN_ADDRESS })
+
   test.beforeAll(async () => {
     if (!(await localAuthStackReachable())) return
     // The owner the server was started with. Already there on a re-run: that is fine.
@@ -144,7 +155,7 @@ test.describe('issue #92: the coming-soon page and the approved waitlist', () =>
       expect(await accountExists(visitor)).toBe(false)
 
       // ---- 3. The owner approves at /admin/waitlist; the invite email goes out.
-      const ownerContext = await browser.newContext()
+      const ownerContext = await browser.newContext({ extraHTTPHeaders: OWN_ADDRESS })
       const owner = await ownerContext.newPage()
       await signInWithMagicLink(owner, E2E_OWNER_EMAIL, { approve: false })
       await owner.goto('/admin/waitlist')
@@ -192,7 +203,7 @@ test.describe('issue #92: the coming-soon page and the approved waitlist', () =>
       await page.getByRole('button', { name: 'Confirm my place' }).click()
       await expect(page.getByRole('heading', { name: 'You’re on the list.' })).toBeVisible()
 
-      const ownerContext = await browser.newContext()
+      const ownerContext = await browser.newContext({ extraHTTPHeaders: OWN_ADDRESS })
       const owner = await ownerContext.newPage()
       await signInWithMagicLink(owner, E2E_OWNER_EMAIL, { approve: false })
       await owner.goto('/admin/waitlist')

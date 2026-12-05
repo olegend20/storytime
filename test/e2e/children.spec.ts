@@ -6,6 +6,7 @@ import {
   SKIP_REASON,
   uniqueEmail,
 } from './support/login'
+import { closeHeroes, openHeroes } from './helpers'
 
 /**
  * F3 e2e VT: "add two children, see both in the picker, edit one, delete one, confirm
@@ -23,6 +24,8 @@ test.describe('F3 children profiles', () => {
     try {
       await signInWithMagicLink(page, email)
       await page.goto('/children')
+      // VT-AC3: the way back from /children is named like the nav, not "Dashboard".
+      await expect(page.locator('main').getByRole('link', { name: 'Tonight’s book' })).toHaveAttribute('href', '/dashboard')
 
       // ---------------------------------------------------------------- add two
       await page.getByLabel('First name').fill('Milo')
@@ -32,6 +35,13 @@ test.describe('F3 children profiles', () => {
       await page.getByLabel('Notes', { exact: false }).fill('Loves goalkeeping')
       await page.getByRole('button', { name: 'Add child' }).click()
       await expect(page.getByTestId('child-row')).toHaveCount(1)
+      // VT-AC1: after adding a child there is one clear way on to tonight's story with them.
+      await expect(page.getByRole('link', { name: /Make tonight’s story with Milo/ })).toBeVisible()
+      // Starting to add another child hides it; cancelling brings it back.
+      await page.getByRole('button', { name: 'Add a child' }).click()
+      await expect(page.getByTestId('make-story-with-child')).toHaveCount(0)
+      await page.getByRole('button', { name: 'Cancel' }).click()
+      await expect(page.getByRole('link', { name: /Make tonight’s story with Milo/ })).toBeVisible()
 
       await page.getByRole('button', { name: 'Add a child' }).click()
       await page.getByLabel('First name').fill('Juno')
@@ -45,10 +55,20 @@ test.describe('F3 children profiles', () => {
       await expect(rows.nth(1)).toContainText('Juno')
 
       // ---------------------------------------------------------- both in the picker
-      await page.goto('/dashboard')
+      // VT-AC2: the button names the child just added, and the creator opens with just them chosen.
+      await page.getByRole('link', { name: /Make tonight’s story with Juno/ }).click()
+      await expect(page).toHaveURL(/\/dashboard$/)
+      await expect(page.getByTestId('heroes')).toHaveText('Juno')
+      // Both are still in the family, even though only Juno is chosen for tonight.
       await expect(page.getByText('2 children')).toBeVisible()
-      await expect(page.getByText('Milo', { exact: false }).first()).toBeVisible()
-      await expect(page.getByText('Juno', { exact: false }).first()).toBeVisible()
+      await expect(page.getByText('2 children')).toContainText('Milo')
+      await expect(page.getByText('2 children')).toContainText('Juno')
+      // And both can be picked in the creator's own heroes selector, only Juno chosen.
+      await openHeroes(page)
+      const picker = page.getByRole('dialog', { name: /who.s in tonight.s story/i })
+      await expect(picker.getByRole('button', { name: /^Milo/ })).toHaveAttribute('aria-pressed', 'false')
+      await expect(picker.getByRole('button', { name: /^Juno/ })).toHaveAttribute('aria-pressed', 'true')
+      await closeHeroes(page)
 
       // ---------------------------------------------------------------- edit one
       await page.goto('/children')
