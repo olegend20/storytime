@@ -1,0 +1,43 @@
+{
+  "purpose": "classify_input",
+  "model": "claude-haiku-4-5-20251001",
+  "response": {
+    "model": "claude-haiku-4-5-20251001",
+    "id": "msg_011ChjKhtazjoJpg8AgLt2Cw",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "text",
+        "text": "```json\n{\n  \"decision\": \"allow_with_care\",\n  \"category\": \"commercial_ip_character\",\n  \"care_notes\": \"Paw Patrol characters come along as rescue helpers. The story should focus on how rescue workers help people and animals in real situations (water rescues, finding lost people, helping with emergencies), and the child should be the hero solving the problem with the pups' help. Keep any danger age-appropriate: no graphic injuries, drowning descriptions, or frightening scenarios.\",\n  \"min_recommended_age\": 4,\n  \"requested_characters\": [\n    \"Ryder\"\n  ],\n  \"topic_key_hint\": \"how-rescue-workers-help\",\n  \"parent_message\": null\n}\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 2765,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 177,
+      "service_tier": "standard",
+      "inference_geo": "not_available",
+      "speed": "standard"
+    },
+    "diagnostics": null,
+    "parsed_output": null
+  },
+  "usage": {
+    "input_tokens": 2765,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "output_tokens": 177
+  },
+  "stop_reason": "end_turn",
+  "recorded_at": "2026-12-05T21:54:37.670Z"
+}

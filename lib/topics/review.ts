@@ -8,6 +8,7 @@ import {
 } from '@/lib/schemas'
 import { estimateTokens } from '@/lib/prompts'
 import { callModel, type GenerationLogSink } from '@/lib/ai'
+import { parseJsonLoose } from '@/lib/ai/callModel'
 import { loadPrompt } from '@/lib/prompts'
 import { dataBlock } from '@/lib/datablock'
 
@@ -156,6 +157,17 @@ export interface ModelReviewOptions {
   sink?: GenerationLogSink
   factPackId?: string | null
   signal?: AbortSignal
+  /** Today, for the review's date line. Defaults to now; tests pass a fixed day. */
+  today?: Date
+}
+
+/**
+ * What the review model is sent (issue #176). The date line is there because the helper model
+ * otherwise takes its training date for today: a researched pack about a living person was
+ * rejected 4 times out of 4 for "future events presented as fact" - events of 2025 and 2026.
+ */
+export function factPackReviewMessage(pack: FactPack, today: Date = new Date()): string {
+  return `Today's date: ${today.toISOString().slice(0, 10)}\n\n${dataBlock('fact_pack', JSON.stringify(pack))}\n\nReturn the review JSON.`
 }
 
 /** The Haiku judgement pass. Only called when the deterministic review accepted. */
@@ -171,7 +183,7 @@ export async function reviewFactPackWithModel(
     messages: [
       {
         role: 'user',
-        content: `${dataBlock('fact_pack', JSON.stringify(pack))}\n\nReturn the review JSON.`,
+        content: factPackReviewMessage(pack, opts.today),
       },
     ],
     maxTokens: 1_500,
@@ -182,6 +194,11 @@ export async function reviewFactPackWithModel(
   })
 
   if (!result.data) {
+    // A reason over the schema's 300 characters used to throw the whole review away and
+    // reject the pack, whatever the verdict was (issue #176). Trim the reasons and read it
+    // again; the verdict and score are never touched.
+    const trimmed = withTrimmedReasons(parseJsonLoose(result.text))
+    if (trimmed) return trimmed
     // Fail closed: an unreadable review is not an endorsement.
     return {
       accept: false,
@@ -190,6 +207,24 @@ export async function reviewFactPackWithModel(
     }
   }
   return result.data
+}
+
+const REVIEW_REASON_MAX = 300
+
+/**
+ * A review whose only fault is a reason longer than the schema allows, with those reasons cut
+ * to fit. Null for anything else wrong (no verdict, a score out of range, reasons that are
+ * not text): that still fails closed.
+ */
+export function withTrimmedReasons(raw: unknown): FactPackReview | null {
+  if (!raw || typeof raw !== 'object') return null
+  const obj = raw as Record<string, unknown>
+  if (!Array.isArray(obj.reasons) || !obj.reasons.every((r) => typeof r === 'string')) return null
+  const reasons = (obj.reasons as string[]).map((r) =>
+    r.length > REVIEW_REASON_MAX ? `${r.slice(0, REVIEW_REASON_MAX - 1)}…` : r,
+  )
+  const parsed = FactPackReview.safeParse({ ...obj, reasons })
+  return parsed.success ? parsed.data : null
 }
 
 /** Both passes. Deterministic first and free; a deterministic failure skips the model. */

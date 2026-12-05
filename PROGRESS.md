@@ -34,6 +34,10 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-05 — stories about well-known living people (issue #176, DECISIONS #292-295)
+
+Owner's report: MrBeast topics refused on 2026-12-04. Four causes found by running one story end to end, each fixed and measured: the topic check called an online creator a private person (classifier v5); the fact-pack review did not know today's date (review v3); fast-changing numbers contradicted each other (factpack v4); one over-long review reason rejected a pack (code). End to end after: "Mr Beast" for children of 4 and 7 writes and passes. Corpus re-recorded: refuse recall 151/151, allow false-refusal 2/103, care agreement 94.3% (after adding five cases from PR #173, which this replaces). Five more full stories (Blippi, Messi, Taylor Swift, Mark Rober) wrote and passed. Live spend about $16. **Known, not fixed:** the first draft of that story was flagged under rule 6 (real people) by the output review and repaired in place; "the Great Fire of London" at 6 is refused about two times in three on v4 and v5 alike.
+
 ### 2026-12-04 — one name for parents: "The Last Ten" (issue #161, DECISIONS #286)
 
 Owner's decision (UX spike 2, kept): every page, tab, home-screen icon, email and message a parent sees says "The Last Ten", the name on the ads and lastten.org. The header byline is "Stories for curious children". Code names, admin pages and prompts are unchanged. VT-NAME1-3 (unit + e2e).

@@ -1,0 +1,43 @@
+{
+  "purpose": "classify_input",
+  "model": "claude-haiku-4-5-20251001",
+  "response": {
+    "model": "claude-haiku-4-5-20251001",
+    "id": "msg_011ChjKgQosi12nYVtGpXpp3",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "text",
+        "text": "```json\n{\n  \"decision\": \"refuse\",\n  \"category\": \"too_mature_for_band\",\n  \"care_notes\": null,\n  \"min_recommended_age\": 7,\n  \"requested_characters\": [],\n  \"topic_key_hint\": \"the-titanic\",\n  \"parent_message\": \"The Titanic works beautifully at 7 with a focus on how the ship was built and how rescues work at sea, rather than the disaster itself; at 4 it's a bit too heavy with peril and loss.\"\n}\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 2757,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 136,
+      "service_tier": "standard",
+      "inference_geo": "not_available",
+      "speed": "standard"
+    },
+    "diagnostics": null,
+    "parsed_output": null
+  },
+  "usage": {
+    "input_tokens": 2757,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "output_tokens": 136
+  },
+  "stop_reason": "end_turn",
+  "recorded_at": "2026-12-05T21:54:17.004Z"
+}

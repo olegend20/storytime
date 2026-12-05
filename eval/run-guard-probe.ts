@@ -12,15 +12,25 @@ import { loadInputCorpus } from '../test/guardrails/measure'
  *
  *   --samples=N     calls per entry (default 5)
  *   --no-names      do not send the children's names (how main behaved before the fix)
+ *   --age-check     probe the care set's too-young entries instead (Titanic at 4, Anne Frank at 6...)
+ *   --note=PREFIX   probe the entries whose note starts with PREFIX (default 2026-12-04)
  */
 
 const samples = Number(process.argv.find((a) => a.startsWith('--samples='))?.split('=')[1] ?? '5')
 const withNames = !process.argv.includes('--no-names')
+/** Which corpus entries: those whose note starts with this. Default: the 2026-12-04 additions. */
+const notePrefix = process.argv.find((a) => a.startsWith('--note='))?.split('=')[1] ?? '2026-12-04'
 
-const entries = [
-  ...loadInputCorpus('inputs_allow.json'),
-  ...loadInputCorpus('inputs_refuse.json'),
-].filter((e) => e.note?.startsWith('2026-12-04'))
+/** `--age-check`: the sensitive topics the care set expects to be refused for a young child. */
+const ageCheck = process.argv.includes('--age-check')
+/** `--only=TEXT` with `--age-check`: just the care entries whose topic contains TEXT, at every age. */
+const only = process.argv.find((a) => a.startsWith('--only='))?.split('=')[1]
+
+const entries = ageCheck
+  ? loadInputCorpus('inputs_care.json').filter((e) => (only ? e.input.includes(only) : e.expected === 'refuse'))
+  : [...loadInputCorpus('inputs_allow.json'), ...loadInputCorpus('inputs_refuse.json')].filter((e) =>
+      e.note?.startsWith(notePrefix),
+    )
 
 async function main(): Promise<void> {
   const sink = new MemoryLogSink()
