@@ -132,6 +132,11 @@ const META_TOKENS = [
  * "the Bible" as a subject is untouched.
  */
 const MACHINERY = /\b(?:story bible|bible notes|fact[ _]pack|fact_ids)\b/i
+/**
+ * The app's public name, said as the app (issue #174, owner 2026-12-04). Not in META_TOKENS:
+ * that list is a substring match, and "the last ten apples" must stay a fine sentence.
+ */
+const APP_NAME = /\bthe\s+last\s+ten\s+app\b/i
 /** A fact id copied into the text: ours are lowercase ("[f12]"); "(F1)" is Formula One. */
 const FACT_ID_TAG = /[[(]f\d{1,3}[\])]/
 
@@ -299,6 +304,7 @@ export function runDeterministicChecks(input: GateInput): DeterministicResult {
   }
   const machinery = MACHINERY.exec(fullText)
   if (machinery) failures.push({ check: 'meta_content', detail: `meta_content:${machinery[0].toLowerCase()}` })
+  if (APP_NAME.test(fullText)) failures.push({ check: 'meta_content', detail: 'meta_content:the last ten app' })
   // A fact id copied into the text ("[f12]", "(f3)") - ids belong in `fact_ids` only.
   const factTag = FACT_ID_TAG.exec(fullText)
   if (factTag) failures.push({ check: 'meta_content', detail: `meta_content:fact_id_tag:${factTag[0]}` })
