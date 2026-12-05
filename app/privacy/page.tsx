@@ -90,7 +90,9 @@ export default function PrivacyPage() {
           Your email address, so you can sign in — there is no password to lose. A family name
           and a timezone, both of which you choose. If you add one, your Kindle&rsquo;s
           Send-to-Kindle address, used only to email you a story you ask for. And the stories we made for you, with what
-          each one cost us to generate.
+          each one cost us to generate. If you answer &ldquo;Did they enjoy it?&rdquo; at the end of a story, we
+          keep that one answer (loved it, fine, or not for us) with the story; it goes when the story or your
+          account does.
         </p>
         <p className="mt-3 mb-0 text-[0.95rem] leading-relaxed">
           If you join the waitlist, we keep the email address you give us, when you joined, when

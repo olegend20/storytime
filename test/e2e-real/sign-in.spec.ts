@@ -51,7 +51,17 @@ async function requestLink(page: Page, email: string, previous: string | null): 
   }
 }
 
+/**
+ * Its own client address, like the waitlist spec's: the real-mode suite runs against one
+ * server in about a minute, and once the series line (#163) and the reaction (#165) added
+ * requests, one shared address used up the API's 30-a-minute per-IP limit (F11) part-way
+ * through (a 429). The limit is not what this spec tests; the F11 tests cover it.
+ */
+const OWN_ADDRESS = { 'x-forwarded-for': '198.51.100.94' }
+
 test.describe('F2: the magic link, opened exactly as it arrives', () => {
+  test.use({ extraHTTPHeaders: OWN_ADDRESS })
+
   test.beforeEach(async () => {
     test.skip(!(await localAuthStackReachable()), SKIP_REASON)
   })

@@ -86,7 +86,17 @@ async function addChild(page: Page) {
   await expect(page.getByTestId('child-row')).toHaveCount(1)
 }
 
+/**
+ * Its own client address, like the waitlist spec's: the real-mode suite runs against one
+ * server in about a minute, and once the series line (#163) and the reaction (#165) added
+ * requests, one shared address used up the API's 30-a-minute per-IP limit (F11) part-way
+ * through (a 429). The limit is not what this spec tests; the F11 tests cover it.
+ */
+const OWN_ADDRESS = { 'x-forwarded-for': '198.51.100.93' }
+
 test.describe('real mode: a parent’s first session, no model spend', () => {
+  test.use({ extraHTTPHeaders: OWN_ADDRESS })
+
   test.beforeEach(async () => {
     test.skip(!(await localAuthStackReachable()), SKIP_REASON)
   })
@@ -208,6 +218,14 @@ test.describe('real mode: a parent’s first session, no model spend', () => {
       // F9 AC: opening a saved story makes zero model calls.
       expect(await logRowCount()).toBe(readLogs)
 
+      // VT-RX7: "Did they enjoy it?" saves through the real route into story_reactions.
+      const ask = page.getByTestId('story-reaction')
+      await ask.getByRole('button', { name: 'Loved it' }).click()
+      await expect(ask.getByText(/You said: Loved it/)).toBeVisible()
+      await expect
+        .poll(async () => (await db.from('story_reactions').select('reaction').eq('story_id', story!.id)).data)
+        .toEqual([{ reaction: 'loved' }])
+
       await page.getByTestId('story-actions').locator('summary').click()
       await page.getByRole('button', { name: 'Delete story' }).click()
       await page.getByRole('button', { name: 'Yes, delete it' }).click()
@@ -215,6 +233,8 @@ test.describe('real mode: a parent’s first session, no model spend', () => {
       await expect(page.getByRole('link', { name: /read/i })).toHaveCount(0)
       const gone = await page.request.get(`/api/stories/${story!.id}`)
       expect(gone.status()).toBe(404)
+      // Deleting the story deletes its answer with it.
+      expect((await db.from('story_reactions').select('story_id').eq('story_id', story!.id)).data).toEqual([])
     } finally {
       await deleteTestUser(email)
     }

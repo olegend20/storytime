@@ -44,6 +44,8 @@ test('generate, open from the library, and the open costs zero model calls', asy
   await expect(page.getByRole('heading', { name: 'Saved to your library' })).toBeVisible({
     timeout: 30_000,
   })
+  // The "Did they enjoy it?" heading (issue #165) loads after the story; count it both times.
+  await expect(page.getByTestId('story-reaction')).toBeVisible()
   const title = (await page.getByRole('heading', { level: 1 }).innerText()).trim()
   const chapterCount = await page.getByRole('heading', { level: 2 }).count()
   const afterGenerate = await mockState(page)
@@ -59,6 +61,7 @@ test('generate, open from the library, and the open costs zero model calls', asy
 
   // Every chapter and the whole facts list are on the page.
   await expect(page.getByRole('heading', { name: 'True facts from the story' })).toBeVisible()
+  await expect(page.getByTestId('story-reaction')).toBeVisible()
   const facts = page.getByRole('checkbox')
   expect(await facts.count()).toBeGreaterThanOrEqual(8)
   const headings = await page.getByRole('heading', { level: 2 }).count()
@@ -615,4 +618,37 @@ test('Send to Kindle is also a button at the end of the story, and reports besid
   // Reading mode hides the chrome, this button with it.
   await page.getByRole('button', { name: 'Read together' }).click()
   await expect(page.getByTestId('send-to-kindle-end')).toBeHidden()
+})
+
+/** Issue: "Did they enjoy it?" - optional, one tap, remembered, changeable. */
+test('VT-RX1: the end of a story asks once, thanks quietly, and remembers the answer', async ({ page }) => {
+  await openFirstStory(page)
+  const ask = page.getByTestId('story-reaction')
+  await expect(ask.getByRole('heading', { name: 'Did they enjoy it?' })).toBeVisible()
+  await ask.getByRole('button', { name: 'Loved it' }).click()
+  await expect(ask.getByText('Thank you. That helps us make better stories.')).toBeVisible()
+  await expect(ask.getByText(/You said: Loved it/)).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByTestId('story-reaction').getByText(/You said: Loved it/)).toBeVisible()
+  await page.getByTestId('story-reaction').getByRole('button', { name: 'Change' }).click()
+  await page.getByTestId('story-reaction').getByRole('button', { name: 'Not for us' }).click()
+  await expect(page.getByTestId('story-reaction').getByText(/You said: Not for us/)).toBeVisible()
+})
+
+/** VT-RX2: when the saved answer cannot be loaded, the question stays out of the way. */
+test.describe('VT-RX2', () => {
+  // In WebKit a page controlled by the app's service worker can slip past page.route, so the
+  // worker is kept out of this one test.
+  test.use({ serviceWorkers: 'block' })
+
+  test('VT-RX2: the question is not shown when the server cannot answer it', async ({ page }) => {
+    await page.route('**/reaction', (route) => route.fulfill({ status: 500, body: '{}' }))
+    const asked = page.waitForResponse((r) => r.url().endsWith('/reaction'))
+    await openFirstStory(page)
+    await asked
+    await expect(page.getByRole('heading', { name: 'True facts from the story' })).toBeVisible()
+    // The story, the facts and the footer are all there; only the question is left out.
+    await expect(page.getByTestId('story-reaction')).toHaveCount(0)
+  })
 })

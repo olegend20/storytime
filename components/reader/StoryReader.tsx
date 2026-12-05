@@ -10,6 +10,7 @@ import { useWakeLock } from './useWakeLock'
 import { swipeDirection, type Point } from '@/lib/client/swipe'
 import { ReaderControls } from './ReaderControls'
 import { TrueFactsChecklist } from './TrueFactsChecklist'
+import { StoryReactionAsk } from './StoryReactionAsk'
 import { CONTENT_NOTICE_COPY } from '@/lib/client/content-notice'
 import { useScrollMemory } from './useScrollMemory'
 
@@ -28,6 +29,7 @@ export function StoryReader({
   actions,
   notice,
   footer,
+  askReaction = true,
 }: {
   story: ReaderStory
   streaming?: boolean
@@ -39,6 +41,11 @@ export function StoryReader({
   /** The outcome of an action (a Kindle send), shown under the controls. Hidden in reading mode. */
   notice?: React.ReactNode
   footer?: React.ReactNode
+  /**
+   * Ask "Did they enjoy it?" (issue #165) once the story is not streaming. The creator passes
+   * false unless the story finished and was saved, so a story that broke off is never rated.
+   */
+  askReaction?: boolean
 }) {
   /**
    * Which chapter the counter shows. While streaming it is derived - the newest chapter, by
@@ -201,6 +208,10 @@ export function StoryReader({
       )}
 
       <TrueFactsChecklist storyId={streaming ? null : story.id} facts={story.trueFacts} />
+
+      {/* Issue #165: asked only once the story is whole and saved. */}
+      {/* Keyed by story: moving to another story starts the question afresh. */}
+      {askReaction && !streaming && story.id && <StoryReactionAsk key={story.id} storyId={story.id} />}
 
       {footer && (
         <div data-chrome className="st-rfooter">
