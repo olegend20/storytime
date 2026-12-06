@@ -52,6 +52,15 @@ describe('figures of tradition: the book never says whether they are real (issue
     }
   })
 
+  it('VT-TF12: Rudolph and Frosty belong to someone: they keep the notice, and still get the rules', () => {
+    for (const [name, topic] of [['Rudolph', 'Rudolph the red-nosed reindeer'], ['Frosty', 'Frosty the snowman']] as const) {
+      const out = confirmCharacters(reply({ requested_characters: [name], tradition_figure: true }), topic)
+      expect(out.requested_characters, name).toEqual([name])
+      expect(borrowsCharacter(out), name).toBe(true)
+      expect(out.care_notes!.endsWith(MAKE_BELIEVE_WRITER_RULES), name).toBe(true)
+    }
+  })
+
   it('VT-TF10: a figure the model called a character keeps its notes and gets no borrowed-character notice', () => {
     const typed = confirmCharacters(
       reply({ category: 'commercial_ip_character', requested_characters: ['Santa'], tradition_figure: true }),
