@@ -7,6 +7,7 @@ import {
   MAKE_BELIEVE_WRITER_RULES,
   withMakeBelieveRules,
 } from '@/lib/guardrails/classify'
+import { charactersTakingPart } from '@/lib/guardrails/output'
 import { loadPrompt } from '@/lib/prompts'
 import { InputClassification } from '@/lib/schemas/guardrail'
 
@@ -59,6 +60,14 @@ describe('figures of tradition: the book never says whether they are real (issue
       expect(borrowsCharacter(out), name).toBe(true)
       expect(out.care_notes!.endsWith(MAKE_BELIEVE_WRITER_RULES), name).toBe(true)
     }
+  })
+
+  it('VT-TF13: an ordinary word is not a character: only the name with its capital counts in a story', () => {
+    expect(charactersTakingPart('The grass sparkled with frosty dew beside frosty windows.')).toEqual([])
+    expect(charactersTakingPart('Milo gave a goofy grin and laughed with goofy delight.')).toEqual([])
+    expect(charactersTakingPart('"Hello!" said Frosty, and the children waved.')).toContain('Frosty')
+    expect(charactersTakingPart('They walked on with Rudolph.')).toContain('Rudolph')
+    expect(charactersTakingPart('Elsa waved at them.')).toContain('Elsa')
   })
 
   it('VT-TF10: a figure the model called a character keeps its notes and gets no borrowed-character notice', () => {

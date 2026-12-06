@@ -58,16 +58,28 @@ const ACCOMPANY_PREFIX = '(?:with|alongside|beside|next to|joined by|together wi
 
 function franchisePatterns(name: string): RegExp[] {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  // The name is captured so its first letter can be checked: see `namesCharacter`.
   return [
     // "Elsa waved at them", "Pikachu helped"
-    new RegExp(`(?<![\\p{L}])${escaped}\\s+${PARTICIPATION_VERBS}\\b`, 'iu'),
+    new RegExp(`(?<![\\p{L}])(${escaped})\\s+${PARTICIPATION_VERBS}\\b`, 'giu'),
     // "said Elsa", "shouted Pikachu"
-    new RegExp(`\\b${PARTICIPATION_VERBS}\\s+${escaped}(?![\\p{L}])`, 'iu'),
+    new RegExp(`\\b${PARTICIPATION_VERBS}\\s+(${escaped})(?![\\p{L}])`, 'giu'),
     // "with Elsa", "alongside Sonic"
-    new RegExp(`\\b${ACCOMPANY_PREFIX}\\s+${escaped}(?![\\p{L}])`, 'iu'),
+    new RegExp(`\\b${ACCOMPANY_PREFIX}\\s+(${escaped})(?![\\p{L}])`, 'giu'),
   ]
 }
 
+/**
+ * Whether a pattern finds the name used as a name. The verbs around it match in any case,
+ * but the name must start as it is listed, with its capital: "with frosty dew" and "a goofy
+ * grin" are ordinary words, not Frosty or Goofy taking part (issue #178).
+ */
+function namesCharacter(re: RegExp, text: string, name: string): boolean {
+  for (const m of text.matchAll(re)) {
+    if (m[1]?.[0] === name[0]) return true
+  }
+  return false
+}
 
 /**
  * The franchise characters (from the blocklist's list) who take part in the text - acting,
@@ -81,7 +93,7 @@ export function charactersTakingPart(raw: string, childNames: readonly string[] 
   const found: string[] = []
   for (const name of blocklist.output.franchise_characters ?? []) {
     if (own.has(name.toLowerCase())) continue
-    if (franchisePatterns(name).some((re) => re.test(text))) found.push(name)
+    if (franchisePatterns(name).some((re) => namesCharacter(re, text, name))) found.push(name)
   }
   return found
 }
