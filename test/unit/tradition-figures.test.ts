@@ -76,19 +76,31 @@ describe('figures of tradition: the book never says whether they are real (issue
     expect(charactersTakingPart('FROSTY WAVED.')).toContain('Frosty')
   })
 
-  it('VT-TF10: a figure the model called a character keeps its notes and gets no borrowed-character notice', () => {
-    const typed = confirmCharacters(
-      reply({ category: 'commercial_ip_character', requested_characters: ['Santa'], tradition_figure: true }),
-      'Santa and his reindeer',
-    )
-    expect(borrowsCharacter(typed)).toBe(false)
-    expect(typed.category).toBe('educational')
+  it('VT-TF10: a figure the model listed under another name keeps its notes and is not a character', () => {
     const untyped = confirmCharacters(
       reply({ category: 'commercial_ip_character', care_notes: 'Father Christmas comes along. The story teaches about winter.', requested_characters: ['Santa Claus'], tradition_figure: true }),
       'Father Christmas',
     )
     expect(untyped.requested_characters).toEqual([])
+    expect(borrowsCharacter(untyped)).toBe(false)
     expect(untyped.care_notes).toBe(`Father Christmas comes along. The story teaches about winter.\n${MAKE_BELIEVE_WRITER_RULES}`)
+  })
+
+  it('VT-TF14: the flag never hides a character asked for beside the figure, listed or not', () => {
+    // The Grinch and Gabby are on no list: only the parent's typed words confirm them.
+    const cases: [string, string[], 'commercial_ip_character' | 'educational'][] = [
+      ['Santa and the Grinch', ['Santa', 'the Grinch'], 'commercial_ip_character'],
+      ['Santa and the Grinch', ['Santa', 'the Grinch'], 'educational'],
+      ['Santa and the Grinch', ['the Grinch'], 'commercial_ip_character'],
+      ['the tooth fairy and Gabby', ['Gabby'], 'commercial_ip_character'],
+    ]
+    for (const [topic, names, category] of cases) {
+      const out = confirmCharacters(reply({ category, requested_characters: names, tradition_figure: true }), topic)
+      expect(out.requested_characters, `${topic} ${category}`).toEqual(names)
+      expect(out.category).toBe('commercial_ip_character')
+      expect(borrowsCharacter(out), `${topic} ${category}`).toBe(true)
+      expect(out.care_notes!.endsWith(MAKE_BELIEVE_WRITER_RULES)).toBe(true)
+    }
   })
 
   it('VT-TF11: notes too long to fit are cut at the end of a sentence, never mid-instruction', () => {

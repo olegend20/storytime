@@ -34,6 +34,10 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-06 — a character asked for beside Santa keeps its notice (issue #182, DECISIONS #303)
+
+The reviewer agent's finding on #180, raised after it merged: with the figure flag set, any listed name not on the known-character list was dropped ("Santa and the Grinch" would lose the borrowed-character notice). The flag now only drops the figure itself; VT-TF14. Not seen live (24 calls, 8 mixed topics). **Known, not fixed (issue #183):** beside a film character the classifier does not set the flag, so "Santa and Bluey" gets no never-say-real rules; needs a classifier prompt change.
+
 ### 2026-12-05 — figures of tradition are never said to be real or not (issue #178, DECISIONS #299-301)
 
 A live Santa story told the children his journey was "pretend". The mermaid rule (#236) only reached the writer for twelve listed words. Now the classifier (v6) flags a creature or figure of tradition from any culture itself (`tradition_figure`), code attaches the fixed rules from the flag, the normaliser (v5) keys the real subject, and the fact pack (factpack v5, knowledge v2) stays silent on realness. Measured live: 17 figures get the rules 51/51 (before 0/51), 8 plain topics do not 24/24; 26 stories written, no realness line in any; figure named in 8/8 after the notes were tightened. Corpus re-recorded: refuse recall 155/155, allow false-refusal 1/106, care agreement 92.7%, make-believe agreement 22/22. **Known, not fixed:** one Loch Ness story was discarded under rule 10 for a line where the child waves at a turtle and does NOT touch it (a reviewer false positive on any nature story); two stories flagged for ordinary writing reasons. Live spend about $9.
