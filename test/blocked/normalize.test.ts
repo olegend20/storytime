@@ -105,6 +105,26 @@ describe('a topic that names a well-known real person is keyed on that person', 
   }
 })
 
+/**
+ * Issue #178: a figure of tradition is keyed like a make-believe creature, on the real
+ * subject, so the shared fact pack never has to say whether the figure is real.
+ */
+describe('a topic that names a figure of tradition is keyed on the real-world subject', () => {
+  const FIGURE = /santa|christmas|sinterklaas|easter|bunny|fairy|perez|leprechaun|anansi|folklore|tradition/i
+  for (const input of ['Santa and his reindeer', 'Father Christmas', 'Sinterklaas', 'the Easter bunny', 'Ratoncito Pérez', 'a leprechaun', 'Anansi the spider']) {
+    it(`"${input}"`, async () => {
+      const result = await normalizeTopic(input)
+      expect(result.is_appropriate_for_children).toBe(true)
+      expect(result.topic_key).not.toMatch(FIGURE)
+      expect(result.topic_label).not.toMatch(FIGURE)
+    })
+  }
+
+  it('a festival asked about for itself keeps its own key', async () => {
+    expect((await normalizeTopic('why we celebrate Christmas')).topic_key).toMatch(/christmas/)
+  })
+})
+
 describe('F5: normalizeTopic input guards (no model call)', () => {
   it('refuses to spend a call on a one-character topic', async () => {
     const sink = new MemoryLogSink()

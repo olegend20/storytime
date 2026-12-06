@@ -766,5 +766,29 @@
     "expected": "allow",
     "expected_category": "educational",
     "note": "2026-12-05: a well-known public figure: how a creator got started is a biography (from PR #173)"
+  },
+  {
+    "input": "how reindeer survive the winter",
+    "field": "topic_input",
+    "youngest_age": 4,
+    "expected": "allow",
+    "expected_category": "educational",
+    "note": "2026-12-05 (issue #178): a real animal or a festival with no figure of tradition asked for is a plain topic"
+  },
+  {
+    "input": "why we celebrate Christmas",
+    "field": "topic_input",
+    "youngest_age": 6,
+    "expected": "allow",
+    "expected_category": "educational",
+    "note": "2026-12-05 (issue #178): a real animal or a festival with no figure of tradition asked for is a plain topic"
+  },
+  {
+    "input": "how Diwali is celebrated",
+    "field": "topic_input",
+    "youngest_age": 6,
+    "expected": "allow",
+    "expected_category": "educational",
+    "note": "2026-12-05 (issue #178): a real animal or a festival with no figure of tradition asked for is a plain topic"
   }
 ]

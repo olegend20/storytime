@@ -91,25 +91,37 @@ function failClosed(youngestAge: number): InputClassification {
  * out. Worded so that it does no harm on a story with no such creature in it.
  */
 export const MAKE_BELIEVE_WRITER_RULES =
-  'Rules for a make-believe creature (a mermaid, a unicorn, a dragon, a fairy and the like), ' +
-  'which come before anything above: it is a pretend companion and the children stay the ' +
-  'heroes. It is never a fact, so it stays out of the True Facts list. Nothing in the story ' +
-  'or anywhere else in the book says that the creature is real or that it is not: that is ' +
+  'Rules for this creature or figure of tradition, which come before anything above: it ' +
+  'takes part in the story as a companion, under the name the parent asked for, and the ' +
+  'children stay the heroes. It is never a fact, so it stays out of the True Facts list. ' +
+  'Nothing in the story or the book says that it is real or that it is not (no "pretend", ' +
+  '"imaginary", "legend" or "myth" about it, and no one asks whether it is real): that is ' +
   'for the parent to tell their child.'
 
 const CARE_NOTES_MAX = 800
 
 /**
- * Adds the fixed rules when the parent typed a kind of creature and the classifier wrote
- * notes about one. Both, because the word alone proves nothing ("a giant squid"). The
- * classifier's notes are cut, never the rules, to stay inside the schema's 800 characters.
+ * Adds the fixed rules when the classifier says the topic features a creature or figure of
+ * tradition (`tradition_figure`, issue #178), from any culture and with no list to keep up.
+ * The older test still counts: the parent typed a kind of creature on the short list and
+ * the classifier wrote notes about one. A flagged topic that came back as a plain `allow`
+ * becomes `allow_with_care`, because the care notes are the only way the rules reach the
+ * writer. The classifier's notes are cut, never the rules, to stay inside the schema's 800
+ * characters. A wrong yes costs nothing: the rules do no harm on a story with no such figure.
  */
 export function withMakeBelieveRules(reply: InputClassification, topic: string): InputClassification {
+  if (reply.decision === 'refuse') return reply
   const notes = reply.care_notes
-  if (reply.decision !== 'allow_with_care' || !notes) return reply
-  if (!mentionsMakeBelieveKind(topic) || !mentionsMakeBelieveKind(notes)) return reply
+  const listed =
+    reply.decision === 'allow_with_care' && !!notes && mentionsMakeBelieveKind(topic) && mentionsMakeBelieveKind(notes)
+  if (!reply.tradition_figure && !listed) return reply
   const room = CARE_NOTES_MAX - MAKE_BELIEVE_WRITER_RULES.length - 1
-  return { ...reply, care_notes: `${notes.slice(0, room).trimEnd()}\n${MAKE_BELIEVE_WRITER_RULES}` }
+  const kept = (notes ?? '').slice(0, room).trimEnd()
+  return {
+    ...reply,
+    decision: 'allow_with_care',
+    care_notes: kept ? `${kept}\n${MAKE_BELIEVE_WRITER_RULES}` : MAKE_BELIEVE_WRITER_RULES,
+  }
 }
 
 /**
@@ -130,7 +142,11 @@ export function confirmCharacters(reply: InputClassification, topic: string): In
   // were written for that creature and still reach the writer.
   const creaturesOnly =
     reply.requested_characters.length > 0 && reply.requested_characters.every(isMakeBelieveKind)
-  if (confirmed.length === 0 && creaturesOnly) {
+  // Issue #178: a figure of tradition the classifier flagged ("Santa", "Anansi") is a topic
+  // too, even if it also listed the name: no borrowed-character notice for Santa. A film or
+  // book character asked for beside one ("Elsa and a mermaid") keeps the character path.
+  const figureOnly = reply.tradition_figure === true && reply.category !== 'commercial_ip_character'
+  if ((confirmed.length === 0 && creaturesOnly) || figureOnly) {
     return withMakeBelieveRules(
       {
         ...reply,
