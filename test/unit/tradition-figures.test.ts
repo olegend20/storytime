@@ -68,6 +68,12 @@ describe('figures of tradition: the book never says whether they are real (issue
     expect(charactersTakingPart('"Hello!" said Frosty, and the children waved.')).toContain('Frosty')
     expect(charactersTakingPart('They walked on with Rudolph.')).toContain('Rudolph')
     expect(charactersTakingPart('Elsa waved at them.')).toContain('Elsa')
+    // A name listed with a lower-case first word still counts at the start of a sentence.
+    expect(charactersTakingPart('The Gruffalo smiled at them.')).toContain('the Gruffalo')
+    expect(charactersTakingPart('Then the Gruffalo smiled.')).toContain('the Gruffalo')
+    expect(charactersTakingPart('The Hulk helped them lift it.')).toContain('the Hulk')
+    expect(charactersTakingPart('The hulk of the old ship appeared.')).toEqual([])
+    expect(charactersTakingPart('FROSTY WAVED.')).toContain('Frosty')
   })
 
   it('VT-TF10: a figure the model called a character keeps its notes and gets no borrowed-character notice', () => {

@@ -71,12 +71,16 @@ function franchisePatterns(name: string): RegExp[] {
 
 /**
  * Whether a pattern finds the name used as a name. The verbs around it match in any case,
- * but the name must start as it is listed, with its capital: "with frosty dew" and "a goofy
- * grin" are ordinary words, not Frosty or Goofy taking part (issue #178).
+ * but the name's own first capital letter must be a capital in the story: "with frosty dew"
+ * and "a goofy grin" are ordinary words, not Frosty or Goofy taking part (issue #178). The
+ * check is on the first capital in the listed name, not its first letter, so "the Gruffalo"
+ * still matches "The Gruffalo smiled" at the start of a sentence. A name listed with no
+ * capital at all matches in any case, as before.
  */
 function namesCharacter(re: RegExp, text: string, name: string): boolean {
+  const capital = name.search(/\p{Lu}/u)
   for (const m of text.matchAll(re)) {
-    if (m[1]?.[0] === name[0]) return true
+    if (capital < 0 || m[1]?.[capital] === name[capital]) return true
   }
   return false
 }
