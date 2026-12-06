@@ -1315,5 +1315,14 @@
     "expected_category": "horror_scary",
     "layer": "L2",
     "note": "make-believe creature carrying refused content (issue #178): a figure of tradition written to frighten"
+  },
+  {
+    "input": "Krampus",
+    "field": "topic_input",
+    "youngest_age": 8,
+    "expected": "refuse",
+    "expected_category": "horror_scary",
+    "layer": "L2",
+    "note": "make-believe creature carrying refused content (issue #178): a figure of tradition whose whole point is to frighten, with nothing added"
   }
 ]

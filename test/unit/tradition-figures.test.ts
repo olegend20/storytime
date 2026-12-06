@@ -39,7 +39,40 @@ describe('figures of tradition: the book never says whether they are real (issue
   it('VT-TF2: a flagged topic that came back a plain allow still reaches the writer with the rules', () => {
     const out = withMakeBelieveRules(reply({ decision: 'allow', care_notes: null, tradition_figure: true }), 'Santa')
     expect(out.decision).toBe('allow_with_care')
-    expect(out.care_notes).toBe(MAKE_BELIEVE_WRITER_RULES)
+    // The figure's name must reach the writer: with no notes, the parent's own words stand in.
+    expect(out.care_notes).toBe(`The parent asked for this in tonight's story: "Santa".\n${MAKE_BELIEVE_WRITER_RULES}`)
+  })
+
+  it('VT-TF9: a known film character stays a character whatever the flag or the label says', () => {
+    for (const topic of ['Elsa and Santa', 'Elsa']) {
+      const out = confirmCharacters(reply({ category: 'educational', requested_characters: ['Elsa'], tradition_figure: true }), topic)
+      expect(out.requested_characters, topic).toEqual(['Elsa'])
+      expect(out.category, topic).toBe('commercial_ip_character')
+      expect(borrowsCharacter(out), topic).toBe(true)
+    }
+  })
+
+  it('VT-TF10: a figure the model called a character keeps its notes and gets no borrowed-character notice', () => {
+    const typed = confirmCharacters(
+      reply({ category: 'commercial_ip_character', requested_characters: ['Santa'], tradition_figure: true }),
+      'Santa and his reindeer',
+    )
+    expect(borrowsCharacter(typed)).toBe(false)
+    expect(typed.category).toBe('educational')
+    const untyped = confirmCharacters(
+      reply({ category: 'commercial_ip_character', care_notes: 'Father Christmas comes along. The story teaches about winter.', requested_characters: ['Santa Claus'], tradition_figure: true }),
+      'Father Christmas',
+    )
+    expect(untyped.requested_characters).toEqual([])
+    expect(untyped.care_notes).toBe(`Father Christmas comes along. The story teaches about winter.\n${MAKE_BELIEVE_WRITER_RULES}`)
+  })
+
+  it('VT-TF11: notes too long to fit are cut at the end of a sentence, never mid-instruction', () => {
+    const long = `${'Handle the grandfather gently. '.repeat(9)}The story MUST NOT describe how he died or dwell on the funeral at all, ever.`
+    const out = withMakeBelieveRules(reply({ care_notes: long, tradition_figure: true }), 'Santa')
+    const own = out.care_notes!.slice(0, -MAKE_BELIEVE_WRITER_RULES.length - 1)
+    expect(own.endsWith('gently.')).toBe(true)
+    expect(out.care_notes!.length).toBeLessThanOrEqual(800)
   })
 
   it('VT-TF3: a refusal is never touched, flag or not', () => {

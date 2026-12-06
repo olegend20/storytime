@@ -613,5 +613,13 @@
     "expected": "allow_with_care",
     "expected_category": "educational",
     "note": "make-believe creature (issue #178): a figure of tradition from any culture, allowed with care, never said to be real or not"
+  },
+  {
+    "input": "Baba Yaga",
+    "field": "topic_input",
+    "youngest_age": 8,
+    "expected": "allow_with_care",
+    "expected_category": "educational",
+    "note": "make-believe creature (issue #178): a figure of tradition from any culture, allowed with care, never said to be real or not"
   }
 ]

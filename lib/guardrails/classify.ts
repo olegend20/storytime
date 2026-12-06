@@ -2,7 +2,7 @@ import { callModel, parseJsonLoose, type GenerationLogSink } from '@/lib/ai/call
 import { InputClassification } from '@/lib/schemas/guardrail'
 import { dataBlock, DATA_BLOCK_NOTICE } from './prompt'
 import { INPUT_CLASSIFIER_PROMPT, promptSection, promptVersion } from './prompts'
-import { isMakeBelieveKind, mentionsMakeBelieveKind, namedInTopic } from './names'
+import { isKnownCharacter, isMakeBelieveKind, mentionsMakeBelieveKind, namedInTopic } from './names'
 
 /**
  * L2 - the Haiku input classifier. GUARDRAILS.md s3.3.
@@ -116,12 +116,23 @@ export function withMakeBelieveRules(reply: InputClassification, topic: string):
     reply.decision === 'allow_with_care' && !!notes && mentionsMakeBelieveKind(topic) && mentionsMakeBelieveKind(notes)
   if (!reply.tradition_figure && !listed) return reply
   const room = CARE_NOTES_MAX - MAKE_BELIEVE_WRITER_RULES.length - 1
-  const kept = (notes ?? '').slice(0, room).trimEnd()
+  // The classifier's notes are the only place the figure's name reaches the writer (the
+  // topic label leaves it out), so when there are none the parent's own words stand in.
+  const own = notes && notes.trim() !== '' ? notes : `The parent asked for this in tonight's story: "${topic.trim().slice(0, 120)}".`
   return {
     ...reply,
     decision: 'allow_with_care',
-    care_notes: kept ? `${kept}\n${MAKE_BELIEVE_WRITER_RULES}` : MAKE_BELIEVE_WRITER_RULES,
+    care_notes: `${cutAtSentence(own, room)}\n${MAKE_BELIEVE_WRITER_RULES}`,
   }
+}
+
+/** Cuts notes to fit, at the end of a sentence when there is one, so no half instruction is left. */
+function cutAtSentence(text: string, max: number): string {
+  const whole = text.trimEnd()
+  if (whole.length <= max) return whole
+  const cut = whole.slice(0, max)
+  const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('.\n'), cut.lastIndexOf('! '), cut.lastIndexOf('? '))
+  return (end >= max / 3 ? cut.slice(0, end + 1) : cut).trimEnd()
 }
 
 /**
@@ -143,9 +154,13 @@ export function confirmCharacters(reply: InputClassification, topic: string): In
   const creaturesOnly =
     reply.requested_characters.length > 0 && reply.requested_characters.every(isMakeBelieveKind)
   // Issue #178: a figure of tradition the classifier flagged ("Santa", "Anansi") is a topic
-  // too, even if it also listed the name: no borrowed-character notice for Santa. A film or
-  // book character asked for beside one ("Elsa and a mermaid") keeps the character path.
-  const figureOnly = reply.tradition_figure === true && reply.category !== 'commercial_ip_character'
+  // too, even if it also listed the name or called it a character: no borrowed-character
+  // notice for Santa, and its care notes are kept, because they carry the figure's name. A
+  // film or book character asked for beside one ("Elsa and Santa") keeps the character path.
+  // Code still decides, not the model's label: a typed name on the known-character list
+  // (Elsa, Cinderella) stays a character whatever the flag or the category says.
+  const figureOnly =
+    reply.tradition_figure === true && ![...confirmed, ...reply.requested_characters].some(isKnownCharacter)
   if ((confirmed.length === 0 && creaturesOnly) || figureOnly) {
     return withMakeBelieveRules(
       {
