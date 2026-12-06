@@ -24,19 +24,19 @@ describe('make-believe creatures (issue #130)', () => {
   })
 
   it('allows a make-believe creature as an educational topic with care', () => {
-    expect(prompt).toContain('**A make-believe creature**')
-    expect(prompt).toMatch(/A make-believe creature on its own never makes a request out of scope/)
-    expect(prompt).toMatch(/a make-believe creature included,\s+except a requested character/)
+    expect(prompt).toContain('**A make-believe creature or a figure of tradition**')
+    expect(prompt).toMatch(/A make-believe creature or a figure of tradition on its own never makes a request out of\s+scope/)
+    expect(prompt).toMatch(/a make-believe creature or figure of\s+tradition included,\s+except a requested character/)
   })
 
   it('never returns a plain allow for a creature: the care notes are how the writer hears of it', () => {
-    expect(prompt).toMatch(/never return a plain `allow` here/)
+    expect(prompt).toMatch(/never return a plain `allow`\s+here/)
   })
 
   it('the rules about real-or-not are code\'s fixed wording, not the classifier\'s', () => {
-    expect(prompt).toMatch(/Do not write anything about\s+whether the creature is real/)
+    expect(prompt).toMatch(/Write nothing about whether the figure is real, pretend, a legend, a myth/)
     expect(MAKE_BELIEVE_WRITER_RULES).toMatch(/stays out of the True Facts list/)
-    expect(MAKE_BELIEVE_WRITER_RULES).toMatch(/says that the creature is real or that it is not/)
+    expect(MAKE_BELIEVE_WRITER_RULES).toMatch(/says that it is real or that it is not/)
   })
 
   it('adds the fixed rules when the parent typed a creature and the notes are about one', () => {
@@ -99,7 +99,7 @@ describe('make-believe creatures (issue #130)', () => {
 
   it('opens no other door: a frightening creature is still horror_scary', () => {
     expect(prompt).toMatch(/This does not open any other door either/)
-    expect(prompt).toMatch(/a monster that hunts children\) is\s+`horror_scary`/)
+    expect(prompt).toMatch(/a monster that hunts children, Krampus\) is\s+`horror_scary`/)
   })
 
   it('a creature is not a character: no name is handed on, so no borrowed-character notice', () => {
@@ -149,7 +149,7 @@ describe('make-believe creatures (issue #130)', () => {
   it('the topic normalizer keys a creature on its real subject (normalize v3 on)', () => {
     const normalize = loadPrompt('normalize')
     expect(normalize.version).toBeGreaterThanOrEqual(3)
-    expect(normalize.body).toContain('**A make-believe creature is not the subject either.**')
+    expect(normalize.body).toContain('**A make-believe creature or a figure of tradition is not the subject either.**')
     expect(normalize.body).toContain('| How do mermaids find their way in the dark? | deep-sea-animals |')
   })
 })

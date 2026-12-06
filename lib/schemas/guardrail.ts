@@ -84,6 +84,13 @@ export const InputClassification = z.object({
     .unknown()
     .optional()
     .transform((value) => tidyRequestedCharacters(namesFrom(value))),
+  /**
+   * Issue #178: the classifier's own yes/no that the topic features a creature or figure of
+   * folklore, legend or a childhood tradition (a mermaid, Santa, Anansi). Code attaches the
+   * fixed "never say whether it is real" rules from this, not from a word list. Tidied to a
+   * flag rather than rejected: anything but `true` is left out.
+   */
+  tradition_figure: z.preprocess((value) => (value === true ? true : undefined), z.boolean().optional()),
   topic_key_hint: z.string().trim().max(120).nullable().default(null),
   /** Shown to the parent verbatim. Must never echo the offending text (s5). */
   parent_message: z.string().trim().max(400).nullable().default(null),

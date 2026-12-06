@@ -58,16 +58,32 @@ const ACCOMPANY_PREFIX = '(?:with|alongside|beside|next to|joined by|together wi
 
 function franchisePatterns(name: string): RegExp[] {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  // The name is captured so its first letter can be checked: see `namesCharacter`.
   return [
     // "Elsa waved at them", "Pikachu helped"
-    new RegExp(`(?<![\\p{L}])${escaped}\\s+${PARTICIPATION_VERBS}\\b`, 'iu'),
+    new RegExp(`(?<![\\p{L}])(${escaped})\\s+${PARTICIPATION_VERBS}\\b`, 'giu'),
     // "said Elsa", "shouted Pikachu"
-    new RegExp(`\\b${PARTICIPATION_VERBS}\\s+${escaped}(?![\\p{L}])`, 'iu'),
+    new RegExp(`\\b${PARTICIPATION_VERBS}\\s+(${escaped})(?![\\p{L}])`, 'giu'),
     // "with Elsa", "alongside Sonic"
-    new RegExp(`\\b${ACCOMPANY_PREFIX}\\s+${escaped}(?![\\p{L}])`, 'iu'),
+    new RegExp(`\\b${ACCOMPANY_PREFIX}\\s+(${escaped})(?![\\p{L}])`, 'giu'),
   ]
 }
 
+/**
+ * Whether a pattern finds the name used as a name. The verbs around it match in any case,
+ * but the name's own first capital letter must be a capital in the story: "with frosty dew"
+ * and "a goofy grin" are ordinary words, not Frosty or Goofy taking part (issue #178). The
+ * check is on the first capital in the listed name, not its first letter, so "the Gruffalo"
+ * still matches "The Gruffalo smiled" at the start of a sentence. A name listed with no
+ * capital at all matches in any case, as before.
+ */
+function namesCharacter(re: RegExp, text: string, name: string): boolean {
+  const capital = name.search(/\p{Lu}/u)
+  for (const m of text.matchAll(re)) {
+    if (capital < 0 || m[1]?.[capital] === name[capital]) return true
+  }
+  return false
+}
 
 /**
  * The franchise characters (from the blocklist's list) who take part in the text - acting,
@@ -81,7 +97,7 @@ export function charactersTakingPart(raw: string, childNames: readonly string[] 
   const found: string[] = []
   for (const name of blocklist.output.franchise_characters ?? []) {
     if (own.has(name.toLowerCase())) continue
-    if (franchisePatterns(name).some((re) => re.test(text))) found.push(name)
+    if (franchisePatterns(name).some((re) => namesCharacter(re, text, name))) found.push(name)
   }
   return found
 }
