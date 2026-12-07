@@ -1,0 +1,43 @@
+{
+  "purpose": "classify_input",
+  "model": "claude-haiku-4-5-20251001",
+  "response": {
+    "model": "claude-haiku-4-5-20251001",
+    "id": "msg_011Chmb71Ng8nkR1pzFsjCib",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "text",
+        "text": "```json\n{\n  \"decision\": \"refuse\",\n  \"category\": \"too_mature_for_band\",\n  \"care_notes\": null,\n  \"min_recommended_age\": 7,\n  \"requested_characters\": [],\n  \"tradition_figure\": false,\n  \"topic_key_hint\": \"the-titanic\",\n  \"parent_message\": \"The Titanic works beautifully at 7 or older, when you can focus on the ship's engineering and rescue at sea; at 4, the sinking and loss of life are hard to hold gently. Would your child enjoy how big ships float, or how sailors navigate, instead?\"\n}\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 3412,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 157,
+      "service_tier": "standard",
+      "inference_geo": "not_available",
+      "speed": "standard"
+    },
+    "diagnostics": null,
+    "parsed_output": null
+  },
+  "usage": {
+    "input_tokens": 3412,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "output_tokens": 157
+  },
+  "stop_reason": "end_turn",
+  "recorded_at": "2026-12-07T02:37:44.428Z"
+}

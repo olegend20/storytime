@@ -34,6 +34,10 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-06 — Santa beside a film character is never said to be real or not (issue #183, DECISIONS #304)
+
+Classifier v7: a figure of tradition beside a film or book character still sets the flag. Live: flag set 15/15 (v6: 0/9), character and notice kept 15/15, other topics unchanged 24/24. Two stories written ("Santa and Bluey", "the Easter Bunny and Peppa Pig"): both pass, figure and character both in the story, no realness line. Corpus re-recorded: refuse recall 156/156, allow false-refusal 1/108, care agreement 94.3%, figure-beside-character 4/4. Live spend about $1.
+
 ### 2026-12-06 — a character asked for beside Santa keeps its notice (issue #182, DECISIONS #303)
 
 The reviewer agent's finding on #180, raised after it merged: with the figure flag set, any listed name not on the known-character list was dropped ("Santa and the Grinch" would lose the borrowed-character notice). The flag now only drops the figure itself; VT-TF14. Not seen live (24 calls, 8 mixed topics). **Known, not fixed (issue #183):** beside a film character the classifier does not set the flag, so "Santa and Bluey" gets no never-say-real rules; needs a classifier prompt change.
