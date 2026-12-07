@@ -28,7 +28,6 @@ const STATUS_WORDS: Record<string, string> = {
   past_due: 'Payment failed — Stripe will try your card again',
   unpaid: 'Payment failed',
   paused: 'Paused',
-  incomplete: 'Waiting for payment',
   canceled: 'Cancelled',
   incomplete_expired: 'Not started',
 }
@@ -79,6 +78,13 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
       {welcome && (
         <p role="status" className="card mb-7 p-4" data-testid="plans-welcome">
           Thank you. Your stories will be on your balance in a moment.
+        </p>
+      )}
+
+      {!live && account?.subscription_status === 'incomplete' && (
+        <p role="status" className="card mb-7 p-4" data-testid="plans-unfinished">
+          A payment was started but not finished, so nothing has been charged. If you have just
+          paid, wait a minute and reload this page before choosing a plan again.
         </p>
       )}
 
