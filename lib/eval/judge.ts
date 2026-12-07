@@ -36,6 +36,23 @@ const PROMPT_MARKER = '--- PROMPT ---'
 /** Judge output is short; the headroom is for models whose thinking is always on. */
 export const JUDGE_MAX_TOKENS = 16_000
 
+/**
+ * How hard each judge thinks (issue #194, the owner 2026-12-07). The primary judge runs at low
+ * effort: on 40 captured SCORE calls replayed on 2026-12-07 its overall score sat 0.14 from the
+ * default-effort verdict, inside the 0.16 that two default-effort runs differ by, at about a
+ * quarter less per call and 21 s against 35 s. The second judge is the cross-check on the
+ * highest-stakes comparisons and was not measured, so it keeps its model's default.
+ */
+export const JUDGE_EFFORT: Record<'judge_primary' | 'judge_secondary', 'low' | undefined> = {
+  judge_primary: 'low',
+  judge_secondary: undefined,
+}
+
+/** The effort a judge call sends, or none. */
+export function judgeEffort(role: 'judge_primary' | 'judge_secondary' = 'judge_primary'): 'low' | undefined {
+  return JUDGE_EFFORT[role]
+}
+
 export interface JudgePrompt {
   version: string
   text: string
@@ -157,6 +174,7 @@ async function callJudge<T>(args: {
 }): Promise<AttemptOutcome<T>> {
   const { purpose, systemText, userText, common } = args
   const system = [{ text: systemText, cache: true as const }]
+  const effort = judgeEffort(common.role)
 
   // §2 + §7: nothing identifying reaches the model. Checked on the assembled payload
   // every time, not only in tests.
@@ -178,6 +196,7 @@ async function callJudge<T>(args: {
       messages,
       maxTokens: JUDGE_MAX_TOKENS,
       thinking: 'adaptive',
+      ...(effort ? { effort } : {}),
       sink: common.sink,
       storyId: common.storyId ?? null,
       familyId: common.familyId ?? null,
