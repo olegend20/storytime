@@ -1,5 +1,6 @@
-import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { POST } from '@/app/api/stripe/webhook/route'
+import { storeSubscription } from '@/lib/billing/accounts'
 import { setStripeForTests } from '@/lib/billing/stripe'
 import { applyTestSupabaseEnv, dbReachable, service, SKIP_REASON, TestWorld } from '../helpers/db'
 import { FakeStripe, TEST_WEBHOOK_SECRET } from '../helpers/fake-stripe'
@@ -258,6 +259,107 @@ describe.skipIf(!reachable)('issue #135: the Stripe webhook', () => {
     expect(fake.refunds.filter((r) => r.payment_intent === 'pi_dup2')).toHaveLength(1)
     expect((await grants(f.familyId)).map((g) => g.amount)).toEqual([15])
     expect(await account(f.familyId)).toMatchObject({ subscription_id: f.subscription, plan: 'monthly_15' })
+  })
+
+  // Issue #144: two Checkout tabs paid in the same instant. Stripe delivers both first invoices
+  // together; exactly one subscription is the family's, the other is refunded and cancelled.
+  it('VT-D1: two first payments handled at the same instant grant once and refund the other', async () => {
+    const ROUNDS = 12
+    const families = await Promise.all(
+      Array.from({ length: ROUNDS }, async (_, i) => {
+        const f = await subscribedFamily(`race${i}`)
+        const second = `sub_race${i}b_${Date.now().toString(36)}`
+        fake.subs.set(second, { id: second, customer: f.customer, status: 'active', lookupKey: 'lastten_monthly_35', periodEnd: END })
+        const invA = fake.invoice({ customer: f.customer, subscription: f.subscription, lookupKey: 'lastten_monthly_15', periodStart: START, periodEnd: END })
+        const invB = fake.invoice({ customer: f.customer, subscription: second, lookupKey: 'lastten_monthly_35', periodStart: START, periodEnd: END })
+        fake.invoicePaymentsByPi.set(`pi_race${i}a`, invA.id)
+        fake.invoicePaymentsByPi.set(`pi_race${i}b`, invB.id)
+        return { ...f, i, second, invA, invB }
+      }),
+    )
+
+    for (const f of families) {
+      const [a, b] = await Promise.all([send(fake.event('invoice.paid', f.invA)), send(fake.event('invoice.paid', f.invB))])
+      expect([a.status, b.status]).toEqual([200, 200])
+    }
+
+    for (const f of families) {
+      const g = await grants(f.familyId)
+      const row = await account(f.familyId)
+      const refunded = fake.refunds.filter((r) => r.payment_intent === `pi_race${f.i}a` || r.payment_intent === `pi_race${f.i}b`)
+      const cancelled = [f.subscription, f.second].filter((s) => fake.cancelled.includes(s))
+      // One month granted, one payment refunded, one subscription cancelled: and they agree.
+      expect(g, `family ${f.i}: grants`).toHaveLength(1)
+      expect(refunded, `family ${f.i}: refunds`).toHaveLength(1)
+      expect(cancelled, `family ${f.i}: cancelled`).toHaveLength(1)
+      const kept = cancelled[0] === f.second ? { sub: f.subscription, inv: f.invA, pi: `pi_race${f.i}b` } : { sub: f.second, inv: f.invB, pi: `pi_race${f.i}a` }
+      expect(row.subscription_id).toBe(kept.sub)
+      expect(g[0]!.source_ref).toBe(`invoice:${kept.inv.id}`)
+      expect(refunded[0]!.payment_intent).toBe(kept.pi)
+    }
+  })
+
+  it('VT-D1: the second handler writing after the first has finished still loses', async () => {
+    const f = await subscribedFamily('held')
+    const second = `sub_held2_${Date.now().toString(36)}`
+    fake.subs.set(second, { id: second, customer: f.customer, status: 'active', lookupKey: 'lastten_monthly_35', periodEnd: END })
+    const invA = fake.invoice({ customer: f.customer, subscription: f.subscription, lookupKey: 'lastten_monthly_15', periodStart: START, periodEnd: END })
+    const invB = fake.invoice({ customer: f.customer, subscription: second, lookupKey: 'lastten_monthly_35', periodStart: START, periodEnd: END })
+    fake.invoicePaymentsByPi.set('pi_held_a', invA.id)
+    fake.invoicePaymentsByPi.set('pi_held_b', invB.id)
+
+    // The exact bad timing: B reads the family's row while it is empty, and its write is held
+    // back until A's whole handler has run.
+    let release!: () => void
+    const aDone = new Promise<void>((r) => (release = r))
+    let bRead!: () => void
+    const bHasRead = new Promise<void>((r) => (bRead = r))
+    let held = 0
+    const realFetch = globalThis.fetch
+    const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+      const method = init?.method ?? (typeof input === 'object' && 'method' in input ? input.method : 'GET')
+      if (url.includes('/billing_accounts') && method === 'PATCH' && String(init?.body ?? '').includes(second) && held === 0) {
+        held += 1
+        bRead()
+        await aDone
+      }
+      return realFetch(input as RequestInfo, init)
+    })
+    try {
+      const b = send(fake.event('invoice.paid', invB))
+      await bHasRead
+      const a = await send(fake.event('invoice.paid', invA))
+      release()
+      expect(a.status).toBe(200)
+      expect((await b).status).toBe(200)
+    } finally {
+      release()
+      spy.mockRestore()
+    }
+    expect(held, 'the test held B’s write').toBe(1)
+
+    expect((await grants(f.familyId)).map((g) => g.source_ref)).toEqual([`invoice:${invA.id}`])
+    expect(await account(f.familyId)).toMatchObject({ subscription_id: f.subscription, plan: 'monthly_15' })
+    expect(fake.refunds.map((r) => r.payment_intent).filter((p) => p.startsWith('pi_held'))).toEqual(['pi_held_b'])
+    expect(fake.cancelled).toContain(second)
+    expect(fake.cancelled).not.toContain(f.subscription)
+  })
+
+  it('VT-D2: a subscription decided on a stale read of the family’s row does not replace the one stored since', async () => {
+    const f = await subscribedFamily('stale')
+    const second = `sub_stale2_${Date.now().toString(36)}`
+    fake.subs.set(second, { id: second, customer: f.customer, status: 'active', lookupKey: 'lastten_monthly_35', periodEnd: END })
+    const stripe = fake.asStripe()
+    // Both handlers read the row while it held no subscription.
+    const seen = { family_id: f.familyId, subscription_id: null }
+    expect(await storeSubscription(seen, await stripe.subscriptions.retrieve(f.subscription))).toBe(true)
+    expect(await storeSubscription(seen, await stripe.subscriptions.retrieve(second))).toBe(false)
+    expect(await account(f.familyId)).toMatchObject({ subscription_id: f.subscription, plan: 'monthly_15' })
+    // The same subscription again (a later status change) is still stored.
+    fake.subs.get(f.subscription)!.status = 'past_due'
+    expect(await storeSubscription({ family_id: f.familyId, subscription_id: f.subscription }, await stripe.subscriptions.retrieve(f.subscription))).toBe(true)
+    expect(await account(f.familyId)).toMatchObject({ subscription_id: f.subscription, subscription_status: 'past_due' })
   })
 
   it('a second subscription whose refund fails once is refunded exactly once when the event comes again', async () => {

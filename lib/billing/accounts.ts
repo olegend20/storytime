@@ -102,25 +102,17 @@ export function planOfSubscription(sub: Stripe.Subscription): PlanKey | null {
 }
 
 /**
- * Copy a subscription's current state onto its family's row. Reads the subscription fresh from
- * Stripe. Returns false when the customer is not one of ours (acknowledged and ignored).
+ * Issue #144: write a subscription onto its family's row, but only if the row still holds what
+ * the caller saw when it decided (`seen.subscription_id`), or already holds this subscription.
+ * One statement, so the database decides: of two handlers that both read an empty row at the
+ * same instant, exactly one is stored and the other gets `false` and must look again.
  */
-export async function syncSubscription(subscriptionId: string): Promise<boolean> {
-  const sub = await stripe().subscriptions.retrieve(subscriptionId)
-  const customerId = idOf(sub.customer)
-  if (!customerId) return false
-  const account = await billingAccountByCustomer(customerId)
-  if (!account) return false
-
-  // A family has one plan. An older subscription's events (a cancelled one, say) must not
-  // overwrite a newer live one.
-  if (account.subscription_id && account.subscription_id !== sub.id && hasLivePlan(account)) {
-    const other = await stripe().subscriptions.retrieve(account.subscription_id)
-    if (hasLivePlan({ subscription_status: other.status })) return true
-  }
-
+export async function storeSubscription(
+  seen: Pick<BillingAccount, 'family_id' | 'subscription_id'>,
+  sub: Stripe.Subscription,
+): Promise<boolean> {
   const periodEnd = sub.items.data[0]?.current_period_end
-  const { error } = await db()
+  const query = db()
     .from('billing_accounts')
     .update({
       subscription_id: sub.id,
@@ -130,14 +122,53 @@ export async function syncSubscription(subscriptionId: string): Promise<boolean>
       cancel_at_period_end: sub.cancel_at_period_end === true,
       updated_at: new Date().toISOString(),
     })
-    .eq('family_id', account.family_id)
+    .eq('family_id', seen.family_id)
+  // The id goes into a filter string below, so it must look like one of Stripe's and nothing else.
+  if (!/^sub_[A-Za-z0-9_]+$/.test(sub.id)) throw new Error('[billing] store subscription failed: not a subscription id')
+  const { data, error } = await (
+    seen.subscription_id === null || seen.subscription_id === sub.id
+      ? query.or(`subscription_id.is.null,subscription_id.eq.${sub.id}`)
+      : query.in('subscription_id', [seen.subscription_id, sub.id])
+  ).select('family_id')
   if (error) throw new Error(`[billing] store subscription failed: ${error.message}`)
+  return (data ?? []).length > 0
+}
 
-  // Issue #136: a founder's 60 days start when the plan ends, and stop if it is live again.
-  // Only a paid status clears it: `incomplete` then `incomplete_expired` must not restart the window.
-  if (PAID_STATUSES.has(sub.status)) await clearFounderLapse(account.family_id)
-  else if (ENDED_STATUSES.has(sub.status)) await markFounderLapsed(account.family_id)
-  return true
+/** How many times a sync looks again after another handler changed the row under it. */
+const SYNC_ATTEMPTS = 4
+
+/**
+ * Copy a subscription's current state onto its family's row. Reads the subscription fresh from
+ * Stripe. Returns false when the customer is not one of ours (acknowledged and ignored).
+ */
+export async function syncSubscription(subscriptionId: string): Promise<boolean> {
+  const sub = await stripe().subscriptions.retrieve(subscriptionId)
+  const customerId = idOf(sub.customer)
+  if (!customerId) return false
+
+  for (let attempt = 0; attempt < SYNC_ATTEMPTS; attempt += 1) {
+    const account = await billingAccountByCustomer(customerId)
+    if (!account) return false
+
+    // A family has one plan. An older subscription's events (a cancelled one, say) must not
+    // overwrite a newer live one.
+    if (account.subscription_id && account.subscription_id !== sub.id && hasLivePlan(account)) {
+      const other = await stripe().subscriptions.retrieve(account.subscription_id)
+      if (hasLivePlan({ subscription_status: other.status })) return true
+    }
+
+    // Issue #144: stored only if the row is still as it was read just above. If another
+    // handler got there first, look again: its subscription is now the family's.
+    if (!(await storeSubscription(account, sub))) continue
+
+    // Issue #136: a founder's 60 days start when the plan ends, and stop if it is live again.
+    // Only a paid status clears it: `incomplete` then `incomplete_expired` must not restart the window.
+    if (PAID_STATUSES.has(sub.status)) await clearFounderLapse(account.family_id)
+    else if (ENDED_STATUSES.has(sub.status)) await markFounderLapsed(account.family_id)
+    return true
+  }
+  // Thrown so the webhook answers 500 and Stripe delivers the event again.
+  throw new Error(`[billing] subscription ${sub.id}: the family's row kept changing; try again`)
 }
 
 const ENDED_STATUSES = new Set(['canceled', 'incomplete_expired'])
