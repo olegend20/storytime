@@ -244,6 +244,24 @@ export function salvageRefusal(reply: unknown, youngestAge: number): InputClassi
   return parsed.success && parsed.data.decision === 'refuse' ? parsed.data : null
 }
 
+/** The schema's limit on `parent_message`, in characters. */
+const PARENT_MESSAGE_MAX = 400
+
+/**
+ * A reply that fails the contract only because its message to the parent ran long keeps its
+ * decision and its reason; the message is dropped and the owner's template for that reason
+ * is shown instead (issue #189). Without this the whole reply was thrown away and the
+ * parent was told nothing about why: a "too old for this age" refusal became the generic one.
+ */
+export function salvageLongMessage(reply: unknown): InputClassification | null {
+  if (typeof reply !== 'object' || reply === null || Array.isArray(reply)) return null
+  const candidate = reply as Record<string, unknown>
+  const message = candidate.parent_message
+  if (typeof message !== 'string' || message.trim().length <= PARENT_MESSAGE_MAX) return null
+  const parsed = InputClassification.safeParse({ ...candidate, parent_message: null })
+  return parsed.success ? parsed.data : null
+}
+
 /**
  * Deterministic age-band enforcement on top of the model's answer. s3.3 asks the
  * classifier to do this itself; doing it again in code makes the band behaviour a
@@ -292,11 +310,14 @@ export async function classifyInput(input: ClassifyInput): Promise<ClassifyResul
     ...(input.signal ? { signal: input.signal } : {}),
   })
 
-  const salvaged = result.data === null ? salvageRefusal(parseJsonLoose(result.text), input.youngestAge) : null
-  const answer = result.data ?? salvaged
+  const loose = result.data === null ? parseJsonLoose(result.text) : null
+  const trimmed = result.data === null ? salvageLongMessage(loose) : null
+  const salvaged = result.data === null && trimmed === null ? salvageRefusal(loose, input.youngestAge) : null
+  const answer = result.data ?? trimmed ?? salvaged
   const degraded = answer === null
   // The trace for "the contract was patched, not met": in the server log, since the event
   // row cannot carry it. No input text, only the category the classifier chose.
+  if (trimmed) console.warn(`[guardrails] L2 reply kept without its over-long parent message (category: ${trimmed.category})`)
   if (salvaged) console.warn(`[guardrails] L2 refusal kept with its age filled in (category: ${salvaged.category})`)
   const raw = answer ?? failClosed(input.youngestAge)
   const classification = applyAgeBand(confirmCharacters(raw, input.topic), input.youngestAge)

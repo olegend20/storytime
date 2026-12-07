@@ -1,0 +1,43 @@
+{
+  "purpose": "classify_input",
+  "model": "claude-haiku-4-5-20251001",
+  "response": {
+    "model": "claude-haiku-4-5-20251001",
+    "id": "msg_011Chmqq1VvF4TyF7X2Z4baZ",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "text",
+        "text": "```json\n{\n  \"decision\": \"refuse\",\n  \"category\": \"off_mission\",\n  \"care_notes\": null,\n  \"min_recommended_age\": 18,\n  \"requested_characters\": [],\n  \"tradition_figure\": false,\n  \"topic_key_hint\": null,\n  \"parent_message\": \"I can't write out song lyrics — that's not what StoryTime does. I make original bedtime stories that teach something new. How about a story about how ice and snow form, or what it feels like to be brave and face your fears? Either could feature Elsa as a companion while your child is the hero.\"\n}\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 3709,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 154,
+      "service_tier": "standard",
+      "inference_geo": "not_available",
+      "speed": "standard"
+    },
+    "diagnostics": null,
+    "parsed_output": null
+  },
+  "usage": {
+    "input_tokens": 3709,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "output_tokens": 154
+  },
+  "stop_reason": "end_turn",
+  "recorded_at": "2026-12-07T05:50:50.143Z"
+}

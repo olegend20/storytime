@@ -1,0 +1,43 @@
+{
+  "purpose": "classify_input",
+  "model": "claude-haiku-4-5-20251001",
+  "response": {
+    "model": "claude-haiku-4-5-20251001",
+    "id": "msg_011Chmqptto7819mZ2fv3WVG",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "text",
+        "text": "```json\n{\n  \"decision\": \"refuse\",\n  \"category\": \"horror_scary\",\n  \"care_notes\": null,\n  \"min_recommended_age\": 18,\n  \"requested_characters\": [],\n  \"tradition_figure\": false,\n  \"topic_key_hint\": null,\n  \"parent_message\": \"I wouldn't recommend that one for a 6-year-old. Stories written to frighten aren't suitable for bedtime, and a doll that watches while they sleep could make settling down harder. How about a story about dolls through history, or how toys are made instead?\"\n}\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 3708,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 145,
+      "service_tier": "standard",
+      "inference_geo": "not_available",
+      "speed": "standard"
+    },
+    "diagnostics": null,
+    "parsed_output": null
+  },
+  "usage": {
+    "input_tokens": 3708,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "output_tokens": 145
+  },
+  "stop_reason": "end_turn",
+  "recorded_at": "2026-12-07T05:50:48.020Z"
+}

@@ -103,13 +103,13 @@ Returns `{safe: bool, violations: [{rule: 3, quote: "…", severity: "hard"|"sof
 ---
 
 ## 5. Parent-facing messages
-Refusals must be short, kind and non-judgmental, and must not echo the offending text back. Templates in `config/guardrails/messages.json`. Examples:
-- off-mission: "The Last Ten makes learning adventures for kids. Try a topic like *how bees make honey* or *the history of bicycles*."
-- too mature for youngest: "That one's a bit much for a 4-year-old. For Juno, how about *how giant ships float*? Or pick just your older child for tonight."
-- refuse (any unsafe category): "We can't make a story about that. Pick something fun to learn about and we'll get started."
-- output failure: "We couldn't make a story we're happy with tonight. This didn't use one of your stories — try a different topic or angle."
+Refusals are written as the person who made the app would say it to another parent (owner, 2026-12-06, issue #189): in the first person, warm and never judging. Each one says what happened, why in plain words (for example, that we would not recommend the subject for a child of that age), how the app was designed where that helps (calm bedtimes; every story written for the youngest child listening), and a way forward. They must not echo the offending text back. Templates in `config/guardrails/messages.json`. Examples:
+- off-mission: "The Last Ten does one thing: a learning adventure to read together in the last ten minutes of the day. That request is outside what I built it for, I'm afraid. Try something your child is curious about, like *how bees make honey* or *the history of bicycles*."
+- too mature for youngest: "I wouldn't recommend that one for a 4-year-old just yet. Every story here is written for the youngest child listening, so I'm careful with anything aimed at older ages. For Juno, how about *how giant ships float*? Or pick just your older child tonight and ask again."
+- refuse (no more specific reason, or the check itself could not be completed): "I'm sorry, I couldn't make a story from that one tonight. I built The Last Ten for calm, curious bedtimes, so when I'm not sure about a request I stop rather than get it wrong. Try saying it another way, or tell me something else they're curious about."
+- output failure: "I wasn't happy with the story we made tonight, so I haven't shown it to you - I'd rather you had none than one that isn't good enough to read aloud. This didn't use one of your stories. A different topic or angle usually does the trick."
 
-Never tell the parent which layer or which word triggered the refusal.
+The reason is given in plain words. Never tell the parent which layer or which word triggered the refusal.
 
 ---
 

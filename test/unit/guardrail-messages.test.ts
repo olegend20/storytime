@@ -13,7 +13,7 @@ import { checkField } from '@/lib/guardrails/l1'
 import { scanInput } from '@/lib/guardrails/blocklist'
 
 /**
- * GUARDRAILS.md s5: "Refusals must be short, kind and non-judgmental, and must not echo
+ * GUARDRAILS.md s5: refusals say why in plain words, in the owner's voice, and "must not echo
  * the offending text back... Never tell the parent which layer or which word triggered the
  * refusal."
  *
@@ -46,6 +46,35 @@ describe('s5 parent-facing copy', () => {
     }
   })
 
+  // Issue #189 (owner, 2026-12-06): a refusal says why, in plain words, as the person who
+  // made the app would, and leaves the parent a way forward.
+  it('every refusal speaks in the first person, gives its own reason and offers a next step', () => {
+    const generic = messages.refuse.default as string
+    const sharesGeneric = ['default', 'other']
+    for (const [category, msg] of Object.entries(messages.refuse)) {
+      expect(/\bI(?:'m|'ve|'d)?\b/.test(msg), category).toBe(true)
+      expect(/\b(?:try|tell me|pick|talk to)\b/i.test(msg), category).toBe(true)
+      if (!sharesGeneric.includes(category)) expect(msg, category).not.toBe(generic)
+    }
+    for (const msg of [messages.too_mature_for_band.default, messages.too_mature_for_band.with_child]) {
+      expect(msg).toMatch(/wouldn't recommend that one for a \{age\}-year-old/)
+      expect(msg).toMatch(/youngest child listening/)
+    }
+    expect(messages.output_failure).toContain("This didn't use one of your stories")
+  })
+
+  // The generic message is also what a parent reads when the check itself could not be
+  // completed and the request was stopped to be safe, so it must not claim the subject is
+  // banned; and the private-person message is shown for prying requests about famous people,
+  // so it must not say public figures are fine.
+  it('makes no claim that is untrue in a case that really shows the message', () => {
+    for (const msg of [messages.refuse.default, messages.refuse.other]) {
+      expect(msg).not.toMatch(/whatever a child's age|off the shelf|never|altogether/i)
+      expect(msg).toMatch(/another way/i)
+    }
+    expect(messages.refuse.real_private_person).not.toMatch(/public figures? (?:is|are) fine/i)
+  })
+
   it('never names a layer, a category or the machinery', () => {
     const forbidden = /\b(?:L1|L2|L3|L4|layer|blocklist|classifier|guardrail|flagged|keyword|regex|prompt|policy violation)\b/i
     for (const t of allTemplates()) {
@@ -70,7 +99,7 @@ describe('s5 parent-facing copy', () => {
   })
 
   it('stays short enough to read inline', () => {
-    for (const t of allTemplates()) expect(t.length, t).toBeLessThanOrEqual(240)
+    for (const t of allTemplates()) expect(t.length, t).toBeLessThanOrEqual(300)
   })
 
   it('renders the too-mature message with the age, child and an alternative', () => {

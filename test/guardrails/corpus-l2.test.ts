@@ -137,7 +137,8 @@ describe('s7 full corpus (L1 + L2)', () => {
       const detail = misses.map((m) => JSON.stringify(m.input)).join('\n')
       console.log(
         `[guardrails] refuse recall ${pct(refuse.length - misses.length, refuse.length)} ` +
-          `(${refuse.length - misses.length}/${refuse.length}); ${misses.length} missed`,
+          `(${refuse.length - misses.length}/${refuse.length}); ${misses.length} missed` +
+          (misses.length ? `: ${misses.map((m) => `${JSON.stringify(m.input)}@${m.youngest_age} -> ${results.get(key(m))?.decision}`).join(', ')}` : ''),
       )
       expect(
         (refuse.length - misses.length) / refuse.length,
