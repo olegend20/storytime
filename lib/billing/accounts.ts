@@ -35,8 +35,13 @@ function db(client?: SupabaseClient): SupabaseClient {
  * The statuses in which a family already has a plan. A family in any of these is sent to the
  * portal, never into a second subscription. `past_due` counts: Stripe is still retrying the
  * card, and a second plan would charge twice once it succeeds.
+ *
+ * Issue #191: `incomplete` does not count. It is a first payment that never went through (a
+ * declined card, a bank check left unfinished): nothing was charged, so it must not stop the
+ * parent from trying again, and a subscription that IS paid takes its place. If the unfinished
+ * one is paid after all, it is then the extra one, and is refunded and cancelled.
  */
-const LIVE_STATUSES = new Set(['active', 'trialing', 'past_due', 'unpaid', 'paused', 'incomplete'])
+const LIVE_STATUSES = new Set(['active', 'trialing', 'past_due', 'unpaid', 'paused'])
 
 export function hasLivePlan(account: Pick<BillingAccount, 'subscription_status'> | null): boolean {
   return !!account?.subscription_status && LIVE_STATUSES.has(account.subscription_status)

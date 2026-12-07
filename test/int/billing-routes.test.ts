@@ -168,6 +168,22 @@ describe.skipIf(!reachable)('issue #135: checkout and portal', () => {
     expect(fake.checkoutSessions).toHaveLength(0)
   })
 
+  it('VT-I3 (issue #191): a family whose only payment attempt never went through gets a new Checkout, not the portal', async () => {
+    const fam = await signIn('i3')
+    await service().from('billing_accounts').insert({
+      family_id: fam.familyId,
+      stripe_customer_id: 'cus_i3_' + Date.now().toString(36),
+      subscription_id: 'sub_i3_' + Date.now().toString(36),
+      subscription_status: 'incomplete',
+      plan: 'monthly_15',
+    })
+    const res = await checkout(post({ plan: 'monthly_35' }))
+    expect(res.status).toBe(200)
+    expect(((await res.json()) as { kind: string }).kind).toBe('checkout')
+    expect(fake.checkoutSessions).toHaveLength(1)
+    expect(fake.portalSessions).toHaveLength(0)
+  })
+
   it('VT-B10: the portal opens for the family’s own customer only', async () => {
     const other = await world.createFamily({ label: 'b10-other' })
     await service().from('billing_accounts').insert({ family_id: other.familyId, stripe_customer_id: 'cus_b10_other_' + Date.now().toString(36) })

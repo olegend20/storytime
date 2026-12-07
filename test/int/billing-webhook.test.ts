@@ -365,6 +365,41 @@ describe.skipIf(!reachable)('issue #135: the Stripe webhook', () => {
     expect(await account(f.familyId)).toMatchObject({ subscription_id: f.subscription, subscription_status: 'past_due' })
   })
 
+  // Issue #191: a first payment that never went through (`incomplete`) is not the family's plan.
+  it('VT-I1/VT-I2: a paid subscription replaces an unfinished one; if that one is paid later, it is the one refunded', async () => {
+    const f = await subscribedFamily('unfin')
+    // Tab A: the card was declined. Stripe says `incomplete`, and its created event stored it.
+    fake.subs.get(f.subscription)!.status = 'incomplete'
+    await send(fake.event('customer.subscription.created', { id: f.subscription, customer: f.customer }))
+    expect(await account(f.familyId)).toMatchObject({ subscription_id: f.subscription, subscription_status: 'incomplete' })
+
+    // Tab B: paid.
+    const second = `sub_unfin2_${Date.now().toString(36)}`
+    fake.subs.set(second, { id: second, customer: f.customer, status: 'active', lookupKey: 'lastten_monthly_35', periodEnd: END })
+    const invB = fake.invoice({ customer: f.customer, subscription: second, lookupKey: 'lastten_monthly_35', periodStart: START, periodEnd: END })
+    fake.invoicePaymentsByPi.set('pi_unfin_b', invB.id)
+    expect((await send(fake.event('invoice.paid', invB))).status).toBe(200)
+
+    expect(await account(f.familyId)).toMatchObject({ subscription_id: second, subscription_status: 'active', plan: 'monthly_35' })
+    expect((await grants(f.familyId)).map((g) => g.amount)).toEqual([35])
+    expect(fake.refunds).toEqual([])
+    expect(fake.cancelled).toEqual([])
+
+    // The unfinished one's later events do not take the row back.
+    await send(fake.event('customer.subscription.updated', { id: f.subscription, customer: f.customer }))
+    expect(await account(f.familyId)).toMatchObject({ subscription_id: second })
+
+    // VT-I2: tab A is paid after all. It is the extra one now.
+    fake.subs.get(f.subscription)!.status = 'active'
+    const invA = fake.invoice({ customer: f.customer, subscription: f.subscription, lookupKey: 'lastten_monthly_15', periodStart: START, periodEnd: END })
+    fake.invoicePaymentsByPi.set('pi_unfin_a', invA.id)
+    expect((await send(fake.event('invoice.paid', invA))).status).toBe(200)
+    expect(fake.refunds.map((r) => r.payment_intent)).toEqual(['pi_unfin_a'])
+    expect(fake.cancelled).toEqual([f.subscription])
+    expect((await grants(f.familyId)).map((g) => g.amount)).toEqual([35])
+    expect(await account(f.familyId)).toMatchObject({ subscription_id: second, plan: 'monthly_35' })
+  })
+
   it('a second subscription whose refund fails once is refunded exactly once when the event comes again', async () => {
     const f = await subscribedFamily('dupretry')
     await send(fake.event('invoice.paid', fake.invoice({ customer: f.customer, subscription: f.subscription, lookupKey: 'lastten_monthly_15', periodStart: START, periodEnd: END })))
