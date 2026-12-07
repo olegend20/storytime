@@ -154,13 +154,18 @@ export function confirmCharacters(reply: InputClassification, topic: string): In
   const creaturesOnly =
     reply.requested_characters.length > 0 && reply.requested_characters.every(isMakeBelieveKind)
   // Issue #178: a figure of tradition the classifier flagged ("Santa", "Anansi") is a topic
-  // too, even if it also listed the name or called it a character: no borrowed-character
-  // notice for Santa, and its care notes are kept, because they carry the figure's name. A
-  // film or book character asked for beside one ("Elsa and Santa") keeps the character path.
-  // Code still decides, not the model's label: a typed name on the known-character list
-  // (Elsa, Cinderella) stays a character whatever the flag or the category says.
-  const figureOnly =
-    reply.tradition_figure === true && ![...confirmed, ...reply.requested_characters].some(isKnownCharacter)
+  // too: no borrowed-character notice for Santa, and its care notes are kept, because they
+  // carry the figure's name. Code still decides who is a character, not the model's flag,
+  // so the flag only ever drops the figure itself: a name the parent did not type, or the
+  // one name the model listed while saying the request borrows no character. A name on the
+  // known-character list (Elsa), a request the model itself called a character request, or
+  // a second name ("Santa and the Grinch") keeps the character path, the notice and the
+  // figure's rules. At worst that shows the notice on a Santa story, never hides one.
+  const known = [...confirmed, ...reply.requested_characters].some(isKnownCharacter)
+  const figureAlone =
+    confirmed.length === 0 ||
+    (reply.requested_characters.length === 1 && reply.category !== 'commercial_ip_character')
+  const figureOnly = reply.tradition_figure === true && !known && figureAlone
   if ((confirmed.length === 0 && creaturesOnly) || figureOnly) {
     return withMakeBelieveRules(
       {
