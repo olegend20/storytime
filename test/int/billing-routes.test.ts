@@ -272,6 +272,22 @@ describe.skipIf(!reachable)('issue #135: the plans page', () => {
     expect(html).toContain('href="/fairytales"')
   })
 
+  it('VT-I3 (issue #191): an unfinished payment shows the plans to choose and says nothing was charged', async () => {
+    const fam = await signIn('i3page')
+    await service().from('billing_accounts').insert({
+      family_id: fam.familyId,
+      stripe_customer_id: 'cus_i3p_' + Date.now().toString(36),
+      subscription_id: 'sub_i3p_' + Date.now().toString(36),
+      subscription_status: 'incomplete',
+      plan: 'monthly_15',
+    })
+    const html = await render()
+    expect(html).toContain('data-testid="plans-choose"')
+    expect(html).toContain('data-testid="plans-unfinished"')
+    expect(html).toContain('nothing has been charged')
+    expect(html).not.toContain('data-testid="plans-current"')
+  })
+
   it('VT-B14: a subscribed family sees its plan and Manage plan instead', async () => {
     const fam = await signIn('b14-sub')
     await service().from('billing_accounts').insert({

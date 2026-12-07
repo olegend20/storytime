@@ -158,9 +158,15 @@ export async function syncSubscription(subscriptionId: string): Promise<boolean>
 
     // A family has one plan. An older subscription's events (a cancelled one, say) must not
     // overwrite a newer live one.
-    if (account.subscription_id && account.subscription_id !== sub.id && hasLivePlan(account)) {
+    //
+    // Issue #191: asked of Stripe whatever the row's status says. The row may still say
+    // `incomplete` for a subscription that was paid a moment ago, and two paid at the same
+    // instant must still end with one.
+    if (account.subscription_id && account.subscription_id !== sub.id) {
       const other = await stripe().subscriptions.retrieve(account.subscription_id)
       if (hasLivePlan({ subscription_status: other.status })) return true
+      // An attempt that has ended does not push aside one still in progress.
+      if (other.status === 'incomplete' && ENDED_STATUSES.has(sub.status)) return true
     }
 
     // Issue #144: stored only if the row is still as it was read just above. If another
