@@ -2,16 +2,16 @@
  * The whole example story at /sample (issue #186).
  *
  * A real story from the owner's own library, picked by the owner (2026-12-06): the app wrote it
- * for two brothers who asked how gravity works. It is shown as the app wrote it, with four kinds
+ * for two brothers who asked how gravity works. It is shown as the app wrote it, with three kinds
  * of change, all listed here so nobody has to guess (DECISIONS #305):
  *
  *  1. The children's names are the page's example names (`SAMPLE.names`), never a real child's.
  *  2. One question in chapter 3 is reworded. The story's own fact review had flagged the
  *     original ("what pulls hardest of all?" answered "Earth"): the Sun pulls harder.
- *  3. Three brand or character names (a block game, a toy brick, a film hero) are plain words.
- *  4. The family's private sign-off is "Sleep well".
+ *  3. The family's private sign-off is "Sleep well".
  *
- * Nothing else is edited. It is data, not copy: `allLandingCopy()` does not include it, and its
+ * Nothing else is edited. The toys and the film hero the children love are named as the story
+ * named them (owner's decision, 2026-12-06). It is data, not copy: `allLandingCopy()` does not include it, and its
  * own test (VT-SB3) holds it to the rules that fit a story.
  */
 export const SAMPLE_STORY = {
@@ -23,7 +23,7 @@ export const SAMPLE_STORY = {
   chapters: [
     {
       heading: "Chapter 1: The Ball That Always Comes Home",
-      text: "Milo bounced his soccer ball to a hip-hop beat. BOOM-boom-BOOM, boom-boom. Juno drew a shark with a purple crayon, stomping his feet to match.\n\nOn the carpet sat their block tower. Next to it glowed a tiny warm rock from last night's rumbly earthquake trip.\n\nMilo tossed the ball way up high. It hung in the air for one second. Then — THUD! — it landed right back in his hands.\n\n\"Why does it always come home?\" Milo asked. \"It never floats away.\"\n\nBZZZT! A tiny glowing robot popped up from behind the tower. It was Sprocket, drumming along to Milo's beat with its tiny metal fingers.\n\n\"That's **gravity**, friends!\" Sprocket said. \"Gravity is an invisible pull. It tugs on everything, even you and me.\"\n\n\"Even toy bricks?\" Milo asked. He dropped one. Thump. Down it went, not up.\n\n\"Yup!\" said Sprocket. \"Earth's gravity pulls everything toward its middle. That's why things fall down, not float away.\"\n\nJuno giggled and dropped his crayon too. Thump. \"CHOMP CHOMP,\" he said, like a tiny shark eating the floor.\n\nSprocket tapped out a quick rhythm. A green swirly door glowed open behind the toy box. WHOOOOSH!\n\n\"Want to see gravity's whole game?\" Sprocket asked. \"Come on, at your very own regular size.\"\n\nMilo grabbed Juno's hand. Together they stepped through the swirling green door.",
+      text: "Milo bounced his soccer ball to a hip-hop beat. BOOM-boom-BOOM, boom-boom. Juno drew a shark with a purple crayon, stomping his feet to match.\n\nOn the carpet sat their Minecraft tower. Next to it glowed a tiny warm rock from last night's rumbly earthquake trip.\n\nMilo tossed the ball way up high. It hung in the air for one second. Then — THUD! — it landed right back in his hands.\n\n\"Why does it always come home?\" Milo asked. \"It never floats away.\"\n\nBZZZT! A tiny glowing robot popped up from behind the tower. It was Sprocket, drumming along to Milo's beat with its tiny metal fingers.\n\n\"That's **gravity**, friends!\" Sprocket said. \"Gravity is an invisible pull. It tugs on everything, even you and me.\"\n\n\"Even Lego bricks?\" Milo asked. He dropped one. Thump. Down it went, not up.\n\n\"Yup!\" said Sprocket. \"Earth's gravity pulls everything toward its middle. That's why things fall down, not float away.\"\n\nJuno giggled and dropped his crayon too. Thump. \"CHOMP CHOMP,\" he said, like a tiny shark eating the floor.\n\nSprocket tapped out a quick rhythm. A green swirly door glowed open behind the toy box. WHOOOOSH!\n\n\"Want to see gravity's whole game?\" Sprocket asked. \"Come on, at your very own regular size.\"\n\nMilo grabbed Juno's hand. Together they stepped through the swirling green door.",
     },
     {
       heading: "Chapter 2: The Apple Story",
@@ -35,7 +35,7 @@ export const SAMPLE_STORY = {
     },
     {
       heading: "Chapter 4: The Moon's Invisible String",
-      text: "They floated safely beside Sprocket, high above Earth, holding on tight.\n\nBelow them, a round gray Moon circled slowly around and around.\n\n\"Why doesn't the Moon just float away?\" Milo asked.\n\n\"Gravity again,\" said Sprocket. \"Earth's pull is like an invisible string. It holds the Moon close, so it circles Earth instead of zooming off.\"\n\nJuno gasped. \"It's like a yo-yo! It flies out, and the string pulls it right back to your hand.\"\n\n\"Exactly like that,\" Sprocket said, clapping its tiny metal hands. \"That circling path even has a name. It's called an **orbit**.\"\n\n\"OR-bit,\" Milo repeated, drumming the word like a beat. \"Or-bit, or-bit, or-bit.\"\n\n\"Want to try your own orbit?\" Sprocket asked.\n\nMilo grabbed Juno's hand. They ran in a big circle around Sprocket, around and around, giggling the whole time.\n\n\"See?\" said Sprocket. \"Just like the Moon, you came right back to where you started.\"\n\nJuno plopped down, dizzy and happy. \"Again!\" he shouted.\n\n\"First let's see an even bigger orbit,\" Sprocket said, tapping a new drumbeat.\n\nThe green door swirled open. WHOOOOSH!",
+      text: "They floated safely beside Sprocket, high above Earth, holding on tight.\n\nBelow them, a round gray Moon circled slowly around and around.\n\n\"Why doesn't the Moon just float away?\" Milo asked.\n\n\"Gravity again,\" said Sprocket. \"Earth's pull is like an invisible string. It holds the Moon close, so it circles Earth instead of zooming off.\"\n\nJuno gasped. \"It's like Spiderman's web! He swings, and the web pulls him right back toward the building.\"\n\n\"Exactly like that,\" Sprocket said, clapping its tiny metal hands. \"That circling path even has a name. It's called an **orbit**.\"\n\n\"OR-bit,\" Milo repeated, drumming the word like a beat. \"Or-bit, or-bit, or-bit.\"\n\n\"Want to try your own orbit?\" Sprocket asked.\n\nMilo grabbed Juno's hand. They ran in a big circle around Sprocket, around and around, giggling the whole time.\n\n\"See?\" said Sprocket. \"Just like the Moon, you came right back to where you started.\"\n\nJuno plopped down, dizzy and happy. \"Again!\" he shouted.\n\n\"First let's see an even bigger orbit,\" Sprocket said, tapping a new drumbeat.\n\nThe green door swirled open. WHOOOOSH!",
     },
     {
       heading: "Chapter 5: Earth's Big Loop Around the Sun",
@@ -51,7 +51,7 @@ export const SAMPLE_STORY = {
     },
     {
       heading: "Chapter 8: Back on the Carpet",
-      text: "They tumbled back onto their bedroom carpet, right beside the block tower.\n\nMilo's soccer ball sat exactly where he'd left it. He gave it one little bounce. It came right back down into his hands.\n\n\"Gravity's invisible game is happening right here too,\" Milo said, smiling.\n\nSprocket held out a tiny gray pebble. It glowed faintly, like a little moon.\n\n\"This is a **keepsake**,\" Sprocket said. \"That means something you keep, so you remember a fun time.\"\n\nJuno took the pebble carefully and set it down next to the warm little rock from the night before.\n\n\"Now you have two,\" Sprocket said. \"One for rumbly earthquakes, one for gravity and bouncy Moon jumps.\"\n\nJuno yawned again, bigger this time. His eyes could barely stay open.\n\nMilo pulled his blanket up over both of them. \"Thanks for the trip, Sprocket,\" he whispered.\n\nSprocket's light dimmed low and soft, like a nightlight.\n\n\"Sleep well,\" Sprocket whispered back, tapping one last tiny drumbeat.\n\nThe green door curled shut and faded away.\n\nMilo and Juno snuggled down, safe and warm, dreaming of giant leaps and invisible pulls.",
+      text: "They tumbled back onto their bedroom carpet, right beside the Minecraft tower.\n\nMilo's soccer ball sat exactly where he'd left it. He gave it one little bounce. It came right back down into his hands.\n\n\"Gravity's invisible game is happening right here too,\" Milo said, smiling.\n\nSprocket held out a tiny gray pebble. It glowed faintly, like a little moon.\n\n\"This is a **keepsake**,\" Sprocket said. \"That means something you keep, so you remember a fun time.\"\n\nJuno took the pebble carefully and set it down next to the warm little rock from the night before.\n\n\"Now you have two,\" Sprocket said. \"One for rumbly earthquakes, one for gravity and bouncy Moon jumps.\"\n\nJuno yawned again, bigger this time. His eyes could barely stay open.\n\nMilo pulled his blanket up over both of them. \"Thanks for the trip, Sprocket,\" he whispered.\n\nSprocket's light dimmed low and soft, like a nightlight.\n\n\"Sleep well,\" Sprocket whispered back, tapping one last tiny drumbeat.\n\nThe green door curled shut and faded away.\n\nMilo and Juno snuggled down, safe and warm, dreaming of giant leaps and invisible pulls.",
     },
   ],
   trueFacts: [

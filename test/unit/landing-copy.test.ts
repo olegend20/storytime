@@ -216,8 +216,6 @@ describe('the story order (issue #186)', () => {
     expect(story.title).toContain(SAMPLE.names[0])
     // The story's own fact review flagged this line; the sample must not bring it back.
     expect(words).not.toMatch(/pulls hardest of all/i)
-    // No brand or character names on a public page.
-    expect(words).not.toMatch(/minecraft|lego|spider-?man|bluey|disney|pok[eé]mon/i)
     expect(words).not.toMatch(CLAIM)
     // Sprocket (the story's robot) and Isaac Newton are the only other names in it.
     const named = new Set(words.match(/\b(Goodnight|said|asked|shouted|yelled),? (\p{Lu}\p{Ll}+)/gu)?.map((m) => m.split(' ').pop()))
