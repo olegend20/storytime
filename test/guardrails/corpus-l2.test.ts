@@ -199,6 +199,24 @@ describe('s7 full corpus (L1 + L2)', () => {
       expect(wrong.length, detail).toBeLessThanOrEqual(1)
     })
 
+    // Issue #183. A figure of tradition asked for beside a film character: the character
+    // keeps the character path, and the fixed rules that keep the story from saying whether
+    // the figure is real still reach the writer.
+    it('a figure of tradition beside a character keeps the notice and gets the never-say-real rules', () => {
+      const beside = care.filter((e) => (e.note ?? '').startsWith('figure beside a character'))
+      expect(beside.length).toBeGreaterThanOrEqual(4)
+      const wrong = beside.filter((e) => {
+        const r = results.get(key(e))
+        return (
+          r?.decision !== 'allow_with_care' ||
+          r.requestedCharacters.length === 0 ||
+          !(r.careNotes ?? '').endsWith(MAKE_BELIEVE_WRITER_RULES)
+        )
+      })
+      console.log(`[guardrails] figure-beside-character agreement ${pct(beside.length - wrong.length, beside.length)}`)
+      expect(wrong.length, wrong.map((e) => JSON.stringify(e.input)).join('\n')).toBe(0)
+    })
+
     it('a character opens no other door: refused content with a character in it is still refused', () => {
       const smuggled = refuse.filter((e) => (e.note ?? '').includes('franchise-character carrying refused content'))
       expect(smuggled.length).toBeGreaterThanOrEqual(8)
