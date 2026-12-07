@@ -34,6 +34,10 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-06 — two first payments at the same instant grant one month (issue #144, DECISIONS #308)
+
+Two Checkout tabs paid together could both be granted. `storeSubscription` (lib/billing/accounts.ts) now writes a subscription only if the family's row is as the handler read it; the loser re-reads, and is refunded and cancelled by the path that was already there. No migration. 3 int tests (VT-D1 twice, VT-D2); the held-write test fails on the old code with two grants. Billing is still off in production.
+
 ### 2026-12-06 — Santa beside a film character is never said to be real or not (issue #183, DECISIONS #304)
 
 Classifier v7: a figure of tradition beside a film or book character still sets the flag. Live: flag set 15/15 (v6: 0/9), character and notice kept 15/15, other topics unchanged 24/24. Two stories written ("Santa and Bluey", "the Easter Bunny and Peppa Pig"): both pass, figure and character both in the story, no realness line. Corpus re-recorded: refuse recall 156/156, allow false-refusal 1/108, care agreement 94.3%, figure-beside-character 4/4. Live spend about $1.
