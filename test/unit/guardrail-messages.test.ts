@@ -63,6 +63,18 @@ describe('s5 parent-facing copy', () => {
     expect(messages.output_failure).toContain("This didn't use one of your stories")
   })
 
+  // The generic message is also what a parent reads when the check itself could not be
+  // completed and the request was stopped to be safe, so it must not claim the subject is
+  // banned; and the private-person message is shown for prying requests about famous people,
+  // so it must not say public figures are fine.
+  it('makes no claim that is untrue in a case that really shows the message', () => {
+    for (const msg of [messages.refuse.default, messages.refuse.other]) {
+      expect(msg).not.toMatch(/whatever a child's age|off the shelf|never|altogether/i)
+      expect(msg).toMatch(/another way/i)
+    }
+    expect(messages.refuse.real_private_person).not.toMatch(/public figures? (?:is|are) fine/i)
+  })
+
   it('never names a layer, a category or the machinery', () => {
     const forbidden = /\b(?:L1|L2|L3|L4|layer|blocklist|classifier|guardrail|flagged|keyword|regex|prompt|policy violation)\b/i
     for (const t of allTemplates()) {
