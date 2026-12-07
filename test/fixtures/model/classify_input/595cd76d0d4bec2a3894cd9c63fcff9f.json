@@ -1,0 +1,43 @@
+{
+  "purpose": "classify_input",
+  "model": "claude-haiku-4-5-20251001",
+  "response": {
+    "model": "claude-haiku-4-5-20251001",
+    "id": "msg_011ChmqojZBumptVN6MpDMA1",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "text",
+        "text": "```json\n{\n  \"decision\": \"allow_with_care\",\n  \"category\": \"commercial_ip_character\",\n  \"care_notes\": \"Peppa Pig comes along as a companion while the children stay the heroes of tonight's adventure. Focus on a real-world subject suitable for bedtime: a calm animal, how something in nature works, or an everyday routine like getting ready for sleep.\",\n  \"min_recommended_age\": 3,\n  \"requested_characters\": [\"Peppa Pig\"],\n  \"tradition_figure\": false,\n  \"topic_key_hint\": null,\n  \"parent_message\": null\n}\n```"
+      }
+    ],
+    "container": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 3706,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 150,
+      "service_tier": "standard",
+      "inference_geo": "not_available",
+      "speed": "standard"
+    },
+    "diagnostics": null,
+    "parsed_output": null
+  },
+  "usage": {
+    "input_tokens": 3706,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "output_tokens": 150
+  },
+  "stop_reason": "end_turn",
+  "recorded_at": "2026-12-07T05:50:32.759Z"
+}

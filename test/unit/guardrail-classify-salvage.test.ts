@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyAgeBand, salvageRefusal } from '@/lib/guardrails/classify'
+import { applyAgeBand, salvageLongMessage, salvageRefusal } from '@/lib/guardrails/classify'
 import { isSafeParentMessage, parentMessageFor, refusalMessage } from '@/lib/guardrails/messages'
 
 /**
@@ -146,5 +146,28 @@ describe('what the parent is shown', () => {
     )
     expect(shown).not.toBe(leaky)
     expect(isSafeParentMessage(leaky, 'the Titanic')).toBe(false)
+  })
+})
+
+// Issue #189. Asked for a warmer, fuller message, the classifier can run past the contract's
+// 400 characters. That must cost the parent the model's wording only, never the reason.
+describe('salvageLongMessage', () => {
+  const long = { ...refusal, category: 'too_mature_for_band', min_recommended_age: 8, parent_message: 'x'.repeat(401) }
+
+  it('keeps the decision, the reason and the age, and drops only the over-long message', () => {
+    const kept = salvageLongMessage(long)
+    expect(kept?.decision).toBe('refuse')
+    expect(kept?.category).toBe('too_mature_for_band')
+    expect(kept?.min_recommended_age).toBe(8)
+    expect(kept?.parent_message).toBeNull()
+    // The parent then reads the owner's template for that reason.
+    expect(parentMessageFor(kept!, { rawInput: 'anything', youngestAge: 4 })).toContain("wouldn't recommend that one for a 4-year-old")
+  })
+
+  it('does nothing for a reply whose message fits, or that is broken some other way', () => {
+    expect(salvageLongMessage(refusal)).toBeNull()
+    expect(salvageLongMessage({ ...long, decision: 'maybe' })).toBeNull()
+    expect(salvageLongMessage('not json')).toBeNull()
+    expect(salvageLongMessage(null)).toBeNull()
   })
 })

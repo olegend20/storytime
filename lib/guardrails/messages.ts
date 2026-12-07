@@ -6,7 +6,8 @@ import type { GuardedField } from './sanitize'
 
 /**
  * Parent-facing copy - GUARDRAILS.md s5.
- * "Refusals must be short, kind and non-judgmental, and must not echo the offending text
+ * Refusals are written as the person who made the app would say it: what happened, why in
+ * plain words, and a way forward (issue #189). They "must not echo the offending text
  *  back... Never tell the parent which layer or which word triggered the refusal."
  */
 
