@@ -328,7 +328,10 @@ describe.skipIf(!reachable)('issue #135: the Stripe webhook', () => {
     })
     try {
       const b = send(fake.event('invoice.paid', invB))
-      await bHasRead
+      // If the write is never caught (the database client stopped using this fetch), say so
+      // rather than hang.
+      const caught = await Promise.race([bHasRead.then(() => true), b.then(() => false)])
+      expect(caught, 'the test caught B’s write to billing_accounts').toBe(true)
       const a = await send(fake.event('invoice.paid', invA))
       release()
       expect(a.status).toBe(200)

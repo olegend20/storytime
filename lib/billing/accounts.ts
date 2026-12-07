@@ -111,6 +111,7 @@ export async function storeSubscription(
   seen: Pick<BillingAccount, 'family_id' | 'subscription_id'>,
   sub: Stripe.Subscription,
 ): Promise<boolean> {
+  const seenId = seen.subscription_id ?? null
   const periodEnd = sub.items.data[0]?.current_period_end
   const query = db()
     .from('billing_accounts')
@@ -126,9 +127,9 @@ export async function storeSubscription(
   // The id goes into a filter string below, so it must look like one of Stripe's and nothing else.
   if (!/^sub_[A-Za-z0-9_]+$/.test(sub.id)) throw new Error('[billing] store subscription failed: not a subscription id')
   const { data, error } = await (
-    seen.subscription_id === null || seen.subscription_id === sub.id
+    seenId === null || seenId === sub.id
       ? query.or(`subscription_id.is.null,subscription_id.eq.${sub.id}`)
-      : query.in('subscription_id', [seen.subscription_id, sub.id])
+      : query.in('subscription_id', [seenId, sub.id])
   ).select('family_id')
   if (error) throw new Error(`[billing] store subscription failed: ${error.message}`)
   return (data ?? []).length > 0
@@ -142,11 +143,11 @@ const SYNC_ATTEMPTS = 4
  * Stripe. Returns false when the customer is not one of ours (acknowledged and ignored).
  */
 export async function syncSubscription(subscriptionId: string): Promise<boolean> {
-  const sub = await stripe().subscriptions.retrieve(subscriptionId)
-  const customerId = idOf(sub.customer)
-  if (!customerId) return false
-
   for (let attempt = 0; attempt < SYNC_ATTEMPTS; attempt += 1) {
+    // Read fresh on every attempt: a retry must not store what Stripe said before the wait.
+    const sub = await stripe().subscriptions.retrieve(subscriptionId)
+    const customerId = idOf(sub.customer)
+    if (!customerId) return false
     const account = await billingAccountByCustomer(customerId)
     if (!account) return false
 
@@ -168,7 +169,7 @@ export async function syncSubscription(subscriptionId: string): Promise<boolean>
     return true
   }
   // Thrown so the webhook answers 500 and Stripe delivers the event again.
-  throw new Error(`[billing] subscription ${sub.id}: the family's row kept changing; try again`)
+  throw new Error(`[billing] subscription ${subscriptionId}: the family's row kept changing; try again`)
 }
 
 const ENDED_STATUSES = new Set(['canceled', 'incomplete_expired'])
