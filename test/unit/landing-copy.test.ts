@@ -5,7 +5,11 @@ import billing from '@/config/billing.json'
 import {
   allLandingCopy,
   CANCEL_QUESTION,
+  COMING_SOON,
   EMAIL,
+  FAMILIES,
+  FAMILY_QUOTE_MAX_CHARS,
+  familyQuoteProblem,
   heroChips,
   HOW,
   INVITE_PROMISES,
@@ -13,12 +17,21 @@ import {
   nightsLabel,
   priceCards,
   priceHeadline,
+  PROBLEM,
   PROMISES,
+  PROMISES_LEAD,
   promisesFor,
   QUESTIONS,
   questionsFor,
+  SAMPLE,
+  SAMPLE_LINK,
+  shownFamilyQuotes,
+  WHY,
+  type FamilyQuote,
   type PromiseFeature,
 } from '@/lib/landing/copy'
+import familyQuotesFile from '@/config/family-quotes.json'
+import { SAMPLE_STORY } from '@/lib/landing/sample-story'
 import { TONE_LABELS } from '@/lib/client/form'
 import { ChildInput } from '@/lib/schemas/child'
 import { LengthMinutes } from '@/lib/schemas/common'
@@ -122,6 +135,103 @@ describe('landing copy', () => {
     expect(QUESTIONS.some((x) => x.q === KINDLE.question)).toBe(true)
     expect(PROMISES.some((p) => p.title === KINDLE.promiseTitle)).toBe(true)
     expect(LANDING).toMatch(/kindle && item\.q === KINDLE\.question/)
+  })
+})
+
+/** Issue #186: the pages tell the story in order. What the new words may and may not say. */
+describe('the story order (issue #186)', () => {
+  const SPEED = /\b(seconds?|instant(ly)?|in (a|one|two|\d+) minutes?|in no time|right away|immediately|in the time it takes)\b/i
+  const CLAIM = /\b(stud(y|ies)|research|proven|scientif|experts?|\d+\s?%|percent|award|trusted by|recommended by|nonprofit|non-profit|charity|registered)\b/i
+
+  // VT-SB1
+  it('the new sentences are on the page and so under the page rules', () => {
+    const added = [
+      PROBLEM.headline,
+      PROBLEM.bridge,
+      ...PROBLEM.points.map((p) => p.text),
+      PROMISES_LEAD,
+      WHY.headline,
+      WHY.stakes,
+      SAMPLE_LINK,
+      FAMILIES.headline,
+    ]
+    for (const line of added) expect(copy, line).toContain(line)
+    expect(PROBLEM.points).toHaveLength(3)
+  })
+
+  it('the opening promises no story every night: the free plan is a few a month', () => {
+    for (const lead of [COMING_SOON.lead, allLandingCopy().find((l) => /All you do is read it aloud/.test(l))!]) {
+      expect(lead).not.toMatch(/every night|each night|nightly/i)
+      expect(lead).toMatch(/curious/)
+    }
+  })
+
+  it('the questions in the problem are ones the page’s own pictures answer', () => {
+    const note = PROBLEM.points.find((p) => p.note)!.note!
+    expect(note).toContain(HOW.picture.topic)
+    expect(note.toLowerCase()).toContain('bees make honey')
+    expect(HOW.picture.ideas.join(' ').toLowerCase()).toContain('bees make honey')
+  })
+
+  // VT-SB2
+  const good: FamilyQuote = { text: 'Our daughter asks for her Moon story every single week now.', name: 'Ana', child_age: 5 }
+
+  it('a family quote needs real words, one first name and a child’s age', () => {
+    expect(familyQuoteProblem(good)).toBeNull()
+    expect(familyQuoteProblem({ ...good, text: 'Lovely.' })).toMatch(/short/)
+    expect(familyQuoteProblem({ ...good, text: 'x'.repeat(FAMILY_QUOTE_MAX_CHARS + 1) })).toMatch(/longer/)
+    expect(familyQuoteProblem({ ...good, name: 'Ana Silva' })).toMatch(/first name/)
+    expect(familyQuoteProblem({ ...good, name: 'ana' })).toMatch(/first name/)
+    expect(familyQuoteProblem({ ...good, child_age: 5.5 })).toMatch(/age/)
+    expect(familyQuoteProblem({ ...good, child_age: 30 })).toMatch(/age/)
+  })
+
+  it('the section shows exactly three quotes or none at all', () => {
+    expect(shownFamilyQuotes([])).toEqual([])
+    expect(shownFamilyQuotes([good, good])).toEqual([])
+    expect(shownFamilyQuotes([good, good, good])).toHaveLength(3)
+    expect(shownFamilyQuotes([good, good, { ...good, name: 'Ana Silva' }])).toEqual([])
+    expect(FAMILIES.by(good)).toBe('Ana, parent of a 5-year-old')
+  })
+
+  it('the quotes on file are three good ones or none, and claim nothing the page may not', () => {
+    const onFile: FamilyQuote[] = familyQuotesFile.quotes
+    expect([0, 3]).toContain(onFile.length)
+    for (const q of onFile) {
+      expect(familyQuoteProblem(q), q.text).toBeNull()
+      expect(q.text).not.toMatch(SPEED)
+      expect(q.text).not.toMatch(CLAIM)
+    }
+    expect(shownFamilyQuotes()).toHaveLength(onFile.length)
+  })
+
+  // VT-SB3
+  it('the sample story is whole, names only the example’s two children, and keeps the page rules', () => {
+    const story = SAMPLE_STORY
+    expect(story.chapters.length).toBeGreaterThanOrEqual(3)
+    expect(story.trueFacts.length).toBeGreaterThanOrEqual(3)
+    expect(story.endingLine).toMatch(/Goodnight/)
+    const words = [story.title, story.subtitle, story.endingLine, ...story.chapters.flatMap((c) => [c.heading, c.text]), ...story.trueFacts].join('\n')
+    for (const name of SAMPLE.names) expect(words).toContain(name)
+    expect(story.title).toContain(SAMPLE.names[0])
+    // The story's own fact review flagged this line; the sample must not bring it back.
+    expect(words).not.toMatch(/pulls hardest of all/i)
+    expect(words).not.toMatch(CLAIM)
+    // Sprocket (the story's robot) and Isaac Newton are the only other names in it.
+    const named = new Set(words.match(/\b(Goodnight|said|asked|shouted|yelled),? (\p{Lu}\p{Ll}+)/gu)?.map((m) => m.split(' ').pop()))
+    for (const name of named) expect(['Milo', 'Juno', 'Sprocket']).toContain(name)
+  })
+
+  // VT-SB4
+  it('the waitlist steps are three', () => {
+    expect(COMING_SOON.next.stops).toHaveLength(3)
+  })
+
+  it('the top bar never holds more than five links', () => {
+    const chrome = readFileSync('components/landing/Chrome.tsx', 'utf8')
+    const header = chrome.slice(chrome.indexOf('export function LandingHeader'), chrome.indexOf('export function LandingFooter'))
+    // The wordmark is the home link; the rest are the nav's.
+    expect((header.match(/<(Link|a)\b/g) ?? []).length).toBeLessThanOrEqual(5)
   })
 })
 

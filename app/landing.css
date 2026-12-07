@@ -230,3 +230,65 @@
   .ln-fact { right: 0; }
   .ln-why { padding-inline: 20px; }
 }
+
+/* ---- Issue #186: the story order. The problem, the guide's line, the action after the steps,
+ * what families say, the stakes, and the main action in the top bar. --------------------- */
+.ln-navcta { margin-left: 8px; min-height: 44px; padding: 0 18px; display: inline-flex; align-items: center; border-radius: 8px; background: var(--accent); color: var(--accent-fg); font-family: var(--prose-font); font-size: 17px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.ln-navcta:hover { background: var(--accent-hover); }
+
+.ln-problem { margin-top: 44px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.ln-problem li { display: flex; flex-direction: column; gap: 14px; }
+.ln-problem-text { max-width: 15em; font-family: var(--prose-font); font-size: 24px; line-height: 1.25; }
+.ln-problem-note { margin-top: -6px; max-width: 20em; font-size: 15.5px; line-height: 1.5; color: var(--fg-soft); }
+.ln-bridge { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--border); max-width: 36em; font-size: 18px; line-height: 1.55; color: var(--fg-soft); }
+
+.ln-guide { font-family: var(--prose-font); font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; }
+
+.ln-road-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ln-road-3 p { max-width: 19em; }
+.ln-raised .ln-stop { background: var(--bg); }
+.ln-raised .ln-road li:last-child .ln-stop { background: var(--accent); }
+
+.ln-after { margin-top: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+.ln-after span { max-width: 30em; font-size: 15.5px; line-height: 1.5; color: var(--fg-muted); }
+
+.ln-quotes { margin-top: 44px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.ln-quotes li { display: flex; }
+.ln-quotes figure { flex: 1; display: flex; flex-direction: column; gap: 18px; padding: 28px 26px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg-raised); }
+.ln-raised .ln-quotes figure { background: var(--bg); }
+.ln-quotes blockquote { margin: 0; font-family: var(--prose-font); font-size: 21px; line-height: 1.45; }
+.ln-quotes figcaption { margin-top: auto; font-size: 14.5px; font-weight: 500; color: var(--fg-muted); }
+
+.ln-stakes { margin: 22px auto 0; max-width: 30em; font-family: var(--prose-font); font-style: italic; font-size: 21px; line-height: 1.45; color: var(--ln-moon); text-wrap: balance; }
+
+/* /sample (issue #186): one whole example story, set like the reader's page, between the
+ * landing header and a night band with the action. */
+.ln-story { width: 100%; max-width: 685px; margin: 0 auto; padding: clamp(28px, 5vw, 56px) 24px clamp(56px, 8vw, 88px); }
+.ln-story-label { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 500; }
+.ln-story-head { margin-top: 26px; text-align: center; }
+.ln-story-head h1 { font-family: var(--prose-font); font-size: clamp(34px, 5vw, 47px); line-height: 1.1; letter-spacing: -0.022em; text-wrap: balance; }
+.ln-story-sub { margin-top: 12px; font-family: var(--prose-font); font-style: italic; font-size: 19px; color: var(--fg-soft); text-wrap: balance; }
+.ln-story-meta { margin-top: 12px; font-size: 13.5px; color: var(--fg-muted); }
+.ln-story .st-ornament { margin: 30px 0 8px; }
+.ln-story .prose { font-family: var(--prose-font); font-size: var(--prose-base); line-height: var(--prose-line); }
+.ln-story .prose p { margin: 0 0 1em; text-wrap: pretty; }
+.ln-story .prose p.st-dropcap-p::first-letter { float: left; font-size: min(3.4em, 5.25rem); line-height: 0.8; padding: 0.07em 0.09em 0 0; color: var(--accent); }
+.ln-story h2.st-chapter-h { font-family: var(--prose-font); font-size: calc(var(--prose-base) * 1.32); }
+.ln-story-end { margin-top: 3em; text-align: center; font-family: var(--prose-font); font-size: var(--prose-base); font-style: italic; text-wrap: balance; }
+.ln-story-facts { margin-top: 52px; padding-top: 30px; border-top: 1px solid var(--border); }
+.ln-story-facts h2 { font-family: var(--prose-font); font-size: 27px; }
+.ln-story-facts > p { margin-top: 4px; color: var(--fg-muted); }
+.ln-story-facts ul { margin-top: 16px; display: grid; gap: 12px; }
+.ln-story-facts li { display: flex; gap: 12px; align-items: baseline; font-family: var(--prose-font); font-size: 19px; line-height: 1.5; }
+.ln-story-facts li svg { flex: none; color: var(--accent); transform: translateY(2px); }
+.ln-story-note { margin-top: 40px; font-size: 13.5px; line-height: 1.5; color: var(--fg-muted); text-align: center; }
+
+@media (max-width: 960px) {
+  .ln-problem { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .ln-problem-text { max-width: none; }
+  .ln-quotes { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 650px) {
+  .ln-navcta { display: none; }
+  .ln-after .st-primary { width: 100%; }
+}

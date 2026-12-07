@@ -1,6 +1,6 @@
 import { Check } from '@/components/Icons'
 import { Phase } from '@/components/Phase'
-import { HOW, KINDLE, PROMISES, SAMPLE, WHY } from '@/lib/landing/copy'
+import { FAMILIES, HOW, KINDLE, PROBLEM, PROMISES, SAMPLE, shownFamilyQuotes, WHY } from '@/lib/landing/copy'
 
 /**
  * The pieces the homepage and the waitlist page share (issue #160), so the two can never tell a
@@ -8,7 +8,7 @@ import { HOW, KINDLE, PROMISES, SAMPLE, WHY } from '@/lib/landing/copy'
  * real story screen, the four promises, and the ten moons.
  */
 
-type IconName = 'shield' | 'bulb' | 'moon' | 'lock' | 'mail' | 'link' | 'book'
+type IconName = 'shield' | 'bulb' | 'moon' | 'lock' | 'mail' | 'link' | 'book' | 'clock'
 
 const PATHS: Record<IconName, React.ReactNode> = {
   shield: (
@@ -41,6 +41,12 @@ const PATHS: Record<IconName, React.ReactNode> = {
     <>
       <path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z" />
       <path d="M12 6v13.5" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
     </>
   ),
 }
@@ -191,6 +197,63 @@ function StepText({ n }: { n: 1 | 2 | 3 }) {
 }
 
 const TINTS = ['var(--tint-sage)', 'var(--tint-sand)', 'var(--tint-mist)', 'var(--tint-sage)']
+
+/**
+ * The bedtime problem (issue #186), right under the opening on both pages: the parent's evening
+ * as it is, then one sentence that turns it into what the product does.
+ */
+export function Problem() {
+  const tints = ['var(--tint-sand)', 'var(--tint-mist)', 'var(--tint-sage)']
+  return (
+    <section className="ln-band" id="problem" aria-labelledby="problem-h">
+      <div className="ln-in">
+        <h2 className="ln-h2" id="problem-h">
+          {PROBLEM.headline}
+        </h2>
+        <ul className="ln-problem">
+          {PROBLEM.points.map((point, i) => (
+            <li key={point.text}>
+              <span className="ln-icon" style={{ background: tints[i] }}>
+                <LandingIcon name={point.icon} />
+              </span>
+              <p className="ln-problem-text">{point.text}</p>
+              {point.note ? <p className="ln-problem-note">{point.note}</p> : null}
+            </li>
+          ))}
+        </ul>
+        <p className="ln-bridge">{PROBLEM.bridge}</p>
+      </div>
+    </section>
+  )
+}
+
+/**
+ * What families say (issue #186). Drawn only when config/family-quotes.json holds three real
+ * quotes; with none, the page has no such section and no empty heading.
+ */
+export function Families({ raised = false }: { raised?: boolean }) {
+  const quotes = shownFamilyQuotes()
+  if (quotes.length === 0) return null
+  return (
+    <section className={raised ? 'ln-band ln-raised' : 'ln-band'} id="families" aria-labelledby="families-h">
+      <div className="ln-in">
+        <h2 className="ln-h2" id="families-h">
+          {FAMILIES.headline}
+        </h2>
+        <ul className="ln-quotes">
+          {quotes.map((q) => (
+            <li key={q.text}>
+              <figure>
+                <blockquote>“{q.text}”</blockquote>
+                <figcaption>{FAMILIES.by(q)}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
 
 /** The four promises. The Kindle sentence is added only when this server can send to one. */
 export function Promises({ kindle }: { kindle: boolean }) {
