@@ -14,15 +14,53 @@
  */
 import { BRAND } from '@/lib/brand'
 import billing from '@/config/billing.json'
+import familyQuotes from '@/config/family-quotes.json'
+
+/**
+ * Issue #186: the sentence under both headlines says what gets easier for the parent. It makes
+ * no promise of a story every night: the free plan is a few stories a month.
+ */
+const OPENING_LEAD =
+  'A new story about whatever they’re curious about, with real facts woven in. All you do is read it aloud.'
+
+/** Issue #186: the second, low-commitment action on both pages. It opens /sample. */
+export const SAMPLE_LINK = 'Read a sample story'
+
+/** /sample (issue #186): the words around the example story. The story itself is lib/landing/sample-story.ts. */
+export const SAMPLE_PAGE = {
+  label: 'An example story',
+  meta: (asked: string, minutes: number) => `A parent asked: “${asked}” · About ${minutes} minutes to read aloud`,
+  factsHeadline: 'True facts from the story',
+  factsLead: 'A few discoveries to talk about together.',
+  note: 'An example from a real family’s library. The names and a few small details are changed.',
+  nextHeadline: 'Yours stars your own children.',
+  nextBody: 'Tell us what they’re wondering about, and tonight’s story is about that.',
+  back: 'Back to the start',
+} as const
 
 export const HERO = {
   /** [before, the emphasised words] - a tuple, so an edit cannot silently lose the split. */
   headline: ['Tonight’s bedtime story, ', 'starring your child.'] as const,
-  lead:
-    'Tell us what they’re curious about: the Moon, the deep sea, the question they asked at ' +
-    'dinner. We write a story with them as the hero and real facts woven in. You read it together.',
+  lead: OPENING_LEAD,
   cta: 'Make tonight’s book',
-  secondary: 'See how it works',
+  secondary: SAMPLE_LINK,
+} as const
+
+/**
+ * Issue #186: the bedtime problem, named before the answer. One problem, said three ways: what
+ * happens, what the child still wants, and what is lost. The two questions are ones the page's
+ * own pictures answer (`HOW.picture`), and a test keeps them so.
+ */
+export const PROBLEM = {
+  headline: 'By bedtime, you’ve run out of stories. They haven’t run out of questions.',
+  points: [
+    { icon: 'book', text: 'It’s the same three books again, and you’re too tired to make one up.', note: null },
+    { icon: 'bulb', text: 'But their head is still full of questions.', note: 'Why does the Moon glow? How do bees make honey?' },
+    { icon: 'clock', text: 'And the last ten minutes of the day, when they’re all ears, go to waste.', note: null },
+  ],
+  bridge:
+    'So we turn whatever they’re wondering about into tonight’s story, with true facts woven in. ' +
+    'They fall asleep knowing something new.',
 } as const
 
 /** A fictional example, labelled as one on the page. Never a real child's name. */
@@ -120,6 +158,42 @@ export const PROMISES: ReadonlyArray<LandingPromise & { icon: 'shield' | 'bulb' 
 
 export const PROMISES_HEADLINE = 'Made for bedtime, and for young children.'
 
+/** Issue #186, owner's words confirmed 2026-12-06: who is behind it, before what it promises. */
+export const PROMISES_LEAD = `We’re parents too. We built ${BRAND.wordmark} for our own children’s bedtime, and we still read it to them.`
+
+/**
+ * What families say (issue #186). Real words from real families only, kept in
+ * config/family-quotes.json: a first name and the child's age, never a surname. The section is
+ * drawn only when there are exactly three, so the page never shows a half-filled row.
+ */
+export interface FamilyQuote {
+  text: string
+  name: string
+  child_age: number
+}
+
+export const FAMILY_QUOTES_SHOWN = 3
+export const FAMILY_QUOTE_MAX_CHARS = 240
+
+/** Why a quote may not go on the page, or null when it may. */
+export function familyQuoteProblem(q: FamilyQuote): string | null {
+  const text = q.text.trim()
+  if (text.length < 20) return 'too short to say anything'
+  if (text.length > FAMILY_QUOTE_MAX_CHARS) return `longer than ${FAMILY_QUOTE_MAX_CHARS} characters`
+  if (!/^\p{Lu}[\p{L}’'-]{1,19}$/u.test(q.name)) return 'the name must be one first name'
+  if (!Number.isInteger(q.child_age) || q.child_age < 2 || q.child_age > 12) return 'the child’s age must be a whole number from 2 to 12'
+  return null
+}
+
+export function shownFamilyQuotes(list: ReadonlyArray<FamilyQuote> = familyQuotes.quotes): FamilyQuote[] {
+  return list.length === FAMILY_QUOTES_SHOWN && list.every((q) => familyQuoteProblem(q) === null) ? [...list] : []
+}
+
+export const FAMILIES = {
+  headline: 'What families say.',
+  by: (q: FamilyQuote) => `${q.name}, parent of a ${q.child_age}-year-old`,
+} as const
+
 const SCREEN_QUESTION = 'Do we need a screen at bedtime?'
 
 /** Said only when this server can actually send to a Kindle (`kindleConfigured()`). */
@@ -159,9 +233,14 @@ export const QUESTIONS: ReadonlyArray<{ q: string; a: string }> = [
 
 export const QUESTIONS_HEADLINE = 'Questions parents ask first.'
 
-/** The end of the page: why the name, and the action once more. */
+/**
+ * The end of the page: what the parent gains, what is lost by waiting, and the action once more.
+ * Issue #186: the headline was about our name; it is now about their evening. One calm line of
+ * stakes, because this is a bedtime product.
+ */
 export const WHY = {
-  headline: 'Why “The Last Ten”?',
+  headline: 'Make the last ten minutes the best ten.',
+  stakes: 'The bedtime-story years go quickly. Don’t spend them on the same book.',
   body:
     'The last ten minutes of the day are the ones children remember: the day is done, and for a ' +
     'little while you have each other’s whole attention. We want those minutes to be easy to ' +
@@ -281,9 +360,8 @@ export function questionsFor(paid: boolean): ReadonlyArray<{ q: string; a: strin
 export const COMING_SOON = {
   soon: 'Opening to a few families at a time',
   headline: ['Bedtime stories ', 'starring your child.'] as const,
-  lead:
-    'Each one is about something they’re curious about, with real facts woven in, for you to read ' +
-    'aloud together. Join the waitlist and we’ll email you when your place is ready.',
+  // Issue #186: what the address is for is said by `fine`, right under the button.
+  lead: OPENING_LEAD,
   joinLabel: 'Email for the waitlist',
   joinButton: 'Join the waitlist',
   joining: 'Adding you…',
@@ -294,19 +372,19 @@ export const COMING_SOON = {
   joinError: 'We could not add you just now. Please try again in a moment.',
   badEmail: 'Please enter an email address we can write to.',
   signIn: 'Already have a place? Sign in',
-  /** Issue #160: joining a waitlist raises its own questions, answered as four stops. */
+  /** Issue #160: joining a waitlist raises its own questions. Issue #186: answered as three stops, not four. */
   next: {
     headline: 'What happens after you join.',
     stops: [
-      { icon: 'mail', title: 'Leave your email', body: 'Just an email. No password, nothing about your child yet.', who: 'You, now' },
-      { icon: 'link', title: 'Press the link we send', body: 'That keeps your place. The link works for 7 days.', who: 'You, in your inbox' },
+      { icon: 'mail', title: 'Leave your email, press our link', body: 'No password, nothing about your child yet. The link we send keeps your place, and works for 7 days.', who: 'You, now' },
       { icon: 'moon', title: 'We email you when it’s your turn', body: 'We’re letting families in a few at a time. Then it’s one tap to sign in.', who: 'Us, later' },
       { icon: 'book', title: 'Make your first story', body: 'Add your child’s first name and what they love, and read tonight’s story together.', who: 'You, at bedtime' },
     ],
   },
   nightHeadline: 'What a night with it looks like.',
   joinAgain: 'Join the waitlist',
-  more: 'Read more about the project',
+  /** The fuller page stays one link away, in the footer (issue #186 gave its old spot to the sample story). */
+  more: 'About the project',
   /** /waitlist/confirm (issue #95): the page the emailed link opens. */
   confirm: {
     eyebrow: 'The waitlist',
@@ -477,7 +555,11 @@ export function allLandingCopy(): string[] {
     PROMISES_HEADLINE, ...PROMISES.flatMap((p) => [p.title, p.body]),
     QUESTIONS_HEADLINE, ...QUESTIONS.flatMap((x) => [x.q, x.a]), CANCEL_QUESTION.q, CANCEL_QUESTION.a,
     KINDLE.promise, KINDLE.answer,
-    WHY.headline, WHY.body, WHY.moons,
+    WHY.headline, WHY.stakes, WHY.body, WHY.moons,
+    SAMPLE_PAGE.label, SAMPLE_PAGE.meta('a question', 10), SAMPLE_PAGE.factsHeadline, SAMPLE_PAGE.factsLead, SAMPLE_PAGE.note,
+    SAMPLE_PAGE.nextHeadline, SAMPLE_PAGE.nextBody, SAMPLE_PAGE.back,
+    SAMPLE_LINK, PROBLEM.headline, PROBLEM.bridge, ...PROBLEM.points.flatMap((x) => (x.note ? [x.text, x.note] : [x.text])),
+    PROMISES_LEAD, FAMILIES.headline, ...shownFamilyQuotes().flatMap((q) => [q.text, FAMILIES.by(q)]),
     PRICE.free.headline, PRICE.free.lead, PRICE.paid.headline, PRICE.paid.lead, PRICE.paid.topUp,
     ...cards.flatMap((c) => [c.name, c.what, c.button, ...c.perks]),
     ...heroChips(false), ...heroChips(true),

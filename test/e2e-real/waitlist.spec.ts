@@ -86,6 +86,11 @@ test.describe('issue #92: the coming-soon page and the approved waitlist', () =>
     await expect(page.getByRole('heading', { level: 1 })).toContainText('starring your child')
     await expect(page.getByText('Opening to a few families at a time')).toBeVisible()
     await expect(page.getByRole('heading', { name: 'What happens after you join.' })).toBeVisible()
+    // VT-SB7 (issue #186): the problem is named, the steps are three, and a Join link follows them.
+    await expect(page.getByRole('heading', { name: /you’ve run out of stories/ })).toBeVisible()
+    await expect(page.locator('.ln-road li')).toHaveCount(3)
+    await expect(page.locator('.ln-after a.st-primary')).toHaveAttribute('href', '#join')
+    await expect(page.getByRole('link', { name: 'Read a sample story' })).toHaveAttribute('href', '/sample')
     await expect(page.getByText('An example story', { exact: false }).first()).toBeVisible()
     await expect(page.getByRole('button', { name: 'Join the waitlist' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Sign in' }).first()).toBeVisible()
@@ -103,7 +108,7 @@ test.describe('issue #92: the coming-soon page and the approved waitlist', () =>
     expect(serious.map((v) => `${v.id}: ${v.help}`)).toEqual([])
 
     // The full homepage is one link away, and its buttons lead back to the waitlist.
-    await page.getByRole('link', { name: 'Read more about the project' }).click()
+    await page.getByRole('link', { name: 'About the project' }).click()
     await expect(page).toHaveURL(/\/about$/)
     await expect(page.getByRole('heading', { level: 1 })).toContainText('starring your child')
     // Issue #160: /about draws its own header and footer, so the app's must step aside.

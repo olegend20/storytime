@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { ArrowRight, Check, ChevronDown } from '@/components/Icons'
 import { BRAND } from '@/lib/brand'
 import { LandingFooter, LandingHeader } from './Chrome'
-import { HowSteps, Moons, Promises, SampleBook } from './Parts'
+import { Families, HowSteps, Moons, Problem, Promises, SampleBook } from './Parts'
 import {
   COMING_SOON,
   HERO,
@@ -13,6 +13,7 @@ import {
   priceCards,
   priceHeadline,
   PROMISES_HEADLINE,
+  PROMISES_LEAD,
   questionsFor,
   QUESTIONS_HEADLINE,
   WHY,
@@ -20,7 +21,9 @@ import {
 
 /**
  * lastten.org (issue #17, redesigned in issue #160): what it is, what a story looks like, how
- * easy it is, why it is safe, what it costs, and one thing to do about it.
+ * easy it is, why it is safe, what it costs, and one thing to do about it. Issue #186 put it in
+ * a story's order: the bedtime problem comes before the steps, the main action is in the top bar
+ * and after the steps as well as at both ends, and a full sample story is the second link.
  *
  * A server component with no client JavaScript of its own: the moons arrive with a CSS stagger,
  * the questions are native <details>, and every link is a real link. The action points at the
@@ -48,7 +51,7 @@ export function Landing({
 
   return (
     <div className="lt">
-      <LandingHeader sections />
+      <LandingHeader sections action={{ href: start, label: cta }} />
 
       <main id="main">
         <section className="ln-hero">
@@ -68,9 +71,9 @@ export function Landing({
                 <Link href={start} className="st-primary lt-primary ln-moon-button">
                   {cta} <ArrowRight />
                 </Link>
-                <a href="#how" className="st-textlink">
+                <Link href="/sample" className="st-textlink">
                   {HERO.secondary}
-                </a>
+                </Link>
               </div>
               <ul className="ln-chips" aria-label="At a glance">
                 {heroChips(paid).map((chip) => (
@@ -84,25 +87,35 @@ export function Landing({
           </div>
         </section>
 
-        <section className="ln-band" id="how" aria-labelledby="how-h">
+        <Problem />
+
+        <section className="ln-band ln-raised" id="how" aria-labelledby="how-h">
           <div className="ln-in">
             <h2 className="ln-h2" id="how-h">
               {HOW.headline}
             </h2>
             <p className="ln-sub">{HOW.lead}</p>
             <HowSteps />
-            <p className="ln-aside">{HOW.aside}</p>
+            <div className="ln-after">
+              <Link href={start} className="st-primary lt-primary">
+                {cta} <ArrowRight />
+              </Link>
+              <span>{HOW.aside}</span>
+            </div>
           </div>
         </section>
 
-        <section className="ln-band ln-raised" aria-labelledby="promise-h">
+        <section className="ln-band" aria-labelledby="promise-h">
           <div className="ln-in">
             <h2 className="ln-h2" id="promise-h">
               {PROMISES_HEADLINE}
             </h2>
+            <p className="ln-sub ln-guide">{PROMISES_LEAD}</p>
             <Promises kindle={kindle} />
           </div>
         </section>
+
+        <Families raised />
 
         <section className="ln-band" id="price" aria-labelledby="price-h">
           <div className="ln-in">
@@ -167,6 +180,7 @@ export function Landing({
             {WHY.headline}
           </h2>
           <p className="ln-why-body">{WHY.body}</p>
+          <p className="ln-stakes">{WHY.stakes}</p>
           <div className="lt-cta">
             <Link href={start} className="st-primary lt-primary ln-moon-button">
               {cta} <ArrowRight />
