@@ -25,18 +25,18 @@ export interface BlogPost {
   minutes: number
   image: { src: string; width: number; height: number; alt: string; caption: string }
   blocks: ReadonlyArray<BlogBlock>
-  /** Shown small at the end. */
-  note: string
+  /** Shown small at the end, when present. */
+  note?: string
 }
 
-/** The example name used in story excerpts (the owner may choose his son's real first name). */
-const NAME = 'Theo'
+/** The child's first name in the story excerpts. The owner chose his son's real first name (Dec 8). */
+const NAME = 'Lennon'
 
 export const POSTS: ReadonlyArray<BlogPost> = [
   {
     slug: 'homework-into-a-bedtime-story',
     title: 'His science homework became his bedtime story',
-    dek: 'One dense paragraph on matter and energy in plants. One story later, he could explain it back to me.',
+    dek: 'One dense paragraph on matter and energy in plants. One story later, he understood it in a lot more depth.',
     author: 'Dave, founder of The Last Ten and dad of four',
     date: '2026-12-08',
     minutes: 4,
@@ -157,7 +157,6 @@ export const POSTS: ReadonlyArray<BlogPost> = [
         text: 'If there is a topic on the fridge this week, try it as tonight\'s story.',
       },
     ],
-    note: 'The names in the story excerpts are changed.',
   },
 ]
 

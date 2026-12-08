@@ -63,7 +63,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               {action.label} <ArrowRight />
             </Link>
           </div>
-          <p className="bl-note">{post.note}</p>
+          {post.note ? <p className="bl-note">{post.note}</p> : null}
         </article>
       </main>
       <LandingFooter missionHref="/#mission" />

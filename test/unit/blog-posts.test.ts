@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { drawsOwnChrome } from '@/components/SiteHeader'
 import { POSTS, type BlogBlock } from '@/lib/blog/posts'
 
 /** The blog keeps the landing copy's claim rules (test/unit/landing-copy.test.ts). */
@@ -33,10 +34,19 @@ describe('blog posts', () => {
 
   it('make no speed promise and no research, expert or charity claim', () => {
     for (const p of POSTS) {
-      for (const line of [p.title, p.dek, p.note, p.image.caption, ...p.blocks.flatMap(words)]) {
+      for (const line of [p.title, p.dek, p.note ?? '', p.image.caption, ...p.blocks.flatMap(words)]) {
         expect(line, line).not.toMatch(SPEED)
         expect(line, line).not.toMatch(CLAIM)
       }
     }
+  })
+})
+
+describe('blog chrome', () => {
+  // VT-B6: the blog draws the landing header and footer, so the app's own step aside (one of each).
+  it('the app header and footer step aside on every blog page', () => {
+    expect(drawsOwnChrome('/blog')).toBe(true)
+    for (const p of POSTS) expect(drawsOwnChrome(`/blog/${p.slug}`)).toBe(true)
+    expect(drawsOwnChrome('/blogger')).toBe(false)
   })
 })
