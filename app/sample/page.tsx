@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight, Check } from '@/components/Icons'
 import { LandingFooter, LandingHeader } from '@/components/landing/Chrome'
+import { HomeworkStory } from '@/components/landing/Homework'
 import { Phase } from '@/components/Phase'
 import { Prose } from '@/components/reader/Prose'
 import { BRAND } from '@/lib/brand'
@@ -71,6 +72,8 @@ export default function SamplePage() {
 
           <p className="ln-story-note">{SAMPLE_PAGE.note}</p>
         </article>
+
+        <HomeworkStory />
 
         <section className="ln-why" aria-labelledby="sample-next-h">
           <h2 className="ln-h2" id="sample-next-h">

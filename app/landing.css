@@ -292,3 +292,42 @@
   .ln-navcta { display: none; }
   .ln-after .st-primary { width: 100%; }
 }
+
+/* /sample: the homework example (owner's request, 2026-12-07). The review sheet is re-set as a
+   clean card in our own words, never a photo; the story card beside it uses the reader's type. */
+.ln-hw-h { margin-top: 18px; }
+.ln-hw-pair { margin-top: 40px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.25fr); gap: 22px; align-items: center; }
+.ln-hw-sheet { padding: 26px 26px 22px; border-radius: 16px; background: var(--bg-raised); border: 1px solid var(--border);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--tint-mist) 31px 32px); background-position: 0 92px; }
+.ln-hw-eyebrow { font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-muted); }
+.ln-hw-sheet h3 { margin-top: 8px; font-family: var(--prose-font); font-size: 26px; font-weight: 500; line-height: 1.15; }
+.ln-hw-know { margin-top: 14px; font-size: 14.5px; color: var(--fg-soft); }
+.ln-hw-sheet ul { margin-top: 6px; display: grid; gap: 0; list-style: disc; padding-left: 20px; }
+.ln-hw-sheet li { font-size: 16px; line-height: 32px; color: var(--fg); }
+.ln-hw-arrow { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--accent); font-size: 13px; font-weight: 600; text-align: center; max-width: 92px; }
+.ln-hw-story { padding: 28px 28px 8px; border-radius: 16px; background: var(--bg); border: 1px solid var(--border); box-shadow: 0 12px 34px -22px rgba(30, 40, 35, 0.45); }
+.ln-hw-story h3 { font-family: var(--prose-font); font-size: clamp(25px, 2.6vw, 30px); font-weight: 400; line-height: 1.12; letter-spacing: -0.015em; }
+.ln-hw-sub { margin-top: 6px; font-family: var(--prose-font); font-style: italic; font-size: 17px; color: var(--fg-soft); }
+.ln-hw-meta { margin-top: 8px; font-size: 13px; color: var(--fg-muted); }
+.ln-hw-ch { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13px; font-weight: 600; color: var(--accent); }
+.ln-hw-excerpt { margin-top: 10px; }
+.ln-hw-excerpt .prose { font-family: var(--prose-font); font-size: 18px; line-height: 1.6; }
+.ln-hw-excerpt .prose p { margin: 0 0 0.9em; text-wrap: pretty; }
+.ln-hw-scenes-h { margin-top: 56px; font-family: var(--prose-font); font-size: 27px; font-weight: 400; }
+.ln-hw-scenes { margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 32px; }
+.ln-hw-scenes li { display: flex; gap: 14px; align-items: flex-start; }
+.ln-hw-scenes .ln-step-n { transform: none; }
+.ln-hw-idea { font-weight: 600; line-height: 1.4; }
+.ln-hw-scene { margin-top: 4px; font-family: var(--prose-font); font-size: 17px; line-height: 1.45; color: var(--fg-soft); }
+.ln-hw-try { margin-top: 40px; font-family: var(--prose-font); font-size: 21px; font-style: italic; text-align: center; }
+.ln-hw .ln-story-note { margin-top: 10px; }
+@media (max-width: 960px) {
+  .ln-hw-pair { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .ln-hw-arrow { flex-direction: row; max-width: none; justify-content: center; }
+  .ln-hw-arrow svg { transform: rotate(90deg); }
+  .ln-hw-scenes { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 650px) {
+  .ln-hw-sheet, .ln-hw-story { padding-left: 20px; padding-right: 20px; }
+  .ln-hw-sheet h3 { font-size: 23px; }
+}

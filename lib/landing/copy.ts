@@ -38,6 +38,28 @@ export const SAMPLE_PAGE = {
   back: 'Back to the start',
 } as const
 
+/**
+ * /sample: the homework example under the sample story (owner's request, 2026-12-07; mock-up,
+ * not yet approved). The story's words are lib/landing/homework-story.ts. No timing claim (the
+ * story was read after the quiz), and the child is the founder's own son, said as "our".
+ */
+export const HOMEWORK = {
+  label: 'Another real story: homework',
+  headline: 'It works for homework too.',
+  lead:
+    'Our own son brought home a 5th grade science review sheet. We typed its topic in, and that night’s ' +
+    'story starred him. The sheet gave him the words. The story helped the ideas stick.',
+  sheetEyebrow: '5th grade science · Review sheet',
+  sheetTitle: 'Matter and energy in plants',
+  sheetLead: 'Know and understand:',
+  becomes: 'became tonight’s story',
+  storyMeta: (age: number, minutes: number, facts: number) =>
+    `Age ${age} · About ${minutes} minutes to read aloud · ${facts} true facts`,
+  scenesHeadline: 'Every idea on the sheet became a scene',
+  note: 'From our own family’s library. His name is changed.',
+  try: 'Got a topic from school? Type it in the same way.',
+} as const
+
 export const HERO = {
   /** [before, the emphasised words] - a tuple, so an edit cannot silently lose the split. */
   headline: ['Tonight’s bedtime story, ', 'starring your child.'] as const,
@@ -558,6 +580,8 @@ export function allLandingCopy(): string[] {
     WHY.headline, WHY.stakes, WHY.body, WHY.moons,
     SAMPLE_PAGE.label, SAMPLE_PAGE.meta('a question', 10), SAMPLE_PAGE.factsHeadline, SAMPLE_PAGE.factsLead, SAMPLE_PAGE.note,
     SAMPLE_PAGE.nextHeadline, SAMPLE_PAGE.nextBody, SAMPLE_PAGE.back,
+    HOMEWORK.label, HOMEWORK.headline, HOMEWORK.lead, HOMEWORK.sheetEyebrow, HOMEWORK.sheetTitle, HOMEWORK.sheetLead,
+    HOMEWORK.becomes, HOMEWORK.storyMeta(10, 10, 14), HOMEWORK.scenesHeadline, HOMEWORK.note, HOMEWORK.try,
     SAMPLE_LINK, PROBLEM.headline, PROBLEM.bridge, ...PROBLEM.points.flatMap((x) => (x.note ? [x.text, x.note] : [x.text])),
     PROMISES_LEAD, FAMILIES.headline, ...shownFamilyQuotes().flatMap((q) => [q.text, FAMILIES.by(q)]),
     PRICE.free.headline, PRICE.free.lead, PRICE.paid.headline, PRICE.paid.lead, PRICE.paid.topUp,
