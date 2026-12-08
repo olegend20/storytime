@@ -1,0 +1,41 @@
+/* The blog (owner's request, 2026-12-07): a reading column in the reader's type, like /sample. */
+.bl-post, .bl-index { width: 100%; max-width: 720px; margin: 0 auto; padding: clamp(28px, 5vw, 56px) 24px clamp(56px, 8vw, 88px); }
+.bl-kicker { font-size: 13.5px; color: var(--fg-muted); }
+.bl-kicker a { color: var(--accent); font-weight: 600; }
+.bl-title { margin-top: 14px; font-family: var(--prose-font); font-weight: 400; font-size: clamp(34px, 5.2vw, 50px); line-height: 1.08; letter-spacing: -0.022em; text-wrap: balance; }
+.bl-dek { margin-top: 14px; font-family: var(--prose-font); font-style: italic; font-size: clamp(19px, 2.2vw, 22px); line-height: 1.4; color: var(--fg-soft); text-wrap: balance; }
+.bl-by { margin-top: 14px; font-size: 14px; font-weight: 500; color: var(--fg-soft); }
+.bl-hero { margin: 30px 0 34px; }
+.bl-hero img { width: 100%; height: auto; border-radius: 16px; box-shadow: 0 16px 40px -26px rgba(30, 40, 35, 0.55); }
+.bl-hero figcaption { margin-top: 10px; font-size: 13.5px; color: var(--fg-muted); text-align: center; }
+.bl-p { margin: 0 0 1.1em; font-family: var(--prose-font); font-size: 20px; line-height: 1.6; text-wrap: pretty; }
+.bl-h2 { margin: 1.8em 0 0.6em; font-family: var(--prose-font); font-weight: 400; font-size: clamp(26px, 3.2vw, 32px); line-height: 1.15; letter-spacing: -0.015em; }
+.bl-excerpt { margin: 6px 0 28px; padding: 22px 24px 8px; border-left: 3px solid var(--accent); border-radius: 0 14px 14px 0; background: var(--bg-raised); }
+.bl-excerpt figcaption { font-size: 13px; font-weight: 600; color: var(--accent); }
+.bl-excerpt .prose { margin-top: 10px; font-family: var(--prose-font); font-size: 18.5px; line-height: 1.6; font-style: italic; }
+.bl-excerpt .prose p { margin: 0 0 0.9em; }
+.bl-scenes { margin: 8px 0 30px; display: grid; gap: 18px; }
+.bl-scenes li { display: flex; gap: 14px; align-items: flex-start; }
+.bl-scenes .ln-step-n { transform: none; }
+.bl-idea { font-weight: 600; line-height: 1.4; }
+.bl-scene { margin-top: 3px; font-family: var(--prose-font); font-size: 18px; line-height: 1.45; color: var(--fg-soft); }
+.bl-benefits { margin: 10px 0 30px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.bl-benefits li { display: flex; gap: 12px; padding: 18px 18px 16px; border-radius: 14px; background: var(--bg-raised); border: 1px solid var(--border); }
+.bl-benefits svg { flex: none; margin-top: 3px; color: var(--accent); }
+.bl-benefits h3 { font-size: 16px; font-weight: 600; }
+.bl-benefits p { margin-top: 4px; font-size: 15px; line-height: 1.5; color: var(--fg-soft); }
+.bl-cta { margin-top: 34px; display: flex; justify-content: center; }
+.bl-note { margin-top: 26px; font-size: 13.5px; color: var(--fg-muted); text-align: center; }
+.bl-list { margin-top: 32px; display: grid; gap: 22px; }
+.bl-card { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: center; padding: 14px; border-radius: 16px; border: 1px solid var(--border); background: var(--bg-raised); color: inherit; text-decoration: none; }
+.bl-card img { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; }
+.bl-card-text { display: grid; gap: 6px; }
+.bl-card-title { font-family: var(--prose-font); font-size: 24px; line-height: 1.15; }
+.bl-card-dek { font-size: 15px; color: var(--fg-soft); }
+@media (max-width: 650px) {
+  .bl-post, .bl-index { padding-left: 20px; padding-right: 20px; }
+  .bl-p { font-size: 18.5px; }
+  .bl-benefits { grid-template-columns: minmax(0, 1fr); }
+  .bl-card { grid-template-columns: minmax(0, 1fr); }
+  .bl-card img { height: 180px; }
+}

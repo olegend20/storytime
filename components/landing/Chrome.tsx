@@ -43,6 +43,7 @@ export function LandingFooter({ missionHref }: { missionHref: string }) {
         </span>
         <span className="st-footer-links">
           <a href={missionHref}>Our mission</a>
+          <Link href="/blog">Blog</Link>
           <Link href="/privacy">Privacy</Link>
           <ThemeToggle compact />
         </span>
