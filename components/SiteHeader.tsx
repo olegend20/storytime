@@ -101,6 +101,7 @@ export function AppFooter() {
         <span className="st-footer-links">
           <Link href="/#mission">Our mission</Link>
           <Link href="/privacy">Privacy</Link>
+          <Link href="/blog">Blog</Link>
           <ThemeToggle compact />
         </span>
       </div>

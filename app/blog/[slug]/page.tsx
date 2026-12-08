@@ -6,15 +6,18 @@ import { ArrowRight, Check } from '@/components/Icons'
 import { LandingFooter, LandingHeader } from '@/components/landing/Chrome'
 import { Prose } from '@/components/reader/Prose'
 import { BRAND } from '@/lib/brand'
-import { POSTS, postBySlug, postDate, type BlogBlock } from '@/lib/blog/posts'
+import { postBySlug, postDate, type BlogBlock } from '@/lib/blog/posts'
 import { COMING_SOON, HERO } from '@/lib/landing/copy'
+import { serverEnv } from '@/lib/env'
 import { waitlistEnabled } from '@/lib/waitlist/mode'
 import '../../landing.css'
 import '../blog.css'
 
-export function generateStaticParams() {
-  return POSTS.map((p) => ({ slug: p.slug }))
-}
+/**
+ * Rendered per request, not at build time: the closing button follows the waitlist switch
+ * (WAITLIST_ENABLED) as the server has it now, the same way the homepage does.
+ */
+export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const post = postBySlug((await params).slug)
@@ -22,6 +25,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${post.title} · ${BRAND.app}`,
     description: post.dek,
+    // An absolute picture address, so a shared link shows the picture from the live site.
+    metadataBase: new URL(serverEnv().SITE_URL ?? 'https://lastten.org'),
     openGraph: { title: post.title, description: post.dek, images: [post.image.src] },
   }
 }
@@ -50,7 +55,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <p className="bl-by">{post.author}</p>
 
           <figure className="bl-hero">
-            <Image src={post.image.src} alt={post.image.alt} width={post.image.width} height={post.image.height} priority sizes="(max-width: 760px) 100vw, 720px" />
+            <Image src={post.image.src} alt={post.image.alt} width={post.image.width} height={post.image.height} preload sizes="(max-width: 760px) 100vw, 720px" />
             <figcaption>{post.image.caption}</figcaption>
           </figure>
 

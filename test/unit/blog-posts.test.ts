@@ -21,7 +21,7 @@ const words = (b: BlogBlock): string[] => {
   }
 }
 
-describe('blog posts', () => {
+describe('VT-B5: blog posts', () => {
   it('have unique slugs, an image on disk with alt text, and a valid date', () => {
     expect(new Set(POSTS.map((p) => p.slug)).size).toBe(POSTS.length)
     for (const p of POSTS) {
@@ -42,7 +42,7 @@ describe('blog posts', () => {
   })
 })
 
-describe('blog chrome', () => {
+describe('VT-B6: blog chrome', () => {
   // VT-B6: the blog draws the landing header and footer, so the app's own step aside (one of each).
   it('the app header and footer step aside on every blog page', () => {
     expect(drawsOwnChrome('/blog')).toBe(true)

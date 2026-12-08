@@ -36,7 +36,7 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ### 2026-12-08 — a blog, starting with homework that became a bedtime story (issue #196, DECISIONS #312-313)
 
-`/blog` lists posts and `/blog/<slug>` shows one; the footer links to it. First post: the owner's photo of a science review sheet, two excerpts from the story it became, which sheet idea each scene taught, and six things it shows about The Last Ten. 2 unit tests (VT-B5) and 4 e2e (VT-B1..B4).
+`/blog` lists posts and `/blog/<slug>` shows one; the footer links to it. First post: the owner's photo of a science review sheet, two excerpts from the story it became, which sheet idea each scene taught, and six things it shows about The Last Ten. 3 unit tests (VT-B5, VT-B6) and 4 e2e (VT-B1..B4). The post renders per request so its button follows the waitlist switch.
 
 ### 2026-12-06 — two first payments at the same instant grant one month (issue #144, DECISIONS #308)
 

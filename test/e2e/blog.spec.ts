@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { horizontalOverflow } from './helpers'
 
 /**
- * VT-B1..B3: the blog. A list at /blog, each post on its own page with its picture, a way in
+ * VT-B1..B4 (issue #196): the blog. A list at /blog, each post on its own page with its picture, a way in
  * from the footer, no sideways scroll on a phone, and no serious accessibility problems.
  */
 
