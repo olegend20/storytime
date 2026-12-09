@@ -43,16 +43,16 @@
     "billing:setup-stripe": "tsx scripts/billing/setup-stripe.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.128.0",
+    "@anthropic-ai/sdk": "^1.17.0",
     "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.60.0",
+    "@supabase/supabase-js": "^2.120.0",
     "jszip": "^3.10.2",
-    "next": "^16.3.6",
-    "nodemailer": "^10.0.12",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0",
+    "next": "^16.5.0",
+    "nodemailer": "^10.6.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "stripe": "23.2.0",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
@@ -60,7 +60,7 @@
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^24.9.0",
     "@types/nodemailer": "^8.0.2",
-    "@types/react": "^19.2.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.0",
     "axe-core": "^4.13.0",
     "eslint": "^9.39.0",
