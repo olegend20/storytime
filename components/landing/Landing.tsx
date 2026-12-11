@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { ArrowRight, Check, ChevronDown } from '@/components/Icons'
 import { BRAND } from '@/lib/brand'
 import { LandingFooter, LandingHeader } from './Chrome'
-import { HowSteps, Moons, Promises, SampleBook } from './Parts'
+import { HowSteps, Moons, ParentQuotes, Promises, SampleBook } from './Parts'
 import {
   COMING_SOON,
   HERO,
@@ -15,12 +15,14 @@ import {
   PROMISES_HEADLINE,
   questionsFor,
   QUESTIONS_HEADLINE,
+  VOICES,
   WHY,
 } from '@/lib/landing/copy'
 
 /**
  * lastten.org (issue #17, redesigned in issue #160): what it is, what a story looks like, how
- * easy it is, why it is safe, what it costs, and one thing to do about it.
+ * easy it is, what a parent who uses it says (issue #198), why it is safe, what it costs, and one
+ * thing to do about it.
  *
  * A server component with no client JavaScript of its own: the moons arrive with a CSS stagger,
  * the questions are native <details>, and every link is a real link. The action points at the
@@ -92,6 +94,15 @@ export function Landing({
             <p className="ln-sub">{HOW.lead}</p>
             <HowSteps />
             <p className="ln-aside">{HOW.aside}</p>
+          </div>
+        </section>
+
+        <section className="ln-band ln-voices-band" aria-labelledby="voices-h">
+          <div className="ln-in">
+            <h2 className="ln-h2" id="voices-h">
+              {VOICES.headline}
+            </h2>
+            <ParentQuotes />
           </div>
         </section>
 

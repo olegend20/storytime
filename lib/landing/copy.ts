@@ -120,6 +120,35 @@ export const PROMISES: ReadonlyArray<LandingPromise & { icon: 'shield' | 'bulb' 
 
 export const PROMISES_HEADLINE = 'Made for bedtime, and for young children.'
 
+/**
+ * What parents who have used it say, in their own words. Each one is published with the
+ * parent's OK and the name they chose; only typos are tidied, and a child is never named
+ * ("my daughter", not her name). A test holds every quote to that. To add one, add a row.
+ */
+export interface ParentQuote {
+  quote: string
+  /** The name the parent asked to be shown: a first name and an initial, never a surname. */
+  name: string
+  /** Who they are to the app, and nothing about them they did not offer. */
+  who: string
+}
+
+const PARENT_QUOTES: ReadonlyArray<ParentQuote> = [
+  {
+    quote:
+      'The stories are brilliant, the simple act of talking of what we’re both grateful for while ' +
+      'the story comes alive is an excellent chat before bed. I love that there’s a lot of factual ' +
+      'background to the stories and my daughter loves being part of the story, education by disguise!',
+    name: 'Robert K.',
+    who: 'Parent and early tester',
+  },
+]
+
+export const VOICES = {
+  headline: PARENT_QUOTES.length > 1 ? 'In parents’ words.' : 'In a parent’s words.',
+  quotes: PARENT_QUOTES,
+}
+
 const SCREEN_QUESTION = 'Do we need a screen at bedtime?'
 
 /** Said only when this server can actually send to a Kindle (`kindleConfigured()`). */
@@ -475,6 +504,7 @@ export function allLandingCopy(): string[] {
     HOW.headline, HOW.lead, HOW.aside, ...HOW.steps.flatMap((s) => [s.title, s.body]),
     HOW.picture.who, HOW.picture.topic, HOW.picture.reading, ...HOW.picture.ideas,
     PROMISES_HEADLINE, ...PROMISES.flatMap((p) => [p.title, p.body]),
+    VOICES.headline, ...VOICES.quotes.flatMap((v) => [v.quote, v.name, v.who]),
     QUESTIONS_HEADLINE, ...QUESTIONS.flatMap((x) => [x.q, x.a]), CANCEL_QUESTION.q, CANCEL_QUESTION.a,
     KINDLE.promise, KINDLE.answer,
     WHY.headline, WHY.body, WHY.moons,

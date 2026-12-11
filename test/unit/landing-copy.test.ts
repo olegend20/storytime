@@ -17,6 +17,7 @@ import {
   promisesFor,
   QUESTIONS,
   questionsFor,
+  VOICES,
   type PromiseFeature,
 } from '@/lib/landing/copy'
 import { TONE_LABELS } from '@/lib/client/form'
@@ -230,5 +231,36 @@ describe('the emails keep their words', () => {
     expect(EMAIL.why.eyebrow).toBe('Why we are building it')
     expect(EMAIL.why.title.join('')).toBe('No encyclopedia on the shelf? Tonight’s story is one.')
     expect(EMAIL.why.points.map((p) => p.title)).toEqual(['For your child', 'For you', 'For both of you'])
+  })
+})
+
+/**
+ * VT-L10a-d (issue #198): what parents say. A quote is a real parent's words, shown with the name they chose,
+ * and the page never names their child: the only capital letters in a quote start a sentence or
+ * are "I", so a child's name cannot slip in. Only a first name and an initial for the parent.
+ */
+describe('parent quotes', () => {
+  it('there is at least one, and the homepage shows them all', () => {
+    expect(VOICES.quotes.length).toBeGreaterThan(0)
+    expect(LANDING).toMatch(/<ParentQuotes \/>/)
+    expect(readFileSync('components/landing/Parts.tsx', 'utf8')).toMatch(/VOICES\.quotes\.map/)
+  })
+
+  it.each(VOICES.quotes.map((v) => [v.name, v] as const))('%s: names no child', (_name, v) => {
+    // Every word but the first of each sentence, keeping only those that start with a capital.
+    const capitalised = v.quote
+      .split(/[.!?]\s+/)
+      .flatMap((sentence) => sentence.split(/\s+/).slice(1))
+      .filter((word) => /^[A-Z]/.test(word))
+    expect(capitalised.filter((word) => !/^I([’'][a-z]+)?\W*$/.test(word))).toEqual([])
+  })
+
+  it.each(VOICES.quotes.map((v) => [v.name, v] as const))('%s: a first name and an initial, no surname', (_name, v) => {
+    expect(v.name).toMatch(/^[A-Z][a-z]+ [A-Z]\.$/)
+    expect(v.who.length).toBeGreaterThan(0)
+  })
+
+  it('the headline counts the quotes', () => {
+    expect(VOICES.headline).toBe(VOICES.quotes.length > 1 ? 'In parents’ words.' : 'In a parent’s words.')
   })
 })
