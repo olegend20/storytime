@@ -25,6 +25,10 @@ export function LandingHeader({ sections }: { sections: boolean }) {
               </a>
             </>
           ) : null}
+          {/* Issue #196: the owner asked for Blog in the top menu (2026-12-11). */}
+          <Link href="/blog" className="st-navlink">
+            Blog
+          </Link>
           <Link href="/login" className="st-navlink">
             Sign in
           </Link>
@@ -44,7 +48,6 @@ export function LandingFooter({ missionHref }: { missionHref: string }) {
         <span className="st-footer-links">
           <a href={missionHref}>Our mission</a>
           <Link href="/privacy">Privacy</Link>
-          <Link href="/blog">Blog</Link>
           <ThemeToggle compact />
         </span>
       </div>

@@ -4,15 +4,19 @@ import { horizontalOverflow } from './helpers'
 
 /**
  * VT-B1..B4 (issue #196): the blog. A list at /blog, each post on its own page with its picture, a way in
- * from the footer, no sideways scroll on a phone, and no serious accessibility problems.
+ * from the top menu, no sideways scroll on a phone, and no serious accessibility problems.
  */
 
 const SLUG = 'homework-into-a-bedtime-story'
 
 test.describe('blog', () => {
-  test('VT-B1: the footer leads to the blog, and the list links to the post', async ({ page }) => {
+  test('VT-B1: the top menu leads to the blog, and the list links to the post', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Blog' })).toHaveAttribute('href', '/blog')
+    // Visible on a phone too: Blog sits beside Sign in, not with the links a phone hides.
+    const blog = page.getByRole('banner').getByRole('link', { name: 'Blog' })
+    await expect(blog).toBeVisible()
+    await expect(blog).toHaveAttribute('href', '/blog')
+    await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Blog' })).toHaveCount(0)
 
     await page.goto('/blog')
     await expect(page.getByRole('heading', { level: 1, name: 'From the blog' })).toBeVisible()
