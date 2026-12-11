@@ -42,6 +42,17 @@ test.describe('landing page', () => {
     expect(everything.replace(sample, '')).not.toMatch(/Milo|Juno/)
   })
 
+  test('a parent’s own words sit after the steps, with the name they chose (VT-L10e, issue #198)', async ({ page }) => {
+    await page.goto('/')
+    const voices = page.getByRole('region', { name: /in (a parent’s|parents’) words/i })
+    await expect(voices).toBeVisible()
+    await expect(voices.locator('blockquote').first()).toContainText(/education by disguise/)
+    await expect(voices.getByText('Robert K.')).toBeVisible()
+    // Placed straight after "how it works", before the promises.
+    const order = await page.locator('main > section').evaluateAll((s) => s.map((x) => x.getAttribute('aria-labelledby') ?? x.id))
+    expect(order.indexOf('voices-h')).toBe(order.indexOf('how-h') + 1)
+  })
+
   test('the account-deleted notice is kept', async ({ page }) => {
     await page.goto('/?deleted=1')
     await expect(page.getByRole('status').filter({ hasText: /has been deleted/i })).toBeVisible()

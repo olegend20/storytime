@@ -1,11 +1,11 @@
 import { Check } from '@/components/Icons'
 import { Phase } from '@/components/Phase'
-import { HOW, KINDLE, PROMISES, SAMPLE, WHY } from '@/lib/landing/copy'
+import { HOW, KINDLE, PROMISES, SAMPLE, VOICES, WHY } from '@/lib/landing/copy'
 
 /**
  * The pieces the homepage and the waitlist page share (issue #160), so the two can never tell a
  * parent different things: the example book page, the three steps drawn as small pictures of the
- * real story screen, the four promises, and the ten moons.
+ * real story screen, the four promises, what parents say, and the ten moons.
  */
 
 type IconName = 'shield' | 'bulb' | 'moon' | 'lock' | 'mail' | 'link' | 'book'
@@ -206,6 +206,30 @@ export function Promises({ kindle }: { kindle: boolean }) {
             {p.body}
             {kindle && p.title === KINDLE.promiseTitle ? KINDLE.promise : ''}
           </p>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** What parents say, each quote with the name they chose. A list, so another is one more row. */
+export function ParentQuotes() {
+  return (
+    <ul className={VOICES.quotes.length > 1 ? 'ln-voices' : 'ln-voices ln-voices-one'}>
+      {VOICES.quotes.map((v) => (
+        <li key={v.quote}>
+          <figure className="ln-voice">
+            <span className="ln-voice-mark" aria-hidden>
+              “
+            </span>
+            <blockquote>
+              <p>{v.quote}</p>
+            </blockquote>
+            <figcaption>
+              <span className="ln-voice-name">{v.name}</span>
+              <span className="ln-voice-who">{v.who}</span>
+            </figcaption>
+          </figure>
         </li>
       ))}
     </ul>

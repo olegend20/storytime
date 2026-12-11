@@ -34,6 +34,10 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-11 — a real parent's words on the homepage (issue #198, DECISIONS #309)
+
+The homepage shows its first parent quote, straight after "how it works", with the name the parent chose and no child named. VT-L10a-e (unit + e2e). Draft PR #187's "What families say" takes it in when that lands.
+
 ### 2026-12-06 — two first payments at the same instant grant one month (issue #144, DECISIONS #308)
 
 Two Checkout tabs paid together could both be granted. `storeSubscription` (lib/billing/accounts.ts) now writes a subscription only if the family's row is as the handler read it; the loser re-reads, and is refunded and cancelled by the path that was already there. No migration. 3 int tests (VT-D1 twice, VT-D2); the held-write test fails on the old code with two grants. Billing is still off in production.
