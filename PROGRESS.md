@@ -34,6 +34,10 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-12 — the homework post shows the owner's original photo (issue #196, DECISIONS #313)
+
+The blog post's picture is back to the owner's unedited photo, with the handwritten test date; the version with the date painted out looked AI-made to him. Alt text says the date is there. Post text unchanged (still names no child). No new tests: VT-B5 already checks the image file exists and has alt text.
+
 ### 2026-12-08 — a blog, starting with homework that became a bedtime story (issue #196, DECISIONS #312-313)
 
 `/blog` lists posts and `/blog/<slug>` shows one; the top menu of the public pages links to it. First post: the owner's photo of a science review sheet, two excerpts from the story it became, which sheet idea each scene taught, and six things it shows about The Last Ten. 3 unit tests (VT-B5, VT-B6) and 4 e2e (VT-B1..B4). The post renders per request so its button follows the waitlist switch.
