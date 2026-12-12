@@ -29,8 +29,6 @@ export interface BlogPost {
   note?: string
 }
 
-/** The child's first name in the story excerpts. The owner chose his son's real first name (Dec 8). */
-const NAME = 'Lennon'
 
 export const POSTS: ReadonlyArray<BlogPost> = [
   {
@@ -44,14 +42,14 @@ export const POSTS: ReadonlyArray<BlogPost> = [
       src: '/blog/homework-sheet.webp',
       width: 1280,
       height: 963,
-      alt: 'A 5th grade life science review sheet on matter and energy in plants, with the test date written on it in green pen.',
+      alt: 'A 5th grade life science review sheet on matter and energy in plants, with its handwritten note removed.',
       caption: 'The homework: a whole science topic in one paragraph.',
     },
     blocks: [
       {
         kind: 'p',
         text:
-          'My 10-year-old came home with a 5th grade science review sheet. The whole topic, matter and energy in ' +
+          'My 10-year-old son came home with a 5th grade science review sheet. The whole topic, matter and energy in ' +
           'plants, fit into one paragraph: plants need light and minerals, animals need food, food gives animals ' +
           'what they need for repair and growth, and plants get their material for growth "chiefly from air and ' +
           'water". Every word of it was right. Not much of it was sticking.',
@@ -75,7 +73,7 @@ export const POSTS: ReadonlyArray<BlogPost> = [
         kind: 'excerpt',
         from: 'Chapter 2: The Passing Drill',
         text:
-          `${NAME} crouched and scratched a diagram into the dirt with a twig. Circle for the sun. Arrow to a grass blade. ` +
+          'He crouched and scratched a diagram into the dirt with a twig. Circle for the sun. Arrow to a grass blade. ' +
           'Then he paused, scanning the field like a midfielder. "The grass passes to the rabbit," he said, drawing. ' +
           '"The rabbit passes to..." He looked up at the hawk.\n\n' +
           '"Talons finish the pass," said Tali. "That\'s a food chain. The sun\'s energy, moving mouth to mouth."',
@@ -92,7 +90,7 @@ export const POSTS: ReadonlyArray<BlogPost> = [
         from: 'Chapter 3: The Man Who Weighed Dirt (1648)',
         text:
           'The balance tipped. Barely. The needle eased over a whisker and stopped. The soil had hardly changed at all.\n\n' +
-          `${NAME} stared at the scale, then the tree, then the scale again, doing the math twice. "Then the weight ` +
+          'He stared at the scale, then the tree, then the scale again, doing the math twice. "Then the weight ' +
           'didn\'t come from the soil. It came from the water you kept pouring in. The tree is mostly rain?"',
       },
       {
@@ -157,6 +155,7 @@ export const POSTS: ReadonlyArray<BlogPost> = [
         text: 'If there is a topic on the fridge this week, try it as tonight\'s story.',
       },
     ],
+    note: 'To keep him private, my son\'s name is left out of the story excerpts.',
   },
 ]
 

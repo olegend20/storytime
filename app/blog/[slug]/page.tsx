@@ -8,7 +8,6 @@ import { Prose } from '@/components/reader/Prose'
 import { BRAND } from '@/lib/brand'
 import { postBySlug, postDate, type BlogBlock } from '@/lib/blog/posts'
 import { COMING_SOON, HERO } from '@/lib/landing/copy'
-import { serverEnv } from '@/lib/env'
 import { waitlistEnabled } from '@/lib/waitlist/mode'
 import '../../landing.css'
 import '../blog.css'
@@ -26,7 +25,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `${post.title} · ${BRAND.app}`,
     description: post.dek,
     // An absolute picture address, so a shared link shows the picture from the live site.
-    metadataBase: new URL(serverEnv().SITE_URL ?? 'https://lastten.org'),
+    // Read directly, not through serverEnv(): a bad unrelated variable must not turn this public page into a 500.
+    metadataBase: new URL(process.env.SITE_URL || 'https://lastten.org'),
     openGraph: { title: post.title, description: post.dek, images: [post.image.src] },
   }
 }
