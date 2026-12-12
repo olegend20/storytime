@@ -4,8 +4,8 @@
  *
  * Rules a post keeps, as the landing copy does: no claim of research, studies, experts or
  * percentages; no promise about how fast a story is made; nothing said about a child that the
- * parent did not say. Story excerpts are word for word from the app's story, except the child's
- * name, which is an example name unless the owner chooses otherwise.
+ * parent did not say. Story excerpts are word for word from the app's story, except that a post
+ * names no child: the name is left out and the child is "he" or "she" (DECISIONS #313).
  */
 
 export type BlogBlock =
@@ -42,7 +42,7 @@ export const POSTS: ReadonlyArray<BlogPost> = [
       src: '/blog/homework-sheet.webp',
       width: 1280,
       height: 963,
-      alt: 'A 5th grade life science review sheet on matter and energy in plants, with its handwritten note removed.',
+      alt: 'A 5th grade life science review sheet on matter and energy in plants, with the test date written on it in green pen.',
       caption: 'The homework: a whole science topic in one paragraph.',
     },
     blocks: [
