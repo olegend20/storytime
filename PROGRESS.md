@@ -34,6 +34,10 @@ Legend: ⬜ not started · 🟡 in progress · 🔴 blocked · ✅ done
 
 ## Session log
 
+### 2026-12-08 — a blog, starting with homework that became a bedtime story (issue #196, DECISIONS #312-313)
+
+`/blog` lists posts and `/blog/<slug>` shows one; the top menu of the public pages links to it. First post: the owner's photo of a science review sheet, two excerpts from the story it became, which sheet idea each scene taught, and six things it shows about The Last Ten. 3 unit tests (VT-B5, VT-B6) and 4 e2e (VT-B1..B4). The post renders per request so its button follows the waitlist switch.
+
 ### 2026-12-06 — two first payments at the same instant grant one month (issue #144, DECISIONS #308)
 
 Two Checkout tabs paid together could both be granted. `storeSubscription` (lib/billing/accounts.ts) now writes a subscription only if the family's row is as the handler read it; the loser re-reads, and is refunded and cancelled by the path that was already there. No migration. 3 int tests (VT-D1 twice, VT-D2); the held-write test fails on the old code with two grants. Billing is still off in production.

@@ -22,8 +22,10 @@ const LINKS = [
 const OWN_CHROME = new Set(['/', '/about', '/feedback', '/waitlist/confirm'])
 
 export function drawsOwnChrome(pathname: string | null): boolean {
+  const path = pathname ?? ''
   // An open fairy tale is a full-screen book with its own bar, like an e-reader.
-  return OWN_CHROME.has(pathname ?? '') || (pathname ?? '').startsWith('/fairytales/')
+  // The blog (issue #196) is a public page and draws the landing header and footer.
+  return OWN_CHROME.has(path) || path.startsWith('/fairytales/') || path === '/blog' || path.startsWith('/blog/')
 }
 
 /**
@@ -99,6 +101,7 @@ export function AppFooter() {
         <span className="st-footer-links">
           <Link href="/#mission">Our mission</Link>
           <Link href="/privacy">Privacy</Link>
+          <Link href="/blog">Blog</Link>
           <ThemeToggle compact />
         </span>
       </div>
